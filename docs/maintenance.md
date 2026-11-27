@@ -1,41 +1,51 @@
 # Maintenance
 
-How the package turns what a machine shows into an app id, the rules the
-dataset follows, the tools that maintain it, and the measured coverage. The
-protocol itself (ids, records, resolution) is summarized in the README.
+How the package turns what a machine shows into an app id, the rules each
+part of the dataset follows, the tools that maintain it, and the measured
+coverage. The protocol itself (ids, registry, sources, resolution) is in the
+README.
 
 Keep the package free of runtime dependencies and of any consumer's concepts:
 consumers import it; it imports nothing from them. Its source uses `.ts`
-import specifiers (`rewriteRelativeImportExtensions`), so the tools run it
-directly with Node type stripping, and consumers that compile its source need
-the same compiler option.
+import specifiers (`rewriteRelativeImportExtensions`) and imports the JSON
+data with import attributes, so the tools run it directly with Node type
+stripping; consumers that compile its source need the same compiler option,
+and consumers of the built `dist` need nothing.
 
 ## Layout
 
 | Entry | Owns |
 | --- | --- |
-| `@sapphire/app-identity` | `isAppId`, key normalizers, `AppRecord`, `validateAppRecords`, `createAppCatalog` / `appCatalog` (`get`, `productOf`, `lineage`, `byPlatformId`, `platformIds`, `resolve`), the dataset `APP_RECORDS` |
-| `@sapphire/app-identity/windows` | byte readers: `.lnk` (`parseShellLink`), `.url` (`parseInternetShortcut`), PE version resource (`readPeVersionInfo`); `programPathForms`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence` |
+| `@sapphire/app-identity` | `isAppId`, key normalizers, the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`); no data |
+| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `android`, `ios`, `macos`, `winget` |
+| `@sapphire/app-identity/data` | `APP_IDENTITY_DATASET`, every part at once |
+| `@sapphire/app-identity/windows` | byte readers: `.lnk` (`parseShellLink`), `.url` (`parseInternetShortcut`), PE version resource (`readPeVersionInfo`); `programPathForms`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `withProgramVersion` |
 | `@sapphire/app-identity/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
 
 Readers take bytes or a `RandomAccessFile` and never touch the file system
-themselves, so callers own size limits, timeouts, and process placement.
+themselves, so callers own size limits, timeouts, caching, and process
+placement.
 
 ## From a machine to an app id
 
 1. **Read** the item: `.lnk` → `ShellLinkInfo` (target, arguments,
    AUMID); `.url` → URL; a program path as is.
 2. **Unwrap launchers** (`evidence.ts`): Squirrel
-   `Update.exe --processStart X.exe` names `X.exe` first;
+   `Update.exe --processStart[AndWait] X.exe` names `X.exe` first;
    `explorer.exe shell:AppsFolder\<AUMID>` carries that AUMID and no File
-   Explorer identity; a Chromium web-app shortcut (`--app-id=`) carries only
-   its own AUMID, never its browser's executable. `file:` URLs become program
-   evidence; other URLs stay `url`.
+   Explorer identity; a Chromium-family web-app shortcut (`--app-id=`)
+   carries only its own AUMID, never its browser's executable. `file:` URLs
+   become program evidence; other URLs stay `url`.
 3. **Path forms**: each program path is offered expanded and with its longest
    known folder collapsed to a placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`,
-   …), so records and packs key portable paths.
-4. **Resolve**: `aumid` (exact) → `msix` (package family of a packaged AUMID)
-   → `path` → `exe`, strongest first, reporting `strong` / `medium` / `weak`.
+   …), so entries key portable paths.
+4. **Version strings** (`withProgramVersion`): the target program's PE
+   CompanyName, ProductName, and OriginalFilename.
+5. **Resolve** over the loaded recognition sources, in parallel:
+   `windows-app` (exact AUMID, or the package family of a packaged AUMID —
+   strong) and `windows-exe` (file name, else OriginalFilename; the entry
+   with the most matched conditions wins — none weak, one medium, two or more
+   strong). The strongest match wins; `windows-app` wins a tie.
 
 The `.lnk` reader is a bounds-checked [MS-SHLLINK] byte parser (LinkInfo,
 string data, ID-list long names, property-store AUMID), not `IShellLinkW`
@@ -46,30 +56,47 @@ against 96 real desktop shortcuts).
 
 The PE reader touches only headers, the resource directory, and the version
 block: 12 small reads (largest < 1 KB), 0.5–3 ms per program on real files
-(notepad, explorer, Chrome, Weixin, Electron; 2026-11-27). It is for
-diagnostics and candidate generation, not per-item hot paths.
+(notepad, explorer, Chrome, Weixin, Electron; 2026-11-27). Consumers that
+read it per item should cache by path and modification time.
 
 ## Dataset rules
 
-`src/data/records.json` is data only (CC0); every record has a `source` and a
-`reviewed` date, and nothing enters unverified. `node tools/app-identity.ts
-check` (and the package test) enforces the invariants:
+Everything is data only (CC0); every registry entry and source entry has an
+`origin` and a `reviewed` date, and nothing enters unverified. `node
+tools/app-identity.ts check` (and the package test) enforces the invariants:
 
-- One record per product; ids follow the README (winget id verbatim when it
-  names the product, never installer/arch/language/region/platform-edition
-  ids such as `…Desktop`, `….Mainland`, `….x64`). `variantOf` only for a
-  channel or edition the user sees as a distinct program.
-- `windows.exe`: lowercase file names, unique across the dataset, never in
-  `GENERIC_EXECUTABLES` (shared updaters, generic names, runtime hosts, web-app
-  proxies).
-- `windows.msix` holds package family names; a packaged AUMID never goes in
-  `windows.aumid`. `windows.aumid` holds only stable Win32 AUMIDs: no version
-  (`Zotero.Zotero.6.0.36`, `Mathworks.MATLAB.MATLAB.R2025b`), no install hash
-  (`Blend.f01f3b9e`, Firefox's `1B531FC1C5ABAC3F;…`), no path, never a
-  framework default (`GENERIC_AUMIDS`: `com.electron.app`).
-- Android, iOS, and macOS ids are the product's own — never a lookalike that
-  shares a category, a client of a related service, or a third-party port.
-- `xref.winget` lists only ids present in the winget source index.
+- **Registry**: one identity per product; ids follow the README. `variantOf`
+  only for a channel or edition the user sees as a distinct program; every
+  source entry points at a registered id (not an alias).
+- **`windows-exe`** (the primary source): lowercase file names; a name in
+  `GENERIC_EXECUTABLES` (shared updaters and installers, generic names,
+  runtime hosts such as `electron.exe` and `nw.exe`, web-app proxies) only
+  with a condition; entries sharing a name must differ in their conditions.
+  `company` / `product` are distinctive fragments of the PE strings (`Riot
+  Games`, not `Inc.`); `path` ends in the entry's executable. Add a condition
+  when a name is short or common — the winget index shows how often names
+  repeat: `claude.exe` (also Claude Code CLI), `kimi.exe` (Kimi CLI),
+  `chrome.exe` (Dichromate), `arc.exe`, `calc.exe`, `cemu.exe`.
+- **`windows-app`**: exactly one of `aumid` and `msix`. A packaged AUMID goes
+  in as its package family name. `aumid` holds only stable Win32 AUMIDs: no
+  installed version (`Zotero.Zotero.6.0.36`, `Mathworks.MATLAB.MATLAB.R2025b`),
+  no install hash (`Blend.f01f3b9e`, Firefox's `1B531FC1C5ABAC3F;…`), no path,
+  never a framework default (`GENERIC_AUMIDS`: `com.electron.app`); a fixed
+  product-generation suffix such as Office's `….EXE.15` is stable.
+- **Mapping sources** (`android`, `ios`, `macos`, `winget`): the product's own
+  ids, primary first — never a lookalike, a client of a related service, or a
+  third-party port. Another vendor's equivalent is allowed only marked
+  `"relation": "counterpart"` (the Windows system apps' Google/AOSP
+  pairings). `macos` holds Mac App Store bundle ids only; `winget` only ids
+  present in the winget source index.
+
+Provenance values in use: `curated` (by hand from vendor documentation and
+store listings), `legacy-sapphire` (the legacy Sapphire exe↔package list,
+corrected), `scoop-lawnicons` (Scoop shortcut names × Lawnicons appfilter
+names, reviewed), `scan-deepseek` and `scoop-deepseek` (enrichment of
+scanned and Scoop-listed programs), `itunes-deepseek` (App Store ids),
+`winget-index` (package families). A migrated value keeps the origin of the
+record it came from.
 
 ## Maintenance tools
 
@@ -78,13 +105,14 @@ only `accept` writes the dataset.
 
 | Command | Does |
 | --- | --- |
-| `check [--appfilter <file>...]` | validates the dataset; with appfilters, lists records whose Android ids no pack covers |
+| `check [--appfilter <file>...]` | validates the dataset; with appfilters, lists identities whose Android ids no pack covers |
 | `candidates --scoop <bucket>... --appfilter <file>... --out tmp/…` | pairs Scoop shortcut names with appfilter `name` attributes (Lawnicons, Arcticons) |
-| `winget --index <index.db> --out tmp/…` | checks `xref.winget` against the winget source index and lists unlisted matches by package family, command, or name |
-| `scan [--dir <folder>...] --out tmp/…` | resolves everything on this machine's desktops and Start Menu, with version strings of unresolved programs |
-| `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids for existing records |
-| `enrich new --scan <scan.json> [--index <index.db>] --out tmp/…` | DeepSeek-assisted records for programs a scan could not resolve |
-| `accept <proposals.json>...` | merges proposals that passed every gate with high confidence, then validates |
+| `winget --index <index.db> --out tmp/…` | checks the `winget` source against the winget source index and lists unlisted matches by package family, command, or name |
+| `scan [--dir <folder>...] --out tmp/…` | resolves everything on this machine's desktops and Start Menu, with every program's version strings |
+| `enrich new [--scan <scan.json>] [--scoop <bucket>...] [--index <index.db>] [--apple] [--concurrency <n>] --out tmp/…` | DeepSeek-assisted identities for programs no `windows-exe` entry covers |
+| `enrich msix --index <index.db> --out tmp/…` | package family names the winget index lists for an identity's winget packages (no model) |
+| `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids (secondary) |
+| `accept <proposals.json>...` | merges proposals that passed every gate with high confidence into the registry and sources, then validates |
 
 The winget index is `Public/index.db` inside
 `https://cdn.winget.microsoft.com/cache/source.msix` (MIT data, ~22 MB,
@@ -92,84 +120,108 @@ SQLite schema v1 read through `node:sqlite`).
 
 ## Enrichment
 
+Windows desktop recognition comes first; App Store ids are secondary.
+
 `tools/enrich.ts` uses DeepSeek (`DEEPSEEK_API_KEY`) to decide, never to
-supply. For each record or scanned program it gathers candidates from
-authoritative sources — Apple's iTunes Search API (US store, then the Chinese
-store when no candidate shares the name), Google Play detail URLs in DeepSeek
-web-search hits (Play itself is not fetched), the winget index, and the
-observed executable — and asks the model which candidates are the same
-product by the same vendor. Each proposal records its failed gates:
+supply. A program sighting is an unresolved program from a `scan` (with its
+PE version strings; a generic executable name only with a CompanyName) or a
+Scoop app whose shortcuts name executables no entry claims (main and extras
+buckets: 2,031 apps with shortcuts; their description and homepage go into
+the prompt). For each one it gathers candidates from authoritative sources —
+the sighting's own executables, the winget index (by command and name),
+Google Play detail URLs in DeepSeek web-search hits (Play itself is not
+fetched), and with `--apple` Apple's iTunes Search API (US store, then the
+Chinese store) — and asks the model which candidates are the same product by
+the same vendor. Sightings run six at a time; Apple stays serialized at its
+~20 requests a minute. Each proposal records its failed gates:
 
-- every Android package, App Store id, Mac app, and winget id must be one of
-  the candidates (an invented identifier fails);
-- a new record's id must be an app id, and its executable must not belong to
-  a record already;
-- `accept` takes only proposals without failed gates and with `high`
-  confidence, merges them (new records get `source: "deepseek"`, filled
-  records keep their source; both get today's `reviewed`), and writes
-  nothing if the merged dataset does not validate.
+- every executable must come from the sighting, and every Android package,
+  App Store id, Mac app, and winget id from the candidates (an invented
+  identifier fails);
+- a new identity's id must be an app id, and its executables must not
+  identify another product already.
 
-Review the proposal files before accepting: the gates prove every identifier
-exists, not that the model matched the right product.
+`accept` takes only proposals without failed gates and with `high`
+confidence, in order. It adds the identity (new) and the source entries,
+each with the proposal's origin and today's date; a proposal landing on an
+identity added earlier in the batch fills it. An executable that is generic,
+or that an unconditional entry already gives another product, is added with
+the program's CompanyName as its condition — or dropped when the proposal
+has none (rejected when none of its executables is left). Package families
+another identity owns are dropped. Nothing is written if the merged dataset
+does not validate.
 
-The macOS field holds Mac App Store bundle ids only: products distributed
-outside the store (Chrome, Firefox) get no `macos` value from enrichment.
+Review the proposal files before accepting — the gates prove every
+identifier exists, not that the model matched the right product — and mark
+rejections in the file (`failed`), so `accept` keeps them out.
 
-History of the data:
+## History of the data
 
-- 2026-11-25 (as the icon-pack identity table): 165 candidates from Scoop
-  main+extras × Lawnicons, 93 accepted, plus 7 corrected legacy Sapphire pairs
-  and 5 exe additions — 210 entries. Rejected kinds of match: same-name
-  different products (Insomnia, Reaper, Rider, Beaker), clients of a related
-  service (GitHub Desktop → GitHub, Git → Git+), third-party mobile ports,
-  generic exe names (`auth.exe`, `session.exe`).
+- 2026-11-25 (as the Sapphire icon-pack identity table): 165 candidates from
+  Scoop main+extras × Lawnicons, 93 accepted, plus 7 corrected legacy
+  Sapphire pairs and 5 exe additions — 210 entries. Rejected kinds of match:
+  same-name different products (Insomnia, Reaper, Rider, Beaker), clients of
+  a related service (GitHub Desktop → GitHub, Git → Git+), third-party mobile
+  ports, generic exe names (`auth.exe`, `session.exe`).
 - 2026-11-27: migrated to `Publisher.Product` ids against the winget index
-  (163 of 210 had a winget candidate; every listed `xref.winget` id is present);
-  packaged AUMIDs became `windows.msix` families; 15 stable Win32 AUMIDs
-  observed by `scan` were added (`Chrome`, `MSEdge`,
-  `Microsoft.Office.WINWORD.EXE.15`, …).
-
-The winget review also shows why `exe` is the weak rule: other packages ship
-the same executable names as dataset records — `claude.exe` (Claude Code CLI),
-`kimi.exe` (Kimi CLI), `chrome.exe` (Dichromate), `arc.exe`, `calc.exe`,
-`cemu.exe` (CE-Programming CEmu). Prefer AUMID, package family, or path
-evidence when adding a record whose executable name is short or common.
+  (163 of 210 had a winget candidate; every listed winget id is present);
+  packaged AUMIDs became package families; 15 stable Win32 AUMIDs observed
+  by `scan` were added (`Chrome`, `MSEdge`, `Microsoft.Office.WINWORD.EXE.15`, …).
+- 2026-11-28, App Store ids for existing identities: 157 of 164 proposals
+  accepted. Kept out in review although every identifier existed:
+  Microsoft.Photos → Google Photos (another vendor's product),
+  Microsoft.Copilot → the Microsoft 365 Office app, NordPass's Mac value (the
+  Safari-extension app), and 5 medium-confidence answers. Package families
+  from the winget index for 9 identities; the one listed under OpenAI.ChatGPT
+  (`openai.codex`, the Codex app) stays out.
+- 2026-11-28, registry and parallel sources: the records were split into the
+  registry and sources, every value keeping its record's provenance; the
+  Windows system apps' Android pairings were marked `counterpart`.
+- 2026-11-28, Windows programs: 1,925 programs no entry covered (162 scanned,
+  1,763 from Scoop shortcuts) gave 1,851 proposals; 1,648 were accepted —
+  1,628 new identities, `windows-exe` 227 → 2,014 entries, `winget` 175 →
+  1,153, `android` 231 → 317. Kept out in review: `nw.exe` (the NW.js
+  runtime), `exe.exe`, `auth.exe`, `bt.exe`, `github.exe`; `scite.exe` was
+  dropped from AutoIt (SciTE is its own product); four publishers' spellings
+  were aligned with the registry's. Most ids that differ from a winget
+  candidate drop a version or edition the winget id carries
+  (`Microsoft.VisualStudio`, `SublimeHQ.SublimeText`) or use the brand owner
+  over the winget packager (`Kong.Insomnia`). Package families for 20 more
+  identities (PowerToys, Windows Terminal, WSL, PowerShell, NanaZip, …).
 
 ## Real-machine coverage
 
-`node tools/app-identity.ts scan` on a development machine (2026-11-27; 499 items
-across both desktops and both Start Menu trees):
+`node tools/app-identity.ts scan` on the development machine (499 items
+across both desktops and both Start Menu trees). The 2026-11-28 round used
+this machine's scan as one of its inputs, so its gain here is partly
+self-measured; the Scoop-listed programs are the broader part.
 
-| Items | Count | Resolved |
+| Items | 2026-11-27 | 2026-11-28 |
 | --- | --- | --- |
-| Desktop program shortcuts | 106 | 27 (25%) |
-| Start Menu program shortcuts | 245 | 40 (16%) |
-| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 4 | 1 |
-| Documents, uninstallers, helpers, no target | 102 | — |
-| `steam://` / Epic URIs | 27 | — (no record kind yet) |
-| Web links | 15 | — |
+| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) |
+| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) |
+| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 |
+| Documents, uninstallers, helpers, no target | — | — |
+| `steam://` / Epic URIs, web links | — | — |
 
-Of the 68 resolutions, 25 are strong (AUMID) and 43 weak (exe). 93 program
-shortcuts carry a Win32 AUMID, which distinguishes apps sharing a host
-executable (three Anaconda apps all target `pythonw.exe`). Unresolved programs
-are mostly desktop-only software with no record yet (Microsoft developer
-tools, NVIDIA, Git, Qt, EA, WeGame, PotPlayer), the input for the next data
-round.
+On 2026-11-28, 215 items resolved: 25 strong (`windows-app`, AUMID) and 190
+weak (`windows-exe` by name alone; conditions are only needed where names are
+shared). 93 program shortcuts carry a Win32 AUMID, which distinguishes apps
+sharing a host executable (three Anaconda apps all target `pythonw.exe`).
 
 ## Not done yet
 
-- Authenticode signer subjects as evidence (needs a certificate parser and
-  signer data).
+- Authenticode signer subjects as a `windows-exe` condition (needs a
+  certificate parser).
 - MSI advertised shortcuts (Darwin descriptor, block `0xA0000006`) and ARP
-  uninstall keys: ProductCode → product needs registry reads in a utility
-  process and UpgradeCode data.
-- Game-platform URIs (`steam://rungameid/<id>`) as evidence for a record kind.
+  uninstall keys as sources: ProductCode → product needs registry reads in a
+  utility process and UpgradeCode data.
+- Game-platform URIs (`steam://rungameid/<id>`) as a source.
 - Non-ASCII `file:` URLs in `.url` files: the reader decodes UTF-16 (BOM) or
   UTF-8, while Windows writes ANSI and puts non-ANSI URLs, UTF-7 encoded, into
   an `[InternetShortcut.W]` section that is not read yet.
-- `resolve` returns one record per item, by the strongest rule: a consumer
-  that needs a field (say Android ids) the winning record lacks does not see a
-  weaker rule's record that has it.
+- A persistent review ledger: a rejection lives only in a proposal file, so
+  a later run proposes it again (the Codex package family did).
 
 ## Validation
 

@@ -1,18 +1,18 @@
 # app-identity
 
-One stable id per software product, and the evidence to recognize it on a
-real machine.
+One stable id per software product, and parallel sources that recognize it on
+a real machine or map it to other platforms.
 
-`Google.Chrome` is Chrome whether a machine shows it as `chrome.exe`, a
-shortcut with AppUserModelID `Chrome`, `%ProgramFiles%\Google\Chrome\…`, or
-the Android app `com.android.chrome`. This package gives every product such an
-id (`Publisher.Product`), ships a reviewed dataset that maps each platform's
-identifiers to it, resolves what a Windows machine shows to the product with a
-reported strength, and reads the evidence from shortcuts and programs without
-COM or any blocking call.
+`Google.Chrome` is Chrome whether a machine shows `chrome.exe`, a shortcut
+with AppUserModelID `Chrome`, or the Android app `com.android.chrome`. The id
+is the only unique identifier; each of those is an entry in one **source**
+that points at the id. Sources are parallel and independent: a consumer
+loads the ones it uses, and each entry records where it came from.
 
 - No runtime dependencies; runs in Node, Electron, and browsers.
-- Code: MIT. Dataset (`src/data/records.json`): CC0.
+- Windows evidence (shortcuts, internet shortcuts, PE version resources) is
+  read from bytes — no COM, no native code, no blocking calls.
+- Code: MIT. Dataset (`src/data/`): CC0.
 
 ## Ids
 
@@ -20,89 +20,116 @@ COM or any blocking call.
 ASCII letters, digits, and `-` per segment, at most 128 characters, compared
 case-insensitively.
 
-- Publisher is the brand owner, not the distributor (`Tencent.WeChat`).
-- A winget id is reused verbatim when it names the product itself
-  (`Google.Chrome`, `Valve.Steam`); installer, architecture, language, region,
-  and platform-edition ids are not (`Alibaba.DingTalk.Mainland` →
-  `Alibaba.DingTalk`, `Telegram.TelegramDesktop` → `Telegram.Telegram`).
+- Publisher is the brand owner (the company or the project), not a
+  distributor or packager (`Tencent.WeChat`, `Kong.Insomnia`).
+- A winget id is reused verbatim when its publisher is the brand owner and
+  it names the product itself (`Google.Chrome`, `Valve.Steam`); version,
+  installer, architecture, language, region, and platform-edition ids are
+  not (`Microsoft.VisualStudio.2022.Community` → `Microsoft.VisualStudio`,
+  `Telegram.TelegramDesktop` → `Telegram.Telegram`). The `winget` source
+  records winget ids either way.
 - Versions never appear in an id. A published id is never reused; a renamed
   product keeps its former id in `aliases`.
-- Granularity is the product. A channel or edition gets its own record only
-  when users see it as a distinct program, and names its product in
-  `variantOf`; consumers fall back from a variant to its product.
+- Granularity is the product. A channel or edition gets its own id only when
+  users see it as a distinct program, and names its product in `variantOf`;
+  consumers fall back from a variant to its product.
 
 Why not winget ids, purl, CPE, SWID, AppStream ids, or Wikidata as the id:
 winget ids name installers (versioned, channel, regional, opaque msstore ids,
-several per product); purl is a package-manager coordinate; CPE is a
-vulnerability vocabulary with poor consumer coverage; SWID tags are almost
-never installed; AppStream ids are Linux-only and need a vendor domain;
-Wikidata is a cross-reference hub, not a matching scheme. They are recorded as
-cross-references where useful.
+packager-chosen publishers, several per product); purl is a package-manager
+coordinate; CPE is a vulnerability vocabulary with poor consumer coverage;
+SWID tags are almost never installed; AppStream ids are Linux-only and need a
+vendor domain; Wikidata is a cross-reference hub, not a matching scheme.
 
-## Records
+## Registry and sources
+
+`src/data/ids.json` is the registry:
 
 ```json
-{
-  "id": "Tencent.WeChat",
-  "name": "WeChat",
-  "windows": { "exe": ["wechat.exe", "weixin.exe"], "aumid": [], "msix": [], "paths": [] },
-  "android": ["com.tencent.mm"],
-  "ios": ["414478124"],
-  "macos": ["com.tencent.xinWeChat"],
-  "xref": { "winget": ["Tencent.WeChat", "Tencent.WeChat.Universal"] },
-  "source": "curated",
-  "reviewed": "2026-11-24"
-}
+{ "id": "Tencent.WeChat", "name": "WeChat", "origin": "curated", "reviewed": "2026-11-24" }
 ```
 
-| Field | Holds |
-| --- | --- |
-| `windows.exe` | lowercase executable file names, unique across the dataset, never a generic launcher or host (`update.exe`, `electron.exe`, …) |
-| `windows.aumid` | stable Win32 AppUserModelIDs (`Chrome`, `Microsoft.Office.WINWORD.EXE.15`) |
-| `windows.msix` | package family names of packaged apps (every app of the package matches) |
-| `windows.paths` | portable program paths (`%ProgramFiles%\Vendor\App\launcher.exe`) for ambiguous executable names |
-| `android`, `ios`, `macos` | Android package names, App Store numeric ids, Mac bundle ids — the product's own, primary first |
-| `variantOf`, `aliases` | the product of a channel record; former ids |
-| `xref` | `winget` ids that install the product, `wikidata` item |
-| `source`, `reviewed` | provenance slug and review date |
+`src/data/sources/<source>.json` hold the entries, each pointing at an id
+and carrying its own `origin` (how it was made) and `reviewed` date:
 
-The rules are enforced by `validateAppRecords`; see `docs/maintenance.md`.
+| Source | Entry | Use |
+| --- | --- | --- |
+| `windows-exe` | `exe` file name, optional `company`, `product`, `path` conditions | recognize a Windows program |
+| `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
+| `android` | `package` | map to Android |
+| `ios` | `appStoreId` | map to the App Store |
+| `macos` | `bundleId` | map to the Mac App Store |
+| `winget` | `packageId` | map to winget |
+
+Mapping entries may be `"relation": "counterpart"`: another vendor's
+equivalent (a phone's own calculator for Windows Calculator), left out of
+`mapped()` unless asked for.
+
+### `windows-exe` entries
+
+```json
+{ "id": "Tencent.WeChat", "exe": "weixin.exe", "origin": "curated", "reviewed": "2026-11-24" }
+{ "id": "Riot.Client", "exe": "launcher.exe", "company": "Riot Games", "origin": "scan-deepseek", "reviewed": "2026-11-28" }
+```
+
+An entry matches a program whose file name (or, for a renamed copy, PE
+OriginalFilename) is `exe` and for which every named condition holds:
+`company` / `product` are text the PE CompanyName / ProductName contains
+(case-insensitive), `path` is the full program path (with `%ProgramFiles%`-style
+placeholders). More matched conditions mean a stronger match. A generic name
+(`launcher.exe`, `update.exe`, `electron.exe`, …) is allowed only with a
+condition, and two products may share a name when their conditions differ.
 
 ## Usage
 
+Build a catalog from the registry and the sources you use:
+
 ```ts
-import { appCatalog } from "@sapphire/app-identity";
+import { createAppCatalog } from "@sapphire/app-identity";
+import { APP_IDS } from "@sapphire/app-identity/data/ids";
+import { WINDOWS_EXE } from "@sapphire/app-identity/data/windows-exe";
+import { WINDOWS_APP } from "@sapphire/app-identity/data/windows-app";
+import { ANDROID } from "@sapphire/app-identity/data/android";
 
-appCatalog.resolve({ exeNames: ["Weixin.exe"] });
-// → { id: "Tencent.WeChat", rule: "exe", strength: "weak", key: "weixin.exe", record }
-appCatalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
-// → { id: "Spotify.Spotify", rule: "msix", strength: "strong", … }
+const catalog = createAppCatalog({
+  ids: APP_IDS,
+  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, android: ANDROID }
+});
 
-appCatalog.byPlatformId("android", "com.tencent.mm"); // → [WeChat record]
-appCatalog.platformIds("Microsoft.Edge", "android");   // → ["com.microsoft.emmx", …]
-appCatalog.lineage("Google.Chrome.Canary");            // → [Canary, Chrome] when Canary is a variant
+catalog.resolve({ exeNames: ["Weixin.exe"] });
+// → { id: "Tencent.WeChat", source: "windows-exe", rule: "exe", strength: "weak", conditions: [], … }
+catalog.resolve({ exeNames: ["launcher.exe"], version: { companyName: "Riot Games, Inc." } });
+// → { id: "Riot.Client", rule: "exe", strength: "medium", conditions: ["company"], … }
+catalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
+// → { id: "Spotify.Spotify", source: "windows-app", rule: "msix", strength: "strong", … }
+
+catalog.mapped("android", "Microsoft.Edge");          // → ["com.microsoft.emmx", …]
+catalog.byMapped("android", "com.tencent.mm");         // → [WeChat identity]
+catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] when Canary is a variant
 ```
 
-Resolution runs `aumid` (exact) → `msix` (package family of a packaged AUMID)
-→ `path` → `exe`, strongest first, and reports `strong` / `medium` / `weak`.
-`createAppCatalog(records)` builds the same over your own records.
+`@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
+once. `resolve` picks the strongest match over the loaded recognition
+sources (`windows-app` before `windows-exe` on a tie); `validateDataset`
+checks a dataset's invariants.
 
 ### Windows evidence
 
 ```ts
-import { readItemEvidence } from "@sapphire/app-identity/windows";
+import { readItemEvidence, withProgramVersion } from "@sapphire/app-identity/windows";
 
 const evidence = await readItemEvidence(path, (file) => fs.readFile(file), process.env);
-const identity = evidence && appCatalog.resolve(evidence);
+const withVersion = evidence && (await withProgramVersion(evidence, openRandomAccess));
+const identity = withVersion && catalog.resolve(withVersion);
 ```
 
 `@sapphire/app-identity/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
 target, arguments, AUMID), `.url` internet shortcuts, and PE version resources
-(`readPeVersionInfo` over a random-access source: CompanyName, ProductName,
-OriginalFilename, …), and unwraps launchers: Squirrel `Update.exe
---processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`, and
-Chromium-family web-app shortcuts (`--app-id=`), which never resolve to their
-browser. Readers take bytes; callers own file access, limits, and timeouts.
+(`readPeVersionInfo` over a random-access source), and unwraps launchers:
+Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
+and Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
+their browser. Readers take bytes or a random-access source; callers own file
+access, limits, timeouts, and caching.
 
 `@sapphire/app-identity/testing` builds synthetic `.lnk` bytes for tests.
 
@@ -113,12 +140,13 @@ pnpm install
 pnpm test                      # package tests + tool tests, includes dataset validation
 node tools/app-identity.ts check
 node tools/app-identity.ts scan --out tmp/scan.json
-node tools/app-identity.ts enrich fill --out tmp/fill.json        # needs DEEPSEEK_API_KEY
-node tools/app-identity.ts enrich new --scan tmp/scan.json --index <winget index.db> --out tmp/new.json
-node tools/app-identity.ts accept tmp/fill.json tmp/new.json
+node tools/app-identity.ts enrich new --scan tmp/scan.json --scoop <scoop bucket>... --index <winget index.db> --out tmp/new.json   # needs DEEPSEEK_API_KEY
+node tools/app-identity.ts enrich msix --index <winget index.db> --out tmp/msix.json
+node tools/app-identity.ts accept tmp/new.json tmp/msix.json
 ```
 
-Every tool, the review workflow, the provenance values, and the measured
-coverage are in `docs/maintenance.md`. Contributions add or correct records
-under the same rules: the product's own identifiers only, specific executable
-names only, nothing unverified.
+`windows-exe` is the primary source. Every tool, the review workflow, the
+origin values, and the measured coverage are in `docs/maintenance.md`.
+Contributions add or correct entries under the same rules: the product's own
+identifiers only, conditions for shared or generic executable names, nothing
+unverified.
