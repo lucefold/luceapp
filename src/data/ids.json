@@ -11144,5 +11144,611 @@
     "name": "League of Legends",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MyDockFinder.MyDockFinder",
+    "name": "MyDockFinder",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Sionspota.Sapphire",
+    "name": "Sapphire",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MegaCrit.SlayTheSpire2",
+    "name": "Slay the Spire 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FreeLives.TheExpendabros",
+    "name": "The Expendabros",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WallpaperEngineTeam.WallpaperEngine",
+    "name": "Wallpaper Engine",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SGame.PhantomBladeZero",
+    "name": "Phantom Blade Zero",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ProphecyGames.DeadzoneRogue",
+    "name": "Deadzone: Rogue",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamSoda.EscapeFromDuckov",
+    "name": "Escape From Duckov",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "flanne.20MinutesTillDawn",
+    "name": "20 Minutes Till Dawn",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ZAUM.DiscoElysium",
+    "name": "Disco Elysium",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamCherry.HollowKnight",
+    "name": "Hollow Knight",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zeekerss.LethalCompany",
+    "name": "Lethal Company",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HitchcockGames.Pacify",
+    "name": "Pacify",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DryCactus.PolyBridge2",
+    "name": "Poly Bridge 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ToffeeCafe.YokaisSecret",
+    "name": "Yokai's Secret",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GhostShipGames.DeepRockGalactic",
+    "name": "Deep Rock Galactic",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LBGame.VPetSimulator",
+    "name": "VPet-Simulator",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.CounterStrike2",
+    "name": "Counter-Strike 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KRAFTON.PUBGBattlegrounds",
+    "name": "PUBG: BATTLEGROUNDS",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Dota2",
+    "name": "Dota 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kefir.RobRun",
+    "name": "ROB RUN",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Deadlock",
+    "name": "Deadlock",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Respawn.ApexLegends",
+    "name": "Apex Legends",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.GrandTheftAutoV",
+    "name": "Grand Theft Auto V",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Activision.CallOfDuty",
+    "name": "Call of Duty",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ProjectMoon.LimbusCompany",
+    "name": "Limbus Company",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GaijinEntertainment.WarThunder",
+    "name": "War Thunder",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RobTopGames.GeometryDash",
+    "name": "Geometry Dash",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BehaviourInteractive.DeadByDaylight",
+    "name": "Dead by Daylight",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CDProjektRed.Cyberpunk2077",
+    "name": "Cyberpunk 2077",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MarvelRivals",
+    "name": "Marvel Rivals",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.RedDeadRedemption2",
+    "name": "Red Dead Redemption 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ubisoft.RainbowSixSiege",
+    "name": "Tom Clancy's Rainbow Six Siege",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nicalis.TheBindingOfIsaacRebirth",
+    "name": "The Binding of Isaac: Rebirth",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blizzard.Overwatch",
+    "name": "Overwatch",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DigitalExtremes.Warframe",
+    "name": "Warframe",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.TeamFortress2",
+    "name": "Team Fortress 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ConcernedApe.StardewValley",
+    "name": "Stardew Valley",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SCSSoftware.EuroTruckSimulator2",
+    "name": "Euro Truck Simulator 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ReLogic.Terraria",
+    "name": "Terraria",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FacepunchStudios.Rust",
+    "name": "Rust",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "VRChat.VRChat",
+    "name": "VRChat",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ArrowheadGameStudios.Helldivers2",
+    "name": "HELLDIVERS 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.Battlefield6",
+    "name": "Battlefield 6",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Team17.Wardogs",
+    "name": "WARDOGS",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Left4Dead2",
+    "name": "Left 4 Dead 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "semiwork.REPO",
+    "name": "R.E.P.O.",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EASportsFC27",
+    "name": "EA SPORTS FC 27",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "QuestingGooseStudio.ProbablyStolenCyberpunkShopkeeperSim",
+    "name": "Probably Stolen - Cyberpunk Shopkeeper Sim",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KleiEntertainment.DontStarveTogether",
+    "name": "Don't Starve Together",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "24Entertainment.NarakaBladepoint",
+    "name": "NARAKA: BLADEPOINT",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BeamNG.BeamNGDrive",
+    "name": "BeamNG.drive",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LarianStudios.BaldursGate3",
+    "name": "Baldur's Gate 3",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheIndieStone.ProjectZomboid",
+    "name": "Project Zomboid",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BethesdaGameStudios.TheElderScrollsVSkyrim",
+    "name": "The Elder Scrolls V: Skyrim",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Konami.YuGiOhMasterDuel",
+    "name": "Yu-Gi-Oh! Master Duel",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "IronGateAB.Valheim",
+    "name": "Valheim",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FacepunchStudios.GarrysMod",
+    "name": "Garry's Mod",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PlaygroundGames.ForzaHorizon6",
+    "name": "Forza Horizon 6",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.TheSims4",
+    "name": "The Sims 4",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EASportsFC26",
+    "name": "EA SPORTS FC 26",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PawprintStudio.Aniimo",
+    "name": "Aniimo",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CDProjektRed.TheWitcher3WildHunt",
+    "name": "The Witcher 3: Wild Hunt",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SportsInteractive.FootballManager27",
+    "name": "Football Manager 27",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "IroxGames.BongoCat",
+    "name": "Bongo Cat",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hazelight.ItTakesTwo",
+    "name": "It Takes Two",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FromSoftware.EldenRing",
+    "name": "Elden Ring",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Capcom.StreetFighter6",
+    "name": "Street Fighter 6",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BlueMammothGames.Brawlhalla",
+    "name": "Brawlhalla",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FiraxisGames.SidMeiersCivilizationVI",
+    "name": "Sid Meier's Civilization VI",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NugemStudio.TBHTaskBarHero",
+    "name": "TBH: Task Bar Hero",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CreativeAssembly.TotalWarWarhammer3",
+    "name": "Total War: WARHAMMER III",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CenterPointGaming.CrosshairX",
+    "name": "Crosshair X",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CatfoodStudio.MahjongSoul",
+    "name": "Mahjong Soul",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FocusEntertainment.Warhammer40000SpaceMarine2",
+    "name": "Warhammer 40,000: Space Marine 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamPEAK.PEAK",
+    "name": "PEAK",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KunosSimulazioni.AssettoCorsa",
+    "name": "Assetto Corsa",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KeenGames.Enshrouded",
+    "name": "Enshrouded",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GIANTSSoftware.FarmingSimulator25",
+    "name": "Farming Simulator 25",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Pocketpair.Palworld",
+    "name": "Palworld",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blobfish.Brotato",
+    "name": "Brotato",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KineticGames.Phasmophobia",
+    "name": "Phasmophobia",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BohemiaInteractive.DayZ",
+    "name": "DayZ",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TaleWorldsEntertainment.MountAndBlade2",
+    "name": "Mount & Blade II: Bannerlord",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PearlAbyss.CrimsonDesert",
+    "name": "Crimson Desert",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XboxGameStudios.AgeOfEmpires2",
+    "name": "Age of Empires II",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LudeonStudios.RimWorld",
+    "name": "RimWorld",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MorefunStudios.ArenaBreakoutInfinite",
+    "name": "Arena Breakout: Infinite",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ParadoxInteractive.CrusaderKings3",
+    "name": "Crusader Kings III",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Statespace.Aimlabs",
+    "name": "Aimlabs",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bungie.Destiny2",
+    "name": "Destiny 2",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheFunPimps.7DaysToDie",
+    "name": "7 Days to Die",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Crytek.HuntShowdown1896",
+    "name": "Hunt: Showdown 1896",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BattlestateGames.EscapeFromTarkov",
+    "name": "Escape from Tarkov",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PlaygroundGames.ForzaHorizon5",
+    "name": "Forza Horizon 5",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Capcom.MonsterHunterWilds",
+    "name": "Monster Hunter Wilds",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WarhorseStudios.KingdomComeDeliverance2",
+    "name": "Kingdom Come: Deliverance II",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NinjaKiwi.BloonsTD6",
+    "name": "Bloons TD 6",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.GrandTheftAutoIV",
+    "name": "Grand Theft Auto IV",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "2K.NBA2K27",
+    "name": "NBA 2K27",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LocalThunk.Balatro",
+    "name": "Balatro",
+    "origin": "steam-deepseek",
+    "reviewed": "2026-11-28"
   }
 ]

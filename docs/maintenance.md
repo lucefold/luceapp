@@ -224,6 +224,24 @@ rejections in the file (`failed`), so `accept` keeps them out.
   (`Microsoft.VisualStudio`, `SublimeHQ.SublimeText`) or use the brand owner
   over the winget packager (`Kong.Insomnia`). Package families for 20 more
   identities (PowerToys, Windows Terminal, WSL, PowerShell, NanaZip, …).
+- 2026-11-28, desktop review: the misses on the development machine's
+  desktops. `Clash.Clash` had fused Clash Verge and Clash for Windows; it
+  became `ClashVergeRev.ClashVergeRev` (old id kept as an alias) and
+  `Fndroid.ClashForWindows`, with Clash for Android a counterpart of both.
+  19 products added by hand, three of them by install path (League of Legends
+  via WeGame's generic `launcher.exe`, Baidu Infoflow's `iLauncher.exe`, Tuba
+  Toolbox's year-named folder and executable). Left out: personal builds,
+  one-off tools, unpublished games, and two programs whose product could not
+  be confirmed (`weflow.exe`, `now playing.exe`).
+- 2026-11-28, Steam: the 18 Steam apps this machine's shortcuts launch plus
+  Steam's most played chart, 114 app ids; 10 were DLC, servers, or not
+  described by the store, 104 proposals all passed their gates. Review
+  changed four ids (`KRAFTON.PUBGBattlegrounds` and
+  `ArrowheadGameStudios.Helldivers2` for readability,
+  `FacepunchStudios.GarrysMod` to match Rust, `ElectronicArts.TheSims4` for
+  the brand owner); two filled existing identities (Delta Force, OBS
+  Studio), and GTA V's Enhanced and Legacy apps share one identity: 101 new
+  identities, 104 `steam` entries.
 
 ## Real-machine coverage
 
@@ -232,13 +250,18 @@ across both desktops and both Start Menu trees). The 2026-11-28 round used
 this machine's scan as one of its inputs, so its gain here is partly
 self-measured; the Scoop-listed programs are the broader part.
 
-| Items | 2026-11-27 | 2026-11-28 |
-| --- | --- | --- |
-| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) |
-| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) |
-| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 |
-| Documents, uninstallers, helpers, no target | — | — |
-| `steam://` / Epic URIs, web links | — | — |
+| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) |
+| --- | --- | --- | --- |
+| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) | |
+| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) | |
+| All items | | 247 / 499 | 273 / 499 |
+| `steam://` launch URLs | — | 0 / 26 | 26 / 26 |
+| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 | |
+| Documents, uninstallers, helpers, no target, web links, Epic URIs | — | — | — |
+
+The last column counts by rule: 211 `exe`, 29 `aumid`, 26 `steam`, 6
+`path`, 1 `msix`. Its desktops alone (97 program items, user and Public):
+63 → 83 resolved after the desktop review, then every Steam shortcut.
 
 On 2026-11-28, 215 items resolved: 25 strong (`windows-app`, AUMID) and 190
 weak (`windows-exe` by name alone; conditions are only needed where names are
