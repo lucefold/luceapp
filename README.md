@@ -96,7 +96,9 @@ condition must hold:
 (case-insensitive, spacing collapsed), which is how a generic host names what
 it runs: `{ "exe": "pythonw.exe", "args": "spyder-script.py" }`,
 `{ "exe": "cmd.exe", "args": "vsdevcmd.bat" }`,
-`{ "exe": "perfmon.exe", "args": "/res" }` (Resource Monitor). A path match counts as a condition, and more matched
+`{ "exe": "perfmon.exe", "args": "/res" }` (Resource Monitor); `"args": ""`
+requires that the item passes no arguments (`cmd.exe` alone is Command
+Prompt). A path match counts as a condition, and more matched
 conditions mean a stronger match (none: weak, one: medium, two or more:
 strong). A pattern whose program segment is a wildcard covers a whole install
 folder (`Windows Kits\10\**\*.exe`): it adds no condition, and an exact
@@ -128,6 +130,28 @@ launcher URI is a strong match, a web address medium (a site, not an
 installed program). Steam launch URLs belong in `steam`, and `file:` URLs
 are programs (`windows-exe`). `urlPatternProblems`, `compileUrlPattern`, and
 `normalizeUrl` check and match patterns.
+
+## Resolution: one item, one identity
+
+A resolution always concerns exactly one item, the thing as the user sees it:
+a desktop shortcut, an internet shortcut, a program file, a Start Menu
+entry, a media session. Its result is at most one identity. The item is the
+subject, never its resolved target on its own: a shortcut to `pythonw.exe`
+that runs Spyder is Spyder, two shortcuts to `cmd.exe` are Command Prompt
+and a Visual Studio developer prompt, and a Steam shortcut is its game. The
+item's evidence has two layers, read in this order:
+
+1. **The item's own facts** (`ItemFacts`): the AUMID it declares, the URL it
+   opens, the arguments it passes, the launcher it goes through.
+2. **The program it launches** (`ProgramFacts`): the target after launcher
+   unwrapping, or the program file itself — its paths, file names, and PE
+   version strings.
+
+`resolve` weighs both and returns the strongest match; on a tie the item's
+own declarations (`windows-app`, `steam`, `url`) win over its program
+(`windows-exe`, whose `args` conditions read layer 1). Evidence of two items
+is never merged, and a consumer that shows a shortcut resolves that
+shortcut, not the file it points at.
 
 ## Usage
 

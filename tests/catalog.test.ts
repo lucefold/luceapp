@@ -167,7 +167,9 @@ describe("createAppCatalog", () => {
       identity("Vendor.Tool"),
       identity("Os.Services"),
       identity("Spyder.Spyder"),
-      identity("Os.ResourceMonitor")
+      identity("Os.ResourceMonitor"),
+      identity("Os.CommandPrompt"),
+      identity("Vendor.DevPrompt")
     ],
     sources: {
       "windows-exe": [
@@ -181,7 +183,9 @@ describe("createAppCatalog", () => {
         { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance },
         { id: "Os.Services", exe: "services.msc", ...provenance },
         { id: "Spyder.Spyder", exe: "pythonw.exe", args: "spyder-script.py", ...provenance },
-        { id: "Os.ResourceMonitor", exe: "perfmon.exe", args: "/res", ...provenance }
+        { id: "Os.ResourceMonitor", exe: "perfmon.exe", args: "/res", ...provenance },
+        { id: "Os.CommandPrompt", exe: "cmd.exe", args: "", ...provenance },
+        { id: "Vendor.DevPrompt", exe: "cmd.exe", args: "vsdevcmd.bat", ...provenance }
       ],
       steam: [{ id: "Vendor.App", appId: "367520", ...provenance }],
       "windows-app": [
@@ -226,6 +230,12 @@ describe("createAppCatalog", () => {
       })
     ).toMatchObject({ id: "Riot.Client", rule: "path", strength: "strong", conditions: ["path", "company"] });
     expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { productName: "Other Launcher 2" } })?.id).toBe("Other.Launcher");
+  });
+
+  it("tells a host launched without arguments from the same host running something", () => {
+    expect(catalog.resolve({ exeNames: ["cmd.exe"] })).toMatchObject({ id: "Os.CommandPrompt", conditions: ["args"] });
+    expect(catalog.resolve({ exeNames: ["cmd.exe"], arguments: '/k "C:\\VS\\Common7\\Tools\\VsDevCmd.bat"' })?.id).toBe("Vendor.DevPrompt");
+    expect(catalog.resolve({ exeNames: ["cmd.exe"], arguments: "/c build.bat" })).toBeNull();
   });
 
   it("recognizes what a generic host runs by its launch arguments", () => {

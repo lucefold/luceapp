@@ -131,7 +131,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
       if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or args condition, or a path`);
     }
     for (const [label, value] of [["company", entry.company], ["product", entry.product], ["args", entry.args]] as const) {
-      if (value !== undefined && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);
+      if (value !== undefined && !(label === "args" && value === "") && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);
     }
     if (entry.path !== undefined) {
       const pathProblems = pathPatternProblems(entry.path);

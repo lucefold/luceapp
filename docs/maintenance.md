@@ -28,6 +28,10 @@ placement.
 
 ## From a machine to an app id
 
+Each step concerns one item as the user sees it (README, "Resolution: one
+item, one identity"); reading its target is part of collecting that item's
+evidence, not a change of subject.
+
 1. **Read** the item: `.lnk` → `ShellLinkInfo` (target, arguments,
    AUMID); `.url` → URL; a program path as is.
 2. **Unwrap launchers** (`evidence.ts`): Squirrel
@@ -88,7 +92,8 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   an `args` fragment that names what it runs and no other install's: a
   script or batch file name (`spyder-script.py`, `vcvarsall.bat`), a product
   folder (`k-lite codec pack`), a switch (`/res`), or a WSL command
-  (`-- tilix`), never a user's own path. `company` / `product` are distinctive fragments of the
+  (`-- tilix`), never a user's own path. `"args": ""` claims the host
+  launched with no arguments (`cmd.exe` → Command Prompt). `company` / `product` are distinctive fragments of the
   PE strings (`Riot Games`, not `Inc.`). Prefer a path when the name is
   generic and the install folder names the product (`英雄联盟\WeGameLauncher\
   launcher.exe`, `baidu\infoflow\iLauncher.exe`): start from

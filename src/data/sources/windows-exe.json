@@ -12643,5 +12643,12 @@
     "args": "-- /usr/bin/microsoft-edge",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.CommandPrompt",
+    "exe": "cmd.exe",
+    "args": "",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

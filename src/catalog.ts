@@ -13,22 +13,30 @@ import {
 } from "./model.ts";
 
 /**
- * What is known about one program on a machine. Every list is ordered most
- * specific first; the collectors in `@sapphire/app-identity/windows` produce
- * it from shortcuts, internet shortcuts, program paths, and PE version
- * resources.
+ * Layer 1 — what the item itself is and declares, read from the item as the
+ * user sees it (a shortcut's property store and arguments, an internet
+ * shortcut's URL, an AppsFolder entry, a media session).
  */
-export interface AppEvidence {
-  /** AppUserModelIDs (shortcut property store, AppsFolder items, media sessions). */
+export interface ItemFacts {
+  /** AppUserModelIDs the item declares (shortcut property store, an
+   *  AppsFolder target, a media session). */
   readonly aumids?: readonly string[];
-  /** Full program paths, expanded and `%Folder%` placeholder forms. */
-  readonly paths?: readonly string[];
-  /** Candidate executable names. */
-  readonly exeNames?: readonly string[];
   /** Non-file URLs the item opens (`steam://rungameid/570`, `https://…`). */
   readonly urls?: readonly string[];
-  /** The arguments the item launches its program with (a shortcut's). */
+  /** The arguments the item launches its program with (a shortcut's);
+   *  absent when it passes none. */
   readonly arguments?: string;
+}
+
+/**
+ * Layer 2 — the program the item launches: the shortcut's target after
+ * launcher unwrapping, or the program file itself.
+ */
+export interface ProgramFacts {
+  /** Full program paths, expanded and `%Folder%` placeholder forms. */
+  readonly paths?: readonly string[];
+  /** Candidate program file names, most specific first. */
+  readonly exeNames?: readonly string[];
   /** Version strings of the program (`readPeVersionInfo`). */
   readonly version?: {
     readonly companyName?: string;
@@ -36,6 +44,18 @@ export interface AppEvidence {
     readonly originalFilename?: string;
   };
 }
+
+/**
+ * Evidence about exactly ONE item, as the user sees it — a desktop shortcut,
+ * an internet shortcut, a program file, a Start Menu entry, a media session
+ * — never about a resolved target on its own. Its program is read only as
+ * the second layer of that item's evidence: a shortcut to `pythonw.exe`
+ * that runs Spyder is Spyder, not Python. Evidence of two items is never
+ * merged; each resolves on its own. The collectors in
+ * `@sapphire/app-identity/windows` produce it from shortcuts, internet
+ * shortcuts, program paths, and PE version resources.
+ */
+export interface AppEvidence extends ItemFacts, ProgramFacts {}
 
 /** How a resolution matched. */
 export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" | "original-filename";
@@ -78,9 +98,10 @@ export interface AppCatalog {
   mapped(kind: MappingSource, id: string, options?: MappedOptions): readonly string[];
   /** Identities a mapping source maps to this value. */
   byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
-  /** The product the evidence identifies through the loaded recognition
-   *  sources: the strongest match; on a tie `windows-app`, then `steam`, then
-   *  `url`, then `windows-exe`. */
+  /** The one product one item's evidence identifies, or null: the strongest
+   *  match over the loaded recognition sources; on a tie `windows-app`, then
+   *  `steam`, then `url` (the item's own declarations), then `windows-exe`
+   *  (its program, with argument conditions). Never more than one identity. */
   resolve(evidence: AppEvidence): AppResolution | null;
 }
 
@@ -210,7 +231,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
         conditions.push("product");
       }
       if (entry.args !== undefined) {
-        if (!args.includes(textKey(entry.args))) return null;
+        if (entry.args === "" ? args.length > 0 : !args.includes(textKey(entry.args))) return null;
         conditions.push("args");
       }
       return conditions;

@@ -12014,5 +12014,11 @@
     "name": "Tilix",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.CommandPrompt",
+    "name": "Command Prompt",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

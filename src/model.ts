@@ -46,7 +46,8 @@ export interface WindowsExeEntry extends Provenance {
   /** Text the PE ProductName contains (case-insensitive). */
   readonly product?: string;
   /** Text the launch arguments contain (case-insensitive, spacing collapsed):
-   *  `spyder-script.py`, `vcvarsall.bat`, `/res`. */
+   *  `spyder-script.py`, `vcvarsall.bat`, `/res`; `""` requires that the
+   *  item passes no arguments (`cmd.exe` alone is Command Prompt). */
   readonly args?: string;
 }
 

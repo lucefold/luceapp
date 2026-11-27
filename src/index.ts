@@ -52,6 +52,8 @@ export {
   createAppCatalog,
   type AppCatalog,
   type AppEvidence,
+  type ItemFacts,
+  type ProgramFacts,
   type AppMatchRule,
   type AppMatchStrength,
   type AppResolution,
