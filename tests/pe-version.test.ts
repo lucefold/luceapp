@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPeVersionInfo, type RandomAccessFile } from "../src/windows/index.ts";
+import { readPeVersionInfo, withProgramVersion, type RandomAccessFile } from "../src/windows/index.ts";
 
 const utf16z = (value: string) => new Uint8Array(Buffer.from(`${value}\0`, "utf16le"));
 const pad4 = (bytes: Uint8Array) => {
@@ -116,5 +116,27 @@ describe("readPeVersionInfo", () => {
       const info = await readPeVersionInfo(source(bytes.slice(0, length)));
       expect(info === null || typeof info === "object").toBe(true);
     }
+  });
+});
+
+describe("withProgramVersion", () => {
+  it("adds the target program's version strings to its evidence", async () => {
+    const bytes = peWithVersion(versionResource({ CompanyName: "Riot Games, Inc.", ProductName: "Riot Client", OriginalFilename: "RiotClientServices.exe" }));
+    const opened: string[] = [];
+    const open = (path: string) => {
+      opened.push(path);
+      return Promise.resolve(path.endsWith("launcher.exe") ? source(bytes) : null);
+    };
+    expect(await withProgramVersion({ target: "C:/Riot/launcher.exe", exeNames: ["launcher.exe"] }, open)).toEqual({
+      target: "C:/Riot/launcher.exe",
+      exeNames: ["launcher.exe"],
+      version: { companyName: "Riot Games, Inc.", productName: "Riot Client", originalFilename: "RiotClientServices.exe" }
+    });
+    expect(await withProgramVersion({ target: "C:/gone.exe" }, open)).toEqual({ target: "C:/gone.exe" });
+    expect(await withProgramVersion({ target: "C:/notes.txt" }, open)).toEqual({ target: "C:/notes.txt" });
+    expect(await withProgramVersion({ url: "steam://rungameid/570" }, open)).toEqual({ url: "steam://rungameid/570" });
+    expect(opened).toEqual(["C:/Riot/launcher.exe", "C:/gone.exe"]);
+    const failing = () => Promise.reject(new Error("EACCES"));
+    expect(await withProgramVersion({ target: "C:/x.exe" }, failing)).toEqual({ target: "C:/x.exe" });
   });
 });

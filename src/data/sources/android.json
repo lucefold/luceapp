@@ -1,0 +1,1398 @@
+[
+  {
+    "id": "Google.Chrome",
+    "package": "com.android.chrome",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "package": "com.microsoft.emmx",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "package": "com.microsoft.emmx.dev",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "package": "com.microsoft.emmx.beta",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "package": "com.microsoft.emmx.canary",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "package": "org.mozilla.firefox",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Brave.Brave",
+    "package": "com.brave.browser",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.Opera",
+    "package": "com.opera.browser",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.OperaGX",
+    "package": "com.opera.gx",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Vivaldi.Vivaldi",
+    "package": "com.vivaldi.browser",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheBrowserCompany.Arc",
+    "package": "company.thebrowser.arc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQBrowser",
+    "package": "com.tencent.mtt",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.Quark",
+    "package": "com.quark.browser",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Tencent.WeChat",
+    "package": "com.tencent.mm",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQ",
+    "package": "com.tencent.mobileqq",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TIM",
+    "package": "com.tencent.tim",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeCom",
+    "package": "com.tencent.wework",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.DingTalk",
+    "package": "com.alibaba.android.rimet",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "package": "com.ss.android.lark",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentMeeting",
+    "package": "com.tencent.wemeet.app",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zoom.Zoom",
+    "package": "us.zoom.videomeetings",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Teams",
+    "package": "com.microsoft.teams",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Skype",
+    "package": "com.skype.raider",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Telegram.Telegram",
+    "package": "org.telegram.messenger",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Discord.Discord",
+    "package": "com.discord",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "package": "com.Slack",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WhatsApp.WhatsApp",
+    "package": "com.whatsapp",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenWhisperSystems.Signal",
+    "package": "org.thoughtcrime.securesms",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LINE.LINE",
+    "package": "jp.naver.line.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kakao.KakaoTalk",
+    "package": "com.kakao.talk",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MailMaster",
+    "package": "com.netease.mail",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "package": "com.microsoft.office.outlook",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Thunderbird",
+    "package": "net.thunderbird.android",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Mozilla.Thunderbird",
+    "package": "com.fsck.k9",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Spotify.Spotify",
+    "package": "com.spotify.music",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.CloudMusic",
+    "package": "com.netease.cloudmusic",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQMusic",
+    "package": "com.tencent.qqmusic",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KuGou.KuGouMusic",
+    "package": "com.kugou.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kuwo.KuwoMusic",
+    "package": "cn.kuwo.player",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Apple.iTunes",
+    "package": "com.apple.android.music",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PeterPawlowski.foobar2000",
+    "package": "com.foobar2000.foobar2000",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "VideoLAN.VLC",
+    "package": "org.videolan.vlc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bilibili.Bilibili",
+    "package": "tv.danmaku.bili",
+    "origin": "curated",
+    "reviewed": "2026-11-27"
+  },
+  {
+    "id": "iQIYI.iQIYI",
+    "package": "com.qiyi.video",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentVideo",
+    "package": "com.tencent.qqlive",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Netflix.Netflix",
+    "package": "com.netflix.mediaclient",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "package": "com.lemon.lvoverseas",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "package": "com.lemon.lv",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Douyin",
+    "package": "com.ss.android.ugc.aweme",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Steam",
+    "package": "com.valvesoftware.android.steam.community",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "EpicGames.EpicGamesLauncher",
+    "package": "com.epicgames.portal",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blizzard.BattleNet",
+    "package": "com.blizzard.messenger",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Xbox",
+    "package": "com.microsoft.xboxone.smartglass",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mojang.MinecraftLauncher",
+    "package": "com.mojang.minecraftpe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Roblox.Roblox",
+    "package": "com.roblox.client",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.GenshinImpact",
+    "package": "com.miHoYo.GenshinImpact",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.GenshinImpact",
+    "package": "com.miHoYo.Yuanshen",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.StarRail",
+    "package": "com.HoYoverse.hkrpgoversea",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.StarRail",
+    "package": "com.miHoYo.hkrpg",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.UU",
+    "package": "com.netease.uu",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Notion.Notion",
+    "package": "notion.id",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Obsidian.Obsidian",
+    "package": "md.obsidian",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Evernote.Evernote",
+    "package": "com.evernote",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "package": "com.microsoft.office.onenote",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Word",
+    "package": "com.microsoft.office.word",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Excel",
+    "package": "com.microsoft.office.excel",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerPoint",
+    "package": "com.microsoft.office.powerpoint",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "package": "com.microsoft.skydrive",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ToDo",
+    "package": "com.microsoft.todos",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "package": "cn.wps.moffice_eng",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "package": "cn.wps.moffice_i18n",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Doist.Todoist",
+    "package": "com.todoist",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Appest.TickTick",
+    "package": "com.ticktick.task",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Joplin.Joplin",
+    "package": "net.cozic.joplin",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Logseq.Logseq",
+    "package": "com.logseq.app",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xmind.Xmind",
+    "package": "net.xmind.doughnut",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anki.Anki",
+    "package": "com.ichi2.anki",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DigitalScholar.Zotero",
+    "package": "org.zotero.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Atlassian.Trello",
+    "package": "com.trello",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Acrobat",
+    "package": "com.adobe.reader",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Photoshop",
+    "package": "com.adobe.photoshop.retail",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Photoshop",
+    "package": "com.adobe.psmobile",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Lightroom",
+    "package": "com.adobe.lrmobile",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Figma.Figma",
+    "package": "com.figma.mirror",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Canva.Canva",
+    "package": "com.canva.editor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.Krita",
+    "package": "org.krita",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Youdao.YoudaoDict",
+    "package": "com.youdao.dict",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeepL.DeepL",
+    "package": "com.deepl.mobiletranslator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MathWorks.MATLAB",
+    "package": "com.mathworks.matlabmobile",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenAI.ChatGPT",
+    "package": "com.openai.chatgpt",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.Claude",
+    "package": "com.anthropic.claude",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonshotAI.Kimi",
+    "package": "com.moonshot.kimichat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Doubao",
+    "package": "com.larus.nova",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Copilot",
+    "package": "com.microsoft.copilot",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Baidu.BaiduNetdisk",
+    "package": "com.baidu.netdisk",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.AliyunDrive",
+    "package": "com.alicloud.databox",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Google.GoogleDrive",
+    "package": "com.google.android.apps.docs",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Dropbox.Dropbox",
+    "package": "com.dropbox.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Thunder.Thunder",
+    "package": "com.xunlei.downloadprovider",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "package": "org.localsend.localsend_app",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Youqu.ToDesk",
+    "package": "youqu.android.todesk",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer",
+    "package": "com.teamviewer.teamviewer.market.mobile",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AnyDesk.AnyDesk",
+    "package": "com.anydesk.anydeskandroid",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Oray.SunLogin",
+    "package": "com.oray.sunlogin",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Termius.Termius",
+    "package": "com.server.auditor.ssh.client",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Clash.Clash",
+    "package": "com.github.kr328.clash",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "2dust.v2rayN",
+    "package": "com.v2ray.ang",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "package": "com.x8bit.bitwarden",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "package": "com.onepassword.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "package": "com.agilebits.onepassword",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KeePassXCTeam.KeePassXC",
+    "package": "com.kunzisoft.keepass.free",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "KeePassXCTeam.KeePassXC",
+    "package": "com.kunzisoft.keepass.libre",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Proton.ProtonVPN",
+    "package": "ch.protonvpn.android",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.Earth",
+    "package": "com.google.earth",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Calculator",
+    "package": "com.google.android.calculator",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Calculator",
+    "package": "com.android.calculator2",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.WindowsSettings",
+    "package": "com.android.settings",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Store",
+    "package": "com.android.vending",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Photos",
+    "package": "com.google.android.apps.photos",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Camera",
+    "package": "com.google.android.GoogleCamera",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Camera",
+    "package": "com.android.camera2",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Clock",
+    "package": "com.google.android.deskclock",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.FileExplorer",
+    "package": "com.google.android.apps.nbu.files",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.FileExplorer",
+    "package": "com.android.documentsui",
+    "relation": "counterpart",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Amazon.Kindle",
+    "package": "com.amazon.kindle",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "UCWeb.UCBrowser",
+    "package": "com.UCMobile.intl",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "UCWeb.UCBrowser",
+    "package": "com.uc.browser",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Instagram.Instagram",
+    "package": "com.instagram.android",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XCorp.X",
+    "package": "com.twitter.android",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Microsoft365",
+    "package": "com.microsoft.office.officehubrow",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Microsoft.Microsoft365",
+    "package": "com.microsoft.office.officehub",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Hulu.Hulu",
+    "package": "com.hulu.plus",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bandcamp.Bandcamp",
+    "package": "com.bandcamp.android",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "amir1376.ABDownloadManager",
+    "package": "com.abdownloadmanager",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "ToEverything.AFFiNE",
+    "package": "app.affine.pro",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FinalWire.AIDA64",
+    "package": "com.finalwire.aida64",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AIMP.AIMP",
+    "package": "com.aimp.player",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "AirDroid.AirDroid",
+    "package": "com.sand.airdroid",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anxcye.AnxReader",
+    "package": "com.anxcye.anx_reader",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MintplexLabs.AnythingLLM",
+    "package": "com.anythingllm",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "AnyAssociation.Anytype",
+    "package": "io.anytype.app",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RadolynLabs.AyuGram",
+    "package": "com.radolyn.ayugram",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "37signals.Basecamp",
+    "package": "com.basecamp.bc3",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Beeper.Beeper",
+    "package": "com.beeper.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BinanceTech.Binance",
+    "package": "com.binance.dev",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "BinanceTech.Binance",
+    "package": "com.binance.us",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "CakeWallet.CakeWallet",
+    "package": "com.cakewallet.cake_wallet",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Celestia.Celestia",
+    "package": "space.celestia.mobilecelestia",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cemu.Cemu",
+    "package": "info.cemu.cemu",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Cisco.Webex",
+    "package": "com.cisco.wx2.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CPUID.CPU-Z",
+    "package": "com.cpuid.cpu_z",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Cryptomator.Cryptomator",
+    "package": "org.cryptomator",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cryptomator.Cryptomator",
+    "package": "org.cryptomator.lite",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeltaChat.DeltaChat",
+    "package": "chat.delta",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeltaChat.DeltaChat",
+    "package": "com.b44t.messenger",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dev47apps.DroidCam",
+    "package": "com.dev47apps.droidcam",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronCash.ElectronCash",
+    "package": "org.electroncash.wallet",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Electrum.Electrum",
+    "package": "org.electrum.electrum",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Element.Element",
+    "package": "im.vector.app",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GNU.Emacs",
+    "package": "org.gnu.emacs",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Sinew.Enpass",
+    "package": "io.enpass.app",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ente.Photos",
+    "package": "io.ente.photos",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SoftDeluxe.FreeDownloadManager",
+    "package": "org.freedownloadmanager.fdm",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "chen08209.FlClash",
+    "package": "com.follow.clash",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "SunJiao.FlutRenamer",
+    "package": "net.sunjiao.renamer",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "flux.flux",
+    "package": "com.justgetflux.flux",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "RSSNext.Folo",
+    "package": "is.follow",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FrostWire.FrostWire",
+    "package": "com.frostwire.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "PrimateLabs.Geekbench",
+    "package": "com.primatelabs.geekbench6",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "package": "org.geogebra.android.calculator.suite",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GodotEngine.GodotEngine",
+    "package": "org.godotengine.editor.v4",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "GodotEngine.GodotEngine",
+    "package": "org.godotengine.editor.v3",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "monkeyWie.Gopeed",
+    "package": "com.gopeed",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "alexmercerind.Harmonoid",
+    "package": "com.alexmercerind.harmonoid",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hiddify.Hiddify",
+    "package": "app.hiddify.com",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HTTPToolKit.HTTPToolKit",
+    "package": "tech.httptoolkit.android.v1",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "I2P.I2P",
+    "package": "net.i2p.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "PurpleI2P.i2pd",
+    "package": "org.purplei2p.i2pd",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "SFLinux.Jami",
+    "package": "cx.ring",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jitsi.Meet",
+    "package": "org.jitsi.meet",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.KDEConnect",
+    "package": "org.kde.kdeconnect_tp",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.Kid3",
+    "package": "net.sourceforge.kid3",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Kiwix.Kiwix",
+    "package": "org.kiwix.kiwixmobile",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XBMCFoundation.Kodi",
+    "package": "org.xbmc.kodi",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "skyjake.Lagrange",
+    "package": "fi.skyjake.lagrange",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SkyArc.LANDrop",
+    "package": "app.landrop.landrop_flutter",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LBRY.LBRY",
+    "package": "io.lbry.browser",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "BelledonneCommunications.Linphone",
+    "package": "org.linphone",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mattermost.Mattermost",
+    "package": "com.mattermost.rn",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MediaArea.MediaInfo",
+    "package": "net.mediaarea.mediainfo",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dongdongbh.Mindwtr",
+    "package": "tech.dongdongbh.mindwtr",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonlightGameStreamingProject.Moonlight",
+    "package": "com.limelight",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Artifex.MuPDF",
+    "package": "com.artifex.mupdfdemo",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "namidaco.Namida",
+    "package": "com.msob7y.namida",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Netbird.Netbird",
+    "package": "io.netbird.client",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nextcloud.Nextcloud",
+    "package": "com.nextcloud.client",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NordSecurity.NordPass",
+    "package": "com.nordpass.android.app.password.manager",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Streetwriters.Notesnook",
+    "package": "com.streetwriters.notesnook",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OnionShare.OnionShare",
+    "package": "org.onionshare.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ownCloud.ownCloud",
+    "package": "com.owncloud.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonMail",
+    "package": "ch.protonmail.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonAuthenticator",
+    "package": "proton.android.authenticator",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonDrive",
+    "package": "me.proton.android.drive",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonPass",
+    "package": "proton.android.pass",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "wanghongenpin.ProxyPin",
+    "package": "com.network.proxy",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Reqable.Reqable",
+    "package": "com.reqable.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Libretro.RetroArch",
+    "package": "com.retroarch",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Libretro.RetroArch",
+    "package": "com.retroarch.ra32",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RocketChat.RocketChat",
+    "package": "chat.rocket.android",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RustDesk.RustDesk",
+    "package": "com.carriez.flutter_hbb",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "adil192.Saber",
+    "package": "com.adilhanney.saber",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "lollipopkit.serverbox",
+    "package": "tech.lolli.toolbox",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Shadowsocks.Shadowsocks",
+    "package": "com.github.shadowsocks",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Automattic.Simplenote",
+    "package": "com.automattic.simplenote",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KRTirtho.Spotube",
+    "package": "oss.krtirtho.spotube",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "StandardNotes.StandardNotes",
+    "package": "com.standardnotes",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Stellarium.Stellarium",
+    "package": "com.noctuasoftware.stellarium_free",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Elgato.StreamDeck",
+    "package": "com.corsair.android.streamdeck",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Stremio.Stremio",
+    "package": "com.stremio.one",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "JohannesMillan.superProductivity",
+    "package": "com.superproductivity.superproductivity",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Martchus.syncthingtray",
+    "package": "io.github.martchus.syncthingtray",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Tailscale.Tailscale",
+    "package": "com.tailscale.ipn",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer.QuickSupport",
+    "package": "com.teamviewer.quicksupport.market",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alex313031.Thorium",
+    "package": "org.chromium.thorium",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Threema.Threema",
+    "package": "ch.threema.app",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TIDALMusicAS.TIDAL",
+    "package": "com.aspiro.tidal",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ghisler.TotalCommander",
+    "package": "com.ghisler.android.TotalCommander",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Vysor.Vysor",
+    "package": "com.koushikdutta.vysor",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Waterfox.Waterfox",
+    "package": "net.waterfox.android.release",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "wire.wire",
+    "package": "com.wire",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zulip.Zulip",
+    "package": "com.zulipmobile",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  }
+]

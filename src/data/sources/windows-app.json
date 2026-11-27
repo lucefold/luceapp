@@ -1,0 +1,260 @@
+[
+  {
+    "id": "Google.Chrome",
+    "aumid": "Chrome",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "aumid": "MSEdge",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "msix": "mozilla.mozillafirefox_gmpnhwe7bv608",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "msix": "mozilla.mozillafirefox_jag0gd4e3s9p2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheBrowserCompany.Arc",
+    "msix": "TheBrowserCompany.Arc_ttt1ap7aakyb4",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQ",
+    "aumid": "QQ",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "aumid": "com.electron.Feishu",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Teams",
+    "msix": "MSTeams_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "msix": "com.tinyspeck.slackdesktop_8yrtsj140pw4g",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WhatsApp.WhatsApp",
+    "msix": "5319275A.WhatsAppDesktop_cv1g1gvanyjgm",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MailMaster",
+    "aumid": "MailMaster",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "msix": "Microsoft.OutlookForWindows_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spotify.Spotify",
+    "msix": "SpotifyAB.SpotifyMusic_zpdnekdrzrea0",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bilibili.Bilibili",
+    "aumid": "BiliBiliPC",
+    "origin": "curated",
+    "reviewed": "2026-11-27"
+  },
+  {
+    "id": "Netflix.Netflix",
+    "msix": "4DF9E0F8.Netflix_mcm4njqhnhss8",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "aumid": "Bytedance.JianyingPro",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Xbox",
+    "msix": "Microsoft.GamingApp_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Notion.Notion",
+    "aumid": "com.electron.notion",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Notion.Notion",
+    "msix": "com.notion.app.desktop.notion_87smfmv0eebam",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Obsidian.Obsidian",
+    "aumid": "md.obsidian",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "aumid": "Microsoft.Office.ONENOTE.EXE.15",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Word",
+    "aumid": "Microsoft.Office.WINWORD.EXE.15",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Excel",
+    "aumid": "Microsoft.Office.EXCEL.EXE.15",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerPoint",
+    "aumid": "Microsoft.Office.POWERPNT.EXE.15",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "aumid": "Microsoft.SkyDrive.Desktop",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ToDo",
+    "msix": "Microsoft.Todos_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Doist.Todoist",
+    "aumid": "com.todoist",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenAI.ChatGPT",
+    "msix": "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.Claude",
+    "msix": "claude_pzs8sxrjxfjjc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Copilot",
+    "msix": "Microsoft.Copilot_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "msix": "11157tiendonam.localsend_g71aj367vb7ze",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "msix": "11157tiendonam.localsend_cymqhak3908kp",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "msix": "8bitsolutionsllc.bitwardendesktop_jhp7wx9v9pf64",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "msix": "agilebits.1password_amwd9z03whsfe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Calculator",
+    "msix": "Microsoft.WindowsCalculator_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.WindowsSettings",
+    "msix": "windows.immersivecontrolpanel_cw5n1h2txyewy",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Store",
+    "msix": "Microsoft.WindowsStore_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Photos",
+    "msix": "Microsoft.Windows.Photos_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Camera",
+    "msix": "Microsoft.WindowsCamera_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.Clock",
+    "msix": "Microsoft.WindowsAlarms_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.FileExplorer",
+    "aumid": "Microsoft.Windows.Explorer",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Proton.ProtonPass",
+    "msix": "protonpass_158qdr94jw63p",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Automattic.Simplenote",
+    "msix": "simplenote_cdagv53c87npa",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  }
+]

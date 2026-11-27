@@ -2,7 +2,7 @@
   "name": "@sapphire/app-identity",
   "version": "0.1.0",
   "private": true,
-  "description": "Software identity protocol: Publisher.Product app ids, reviewed cross-platform records, and resolution of what a real machine shows.",
+  "description": "Software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,6 +20,18 @@
       "types": "./dist/windows/index.d.ts",
       "default": "./dist/windows/index.js"
     },
+    "./data": {
+      "source": "./src/data/index.ts",
+      "development": "./src/data/index.ts",
+      "types": "./dist/data/index.d.ts",
+      "default": "./dist/data/index.js"
+    },
+    "./data/*": {
+      "source": "./src/data/*.ts",
+      "development": "./src/data/*.ts",
+      "types": "./dist/data/*.d.ts",
+      "default": "./dist/data/*.js"
+    },
     "./testing": {
       "source": "./src/testing/index.ts",
       "development": "./src/testing/index.ts",
@@ -27,7 +39,12 @@
       "default": "./dist/testing/index.js"
     }
   },
-  "files": ["dist", "src", "LICENSE", "README.md"],
+  "files": [
+    "dist",
+    "src",
+    "LICENSE",
+    "README.md"
+  ],
   "engines": {
     "node": ">=22.18"
   },

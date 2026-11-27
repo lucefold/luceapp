@@ -1,10 +1,12 @@
 import { appIdKey, isAppId } from "./id.ts";
 import { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, pathKey } from "./keys.ts";
-import type { AppRecord } from "./record.ts";
+import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
 
 /**
- * Executable names that never identify one product: shared updaters and
- * installers, generic names many vendors use, and runtime hosts.
+ * Executable names that never identify one product on their own: shared
+ * updaters and installers, generic names many vendors use, and runtime
+ * hosts. A `windows-exe` entry may use one only with a condition (company,
+ * product, or path).
  */
 export const GENERIC_EXECUTABLES: ReadonlySet<string> = new Set([
   "update.exe",
@@ -43,110 +45,136 @@ export const GENERIC_EXECUTABLES: ReadonlySet<string> = new Set([
  */
 export const GENERIC_AUMIDS: ReadonlySet<string> = new Set(["com.electron.app", "electron.app.electron"]);
 
-const SOURCE_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ORIGIN_SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ANDROID_PACKAGE = /^[A-Za-z][\w]*(?:\.[A-Za-z0-9_][\w]*)+$/;
 const IOS_APP_ID = /^\d{6,12}$/;
 const BUNDLE_ID = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
-const WIKIDATA_ITEM = /^Q\d+$/;
+const WINGET_ID = /^[^.\s]+(?:\.[^.\s]+)+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-export interface ValidateAppRecordsOptions {
+export interface ValidateOptions {
   /** Review dates after this ISO date are rejected. */
   today: string;
 }
 
+/** The conditions a `windows-exe` entry names, as a comparable key. */
+function exeConditionKey(entry: WindowsExeEntry): string {
+  return JSON.stringify([entry.company?.trim().toLowerCase() ?? "", entry.product?.trim().toLowerCase() ?? "", entry.path ? pathKey(entry.path) : ""]);
+}
+
+function hasCondition(entry: WindowsExeEntry): boolean {
+  return entry.company !== undefined || entry.product !== undefined || entry.path !== undefined;
+}
+
 /**
  * Checks a dataset's invariants and returns one message per problem (empty
- * when the dataset is valid): id grammar, unique ids and aliases, resolvable
- * variants, provenance, and identifiers that are well-formed, specific, and
- * owned by one record.
+ * when the dataset is valid): the registry (id grammar, unique ids and
+ * aliases, resolvable variants), every entry's provenance and reference to a
+ * registered id, and each source's own rules.
  */
-export function validateAppRecords(records: readonly AppRecord[], options: ValidateAppRecordsOptions): string[] {
+export function validateDataset(dataset: AppIdentityDataset, options: ValidateOptions): string[] {
   const problems: string[] = [];
-  const idOwner = new Map<string, string>();
-  const claim = (owners: Map<string, string>, key: string, record: AppRecord, label: string) => {
-    const owner = owners.get(key);
-    if (owner === record.id) problems.push(`"${record.id}": duplicate ${label}`);
-    else if (owner !== undefined) problems.push(`"${record.id}": ${label} already belongs to "${owner}"`);
-    else owners.set(key, record.id);
+  const checkProvenance = (where: string, entry: Provenance) => {
+    if (!ORIGIN_SLUG.test(entry.origin)) problems.push(`${where}: origin "${entry.origin}" must be a lowercase slug`);
+    if (!ISO_DATE.test(entry.reviewed) || Number.isNaN(Date.parse(entry.reviewed))) problems.push(`${where}: reviewed must be YYYY-MM-DD`);
+    else if (entry.reviewed > options.today) problems.push(`${where}: reviewed date ${entry.reviewed} is in the future`);
   };
 
-  for (const record of records) {
-    for (const id of [record.id, ...(record.aliases ?? [])]) {
-      if (!isAppId(id)) problems.push(`"${record.id}": "${id}" is not an app id`);
-      const key = appIdKey(id);
-      const owner = idOwner.get(key);
-      if (owner !== undefined) problems.push(`"${record.id}": id "${id}" is already used by "${owner}"`);
-      idOwner.set(key, record.id);
+  // Registry
+  const idOwner = new Map<string, string>();
+  for (const identity of dataset.ids) {
+    for (const id of [identity.id, ...(identity.aliases ?? [])]) {
+      if (!isAppId(id)) problems.push(`"${identity.id}": "${id}" is not an app id`);
+      const owner = idOwner.get(appIdKey(id));
+      if (owner !== undefined) problems.push(`"${identity.id}": id "${id}" is already used by "${owner}"`);
+      idOwner.set(appIdKey(id), identity.id);
+    }
+  }
+  const canonical = new Set(dataset.ids.map((identity) => appIdKey(identity.id)));
+  for (const identity of dataset.ids) {
+    const where = `"${identity.id}"`;
+    if (identity.name.trim().length === 0) problems.push(`${where}: empty name`);
+    checkProvenance(where, identity);
+    if (identity.variantOf !== undefined) {
+      const product = idOwner.get(appIdKey(identity.variantOf));
+      if (product === undefined) problems.push(`${where}: variantOf "${identity.variantOf}" is not registered`);
+      else if (product === identity.id) problems.push(`${where}: an identity cannot be a variant of itself`);
+      else if (dataset.ids.find((candidate) => candidate.id === product)?.variantOf !== undefined) {
+        problems.push(`${where}: variantOf "${identity.variantOf}" is itself a variant`);
+      }
+    }
+  }
+  const reference = (where: string, id: string) => {
+    if (!canonical.has(appIdKey(id))) problems.push(`${where}: "${id}" is not a registered id${idOwner.has(appIdKey(id)) ? " (it is an alias)" : ""}`);
+  };
+
+  // windows-exe
+  const exeEntries = dataset.sources["windows-exe"] ?? [];
+  const byExe = new Map<string, WindowsExeEntry[]>();
+  for (const entry of exeEntries) {
+    const where = `windows-exe "${entry.exe}" → "${entry.id}"`;
+    reference(where, entry.id);
+    checkProvenance(where, entry);
+    if (entry.exe !== exeNameKey(entry.exe) || !entry.exe.endsWith(".exe")) problems.push(`${where}: exe must be a lowercase .exe file name`);
+    if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or path condition`);
+    for (const [label, value] of [["company", entry.company], ["product", entry.product]] as const) {
+      if (value !== undefined && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);
+    }
+    if (entry.path !== undefined) {
+      if (!/^(?:[a-z]:\\|%[^%\\]+%\\)/i.test(entry.path)) problems.push(`${where}: path must be absolute or start with a %Folder% placeholder`);
+      if (exeNameKey(entry.path) !== entry.exe) problems.push(`${where}: path must end in the entry's exe`);
+    }
+    byExe.set(entry.exe, [...(byExe.get(entry.exe) ?? []), entry]);
+  }
+  for (const [exe, entries] of byExe) {
+    const seen = new Map<string, string>();
+    for (const entry of entries) {
+      const key = exeConditionKey(entry);
+      const owner = seen.get(key);
+      if (owner === undefined) seen.set(key, entry.id);
+      else if (owner === entry.id) problems.push(`windows-exe "${exe}" → "${entry.id}": duplicate entry`);
+      else problems.push(`windows-exe "${exe}" → "${entry.id}": the same conditions already identify "${owner}"`);
     }
   }
 
-  const exeOwner = new Map<string, string>();
-  const aumidOwner = new Map<string, string>();
-  const msixOwner = new Map<string, string>();
-  const pathOwner = new Map<string, string>();
-  for (const record of records) {
-    const where = `"${record.id}"`;
-    if (record.name.trim().length === 0) problems.push(`${where}: empty name`);
-    if (!SOURCE_SLUG.test(record.source)) problems.push(`${where}: source "${record.source}" must be a lowercase slug`);
-    if (!ISO_DATE.test(record.reviewed) || Number.isNaN(Date.parse(record.reviewed))) problems.push(`${where}: reviewed must be YYYY-MM-DD`);
-    else if (record.reviewed > options.today) problems.push(`${where}: reviewed date ${record.reviewed} is in the future`);
+  // windows-app
+  const appOwner = new Map<string, string>();
+  for (const entry of dataset.sources["windows-app"] ?? []) {
+    const value = entry.aumid ?? entry.msix ?? "";
+    const where = `windows-app "${value}" → "${entry.id}"`;
+    reference(where, entry.id);
+    checkProvenance(where, entry);
+    if ((entry.aumid === undefined) === (entry.msix === undefined)) problems.push(`${where}: needs exactly one of aumid and msix`);
+    if (entry.aumid !== undefined) {
+      if (entry.aumid.trim().length === 0 || /[\\/:;\s]/.test(entry.aumid)) problems.push(`${where}: aumid must be an id without paths, separators, or spaces`);
+      if (packageFamilyOfAumid(entry.aumid) !== null) problems.push(`${where}: a packaged aumid belongs in msix as its package family name`);
+      if (GENERIC_AUMIDS.has(identifierKey(entry.aumid))) problems.push(`${where}: generic aumid is ambiguous`);
+    }
+    if (entry.msix !== undefined && !PACKAGE_FAMILY_NAME_PATTERN.test(entry.msix)) problems.push(`${where}: invalid package family name`);
+    const key = `${entry.aumid !== undefined ? "aumid" : "msix"}:${identifierKey(value)}`;
+    const owner = appOwner.get(key);
+    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
+    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
+    else appOwner.set(key, entry.id);
+  }
 
-    if (record.variantOf !== undefined) {
-      const product = idOwner.get(appIdKey(record.variantOf));
-      if (product === undefined) problems.push(`${where}: variantOf "${record.variantOf}" is not a record`);
-      else if (product === record.id) problems.push(`${where}: a record cannot be a variant of itself`);
-      else if (records.find((candidate) => candidate.id === product)?.variantOf !== undefined) {
-        problems.push(`${where}: variantOf "${record.variantOf}" is itself a variant`);
+  // Mapping sources
+  const patterns: Record<(typeof MAPPING_SOURCES)[number], RegExp> = { android: ANDROID_PACKAGE, ios: IOS_APP_ID, macos: BUNDLE_ID, winget: WINGET_ID };
+  for (const kind of MAPPING_SOURCES) {
+    const seen = new Set<string>();
+    for (const entry of dataset.sources[kind] ?? []) {
+      const value = mappedValue(kind, entry);
+      const where = `${kind} "${value}" → "${entry.id}"`;
+      reference(where, entry.id);
+      checkProvenance(where, entry);
+      if (!patterns[kind].test(value)) problems.push(`${where}: invalid ${kind} id`);
+      if (entry.relation !== undefined && entry.relation !== "same-product" && entry.relation !== "counterpart") {
+        problems.push(`${where}: relation must be "same-product" or "counterpart"`);
       }
+      const key = `${appIdKey(entry.id)}|${identifierKey(value)}`;
+      if (seen.has(key)) problems.push(`${where}: duplicate entry`);
+      seen.add(key);
     }
-
-    const windows = record.windows ?? {};
-    for (const exe of windows.exe ?? []) {
-      if (exe !== exeNameKey(exe) || !exe.endsWith(".exe")) problems.push(`${where}: exe "${exe}" must be a lowercase .exe file name`);
-      if (GENERIC_EXECUTABLES.has(exe)) problems.push(`${where}: generic executable "${exe}" is ambiguous`);
-      claim(exeOwner, exeNameKey(exe), record, `exe "${exe}"`);
-    }
-    for (const aumid of windows.aumid ?? []) {
-      if (aumid.trim().length === 0 || /[\\/:;\s]/.test(aumid)) problems.push(`${where}: aumid "${aumid}" must be a non-empty id without paths, separators, or spaces`);
-      if (GENERIC_AUMIDS.has(identifierKey(aumid))) problems.push(`${where}: generic aumid "${aumid}" is ambiguous`);
-      if (packageFamilyOfAumid(aumid) !== null) problems.push(`${where}: packaged aumid "${aumid}" belongs in msix as its package family name`);
-      claim(aumidOwner, identifierKey(aumid), record, `aumid "${aumid}"`);
-    }
-    for (const family of windows.msix ?? []) {
-      if (!PACKAGE_FAMILY_NAME_PATTERN.test(family)) problems.push(`${where}: invalid package family name "${family}"`);
-      claim(msixOwner, identifierKey(family), record, `msix "${family}"`);
-    }
-    for (const path of windows.paths ?? []) {
-      if (!/^(?:[a-z]:\\|%[^%\\]+%\\)/i.test(path)) problems.push(`${where}: path "${path}" must be absolute or start with a %Folder% placeholder`);
-      claim(pathOwner, pathKey(path), record, `path "${path}"`);
-    }
-
-    const platformIds: [string, readonly string[], RegExp][] = [
-      ["android package", record.android ?? [], ANDROID_PACKAGE],
-      ["iOS app id", record.ios ?? [], IOS_APP_ID],
-      ["macOS bundle id", record.macos ?? [], BUNDLE_ID]
-    ];
-    for (const [label, values, pattern] of platformIds) {
-      for (const value of values) if (!pattern.test(value)) problems.push(`${where}: invalid ${label} "${value}"`);
-      if (new Set(values.map(identifierKey)).size !== values.length) problems.push(`${where}: duplicate ${label}`);
-    }
-
-    for (const winget of record.xref?.winget ?? []) {
-      if (!/^[^.\s]+(?:\.[^.\s]+)+$/.test(winget)) problems.push(`${where}: invalid winget id "${winget}"`);
-    }
-    const wikidata = record.xref?.wikidata;
-    if (wikidata !== undefined && !WIKIDATA_ITEM.test(wikidata)) problems.push(`${where}: invalid Wikidata item "${wikidata}"`);
-
-    const identifiers =
-      (windows.exe?.length ?? 0) +
-      (windows.aumid?.length ?? 0) +
-      (windows.msix?.length ?? 0) +
-      (windows.paths?.length ?? 0) +
-      (record.android?.length ?? 0) +
-      (record.ios?.length ?? 0) +
-      (record.macos?.length ?? 0);
-    if (identifiers === 0) problems.push(`${where}: needs at least one platform identifier`);
   }
   return problems;
 }

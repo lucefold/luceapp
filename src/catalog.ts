@@ -1,133 +1,207 @@
 import { appIdKey, type AppId } from "./id.ts";
 import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey } from "./keys.ts";
-import { APP_PLATFORMS, type AppPlatform, type AppRecord } from "./record.ts";
+import {
+  mappedValue,
+  type AppIdentity,
+  type AppIdentityDataset,
+  type MappingSource,
+  type RecognitionSource,
+  type SourceEntries,
+  type WindowsExeEntry
+} from "./model.ts";
 
 /**
  * What is known about one program on a machine. Every list is ordered most
  * specific first; the collectors in `@sapphire/app-identity/windows` produce
- * it from shortcuts, internet shortcuts, and program paths.
+ * it from shortcuts, internet shortcuts, program paths, and PE version
+ * resources.
  */
 export interface AppEvidence {
-  /** AppUserModelIDs (shortcut property store, AppsFolder items, media
-   *  sessions). */
+  /** AppUserModelIDs (shortcut property store, AppsFolder items, media sessions). */
   readonly aumids?: readonly string[];
   /** Full program paths, expanded and `%Folder%` placeholder forms. */
   readonly paths?: readonly string[];
   /** Candidate executable names. */
   readonly exeNames?: readonly string[];
+  /** Version strings of the program (`readPeVersionInfo`). */
+  readonly version?: {
+    readonly companyName?: string;
+    readonly productName?: string;
+    readonly originalFilename?: string;
+  };
 }
 
-/** Resolution rules, strongest first. */
-export const APP_MATCH_RULES = ["aumid", "msix", "path", "exe"] as const;
-export type AppMatchRule = (typeof APP_MATCH_RULES)[number];
+/** How a resolution matched. */
+export type AppMatchRule = "aumid" | "msix" | "exe" | "original-filename";
+
+/** Conditions of a `windows-exe` entry that held. */
+export type ExeCondition = "company" | "product" | "path";
 
 export type AppMatchStrength = "strong" | "medium" | "weak";
 
-export const APP_MATCH_STRENGTH: Readonly<Record<AppMatchRule, AppMatchStrength>> = {
-  aumid: "strong",
-  msix: "strong",
-  path: "medium",
-  exe: "weak"
-};
+const STRENGTH_RANK: Readonly<Record<AppMatchStrength, number>> = { strong: 3, medium: 2, weak: 1 };
 
 export interface AppResolution {
   readonly id: AppId;
-  readonly record: AppRecord;
+  readonly identity: AppIdentity;
+  readonly source: RecognitionSource;
   readonly rule: AppMatchRule;
   readonly strength: AppMatchStrength;
   /** The normalized evidence key that matched. */
   readonly key: string;
+  /** The `windows-exe` conditions that held (more conditions, stronger). */
+  readonly conditions: readonly ExeCondition[];
+}
+
+export interface MappedOptions {
+  /** Include `counterpart` entries (another vendor's equivalent). */
+  counterparts?: boolean;
 }
 
 export interface AppCatalog {
-  readonly records: readonly AppRecord[];
-  /** The record with this id or alias (case-insensitive). */
-  get(id: string): AppRecord | undefined;
-  /** The product of a variant, the record itself otherwise. */
-  productOf(id: string): AppRecord | undefined;
-  /** The record and, for a variant, its product: the fallback chain
+  readonly identities: readonly AppIdentity[];
+  /** The identity with this id or alias (case-insensitive). */
+  get(id: string): AppIdentity | undefined;
+  /** The product of a variant, the identity itself otherwise. */
+  productOf(id: string): AppIdentity | undefined;
+  /** The identity and, for a variant, its product: the fallback chain
    *  consumers walk when keying data by app id. */
-  lineage(id: string): readonly AppRecord[];
-  /** Records listing this platform id. */
-  byPlatformId(platform: AppPlatform, value: string): readonly AppRecord[];
-  /** The platform ids of a product, from the record or else its product. */
-  platformIds(id: string, platform: AppPlatform): readonly string[];
-  /** The product the evidence identifies, by the strongest matching rule. */
+  lineage(id: string): readonly AppIdentity[];
+  /** What a mapping source maps the product to, primary first: the
+   *  identity's own entries, else its product's. */
+  mapped(kind: MappingSource, id: string, options?: MappedOptions): readonly string[];
+  /** Identities a mapping source maps to this value. */
+  byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
+  /** The product the evidence identifies through the loaded recognition
+   *  sources: the strongest match, `windows-app` before `windows-exe` on a tie. */
   resolve(evidence: AppEvidence): AppResolution | null;
 }
 
-function index(records: readonly AppRecord[], keysOf: (record: AppRecord) => readonly string[] | undefined, normalize: (value: string) => string) {
-  const map = new Map<string, AppRecord>();
-  for (const record of records) {
-    for (const value of keysOf(record) ?? []) {
-      const key = normalize(value);
-      if (key.length > 0 && !map.has(key)) map.set(key, record);
-    }
-  }
-  return map;
+/** Case-insensitive containment key for PE version strings. */
+function textKey(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Builds lookups over a dataset (validate it first; on duplicates the
- *  first record wins). */
-export function createAppCatalog(records: readonly AppRecord[]): AppCatalog {
-  const byId = index(records, (record) => [record.id, ...(record.aliases ?? [])], appIdKey);
-  const byExe = index(records, (record) => record.windows?.exe, exeNameKey);
-  const byAumid = index(records, (record) => record.windows?.aumid, identifierKey);
-  const byMsix = index(records, (record) => record.windows?.msix, identifierKey);
-  const byPath = index(records, (record) => record.windows?.paths, pathKey);
-  const byPlatform = new Map<AppPlatform, Map<string, AppRecord[]>>();
-  for (const record of records) {
-    for (const platform of APP_PLATFORMS) {
-      const table = byPlatform.get(platform) ?? new Map<string, AppRecord[]>();
-      byPlatform.set(platform, table);
-      for (const value of record[platform] ?? []) {
-        const key = identifierKey(value);
-        table.set(key, [...(table.get(key) ?? []), record]);
-      }
-    }
-  }
+function strengthOf(conditions: number): AppMatchStrength {
+  return conditions >= 2 ? "strong" : conditions === 1 ? "medium" : "weak";
+}
 
+/** Builds lookups over a dataset (validate it first; on duplicates the first entry wins). */
+export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
+  const byId = new Map<string, AppIdentity>();
+  for (const identity of dataset.ids) {
+    for (const id of [identity.id, ...(identity.aliases ?? [])]) if (!byId.has(appIdKey(id))) byId.set(appIdKey(id), identity);
+  }
   const get = (id: string) => byId.get(appIdKey(id));
   const productOf = (id: string) => {
-    const record = get(id);
-    return record?.variantOf !== undefined ? (get(record.variantOf) ?? record) : record;
+    const identity = get(id);
+    return identity?.variantOf !== undefined ? (get(identity.variantOf) ?? identity) : identity;
   };
 
-  const resolveBy = (rule: AppMatchRule, keys: readonly string[], table: ReadonlyMap<string, AppRecord>): AppResolution | null => {
+  const aumids = new Map<string, AppId>();
+  const families = new Map<string, AppId>();
+  for (const entry of dataset.sources["windows-app"] ?? []) {
+    if (entry.aumid !== undefined && !aumids.has(identifierKey(entry.aumid))) aumids.set(identifierKey(entry.aumid), entry.id);
+    if (entry.msix !== undefined && !families.has(identifierKey(entry.msix))) families.set(identifierKey(entry.msix), entry.id);
+  }
+  const exes = new Map<string, WindowsExeEntry[]>();
+  for (const entry of dataset.sources["windows-exe"] ?? []) exes.set(exeNameKey(entry.exe), [...(exes.get(exeNameKey(entry.exe)) ?? []), entry]);
+
+  type MappingIndex = { byId: Map<string, SourceEntries[MappingSource][]>; byValue: Map<string, AppId[]> };
+  const mappings = new Map<MappingSource, MappingIndex>();
+  const mappingIndex = (kind: MappingSource): MappingIndex => {
+    let index = mappings.get(kind);
+    if (!index) {
+      index = { byId: new Map(), byValue: new Map() };
+      for (const entry of dataset.sources[kind] ?? []) {
+        const idKey = appIdKey(entry.id);
+        index.byId.set(idKey, [...(index.byId.get(idKey) ?? []), entry]);
+        const valueKey = identifierKey(mappedValue(kind, entry));
+        const ids = index.byValue.get(valueKey) ?? [];
+        if (!ids.includes(entry.id)) index.byValue.set(valueKey, [...ids, entry.id]);
+      }
+      mappings.set(kind, index);
+    }
+    return index;
+  };
+
+  const resolution = (id: AppId, source: RecognitionSource, rule: AppMatchRule, strength: AppMatchStrength, key: string, conditions: ExeCondition[] = []): AppResolution | null => {
+    const identity = get(id);
+    return identity ? { id: identity.id, identity, source, rule, strength, key, conditions } : null;
+  };
+
+  const resolveApp = (evidence: AppEvidence): AppResolution | null => {
+    const keys = (evidence.aumids ?? []).map(identifierKey).filter((key) => key.length > 0);
     for (const key of keys) {
-      const record = table.get(key);
-      if (record) return { id: record.id, record, rule, strength: APP_MATCH_STRENGTH[rule], key };
+      const id = aumids.get(key);
+      if (id) return resolution(id, "windows-app", "aumid", "strong", key);
+    }
+    for (const key of keys) {
+      const family = packageFamilyOfAumid(key);
+      const id = family === null ? undefined : families.get(family);
+      if (id && family !== null) return resolution(id, "windows-app", "msix", "strong", family);
     }
     return null;
   };
 
+  const resolveExe = (evidence: AppEvidence): AppResolution | null => {
+    const company = evidence.version?.companyName ? textKey(evidence.version.companyName) : "";
+    const product = evidence.version?.productName ? textKey(evidence.version.productName) : "";
+    const paths = new Set((evidence.paths ?? []).map(pathKey));
+    const match = (name: string, rule: AppMatchRule): AppResolution | null => {
+      let best: { entry: WindowsExeEntry; conditions: ExeCondition[] } | null = null;
+      for (const entry of exes.get(name) ?? []) {
+        const conditions: ExeCondition[] = [];
+        if (entry.company !== undefined) {
+          if (!company.includes(textKey(entry.company))) continue;
+          conditions.push("company");
+        }
+        if (entry.product !== undefined) {
+          if (!product.includes(textKey(entry.product))) continue;
+          conditions.push("product");
+        }
+        if (entry.path !== undefined) {
+          if (!paths.has(pathKey(entry.path))) continue;
+          conditions.push("path");
+        }
+        if (!best || conditions.length > best.conditions.length) best = { entry, conditions };
+      }
+      return best ? resolution(best.entry.id, "windows-exe", rule, strengthOf(best.conditions.length), name, best.conditions) : null;
+    };
+    for (const name of (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0)) {
+      const found = match(name, "exe");
+      if (found) return found;
+    }
+    const original = evidence.version?.originalFilename ? exeNameKey(evidence.version.originalFilename) : "";
+    return original.length > 0 ? match(original, "original-filename") : null;
+  };
+
   return {
-    records,
+    identities: dataset.ids,
     get,
     productOf,
     lineage: (id) => {
-      const record = get(id);
-      if (!record) return [];
+      const identity = get(id);
+      if (!identity) return [];
       const product = productOf(id);
-      return product && product !== record ? [record, product] : [record];
+      return product && product !== identity ? [identity, product] : [identity];
     },
-    byPlatformId: (platform, value) => byPlatform.get(platform)?.get(identifierKey(value)) ?? [],
-    platformIds: (id, platform) => {
-      const record = get(id);
-      const own = record?.[platform] ?? [];
-      return own.length > 0 ? own : (productOf(id)?.[platform] ?? []);
+    mapped: (kind, id, options = {}) => {
+      const index = mappingIndex(kind);
+      const valuesOf = (identity: AppIdentity | undefined) =>
+        (identity ? (index.byId.get(appIdKey(identity.id)) ?? []) : [])
+          .filter((entry) => options.counterparts === true || entry.relation !== "counterpart")
+          .map((entry) => mappedValue(kind, entry));
+      const own = valuesOf(get(id));
+      return own.length > 0 ? own : valuesOf(productOf(id));
     },
+    byMapped: (kind, value) =>
+      (mappingIndex(kind).byValue.get(identifierKey(value)) ?? []).map((id) => get(id)).filter((identity): identity is AppIdentity => identity !== undefined),
     resolve: (evidence) => {
-      const aumids = (evidence.aumids ?? []).map(identifierKey).filter((key) => key.length > 0);
-      const families = aumids.map(packageFamilyOfAumid).filter((key): key is string => key !== null);
-      const paths = (evidence.paths ?? []).map(pathKey).filter((key) => key.length > 0);
-      const exeNames = (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0);
-      return (
-        resolveBy("aumid", aumids, byAumid) ??
-        resolveBy("msix", families, byMsix) ??
-        resolveBy("path", paths, byPath) ??
-        resolveBy("exe", exeNames, byExe)
-      );
+      const app = resolveApp(evidence);
+      const exe = resolveExe(evidence);
+      if (app && exe) return STRENGTH_RANK[exe.strength] > STRENGTH_RANK[app.strength] ? exe : app;
+      return app ?? exe;
     }
   };
 }

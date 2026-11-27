@@ -3,11 +3,20 @@ import { open, readdir, readFile, type FileHandle } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { APP_RECORDS, appCatalog, GENERIC_EXECUTABLES, validateAppRecords, type AppCatalog, type AppRecord } from "../src/index.ts";
+import {
+  appIdKey,
+  createAppCatalog,
+  GENERIC_EXECUTABLES,
+  SOURCE_KINDS,
+  validateDataset,
+  type AppCatalog,
+  type AppIdentityDataset
+} from "../src/index.ts";
+import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
   readItemEvidence,
-  readPeVersionInfo,
-  type PeVersionInfo,
+  withProgramVersion,
+  type RandomAccessFile,
   type WindowsEnvironment,
   type WindowsItemEvidence
 } from "../src/windows/index.ts";
@@ -26,8 +35,9 @@ import {
 import { appleClient, deepSeekClient } from "./services.ts";
 
 /**
- * Maintenance tool for the app identity dataset (src/data/records.json;
- * rules in docs/maintenance.md).
+ * Maintenance tool for the app identity dataset (the registry
+ * src/data/ids.json and the sources src/data/sources/*.json; rules in
+ * docs/maintenance.md).
  *
  *   node tools/app-identity.ts check [--appfilter <file>...]
  *     Validates the dataset; with appfilters, also lists records whose
@@ -66,7 +76,8 @@ import { appleClient, deepSeekClient } from "./services.ts";
  *
  *   node tools/app-identity.ts accept <proposals.json>...
  *     Merges the proposals that passed every gate with high confidence into
- *     src/data/records.json and validates the result; prints what it kept out.
+ *     the registry and the sources, validates the result, and writes it;
+ *     prints what it kept out.
  *
  * Other output is a review list for tmp/, never data: a person checks each
  * candidate before adding it with its `source` and today's `reviewed` date.
@@ -130,7 +141,13 @@ function parseArguments(argv: readonly string[]): Arguments {
   return parsed;
 }
 
-const RECORDS_FILE = fileURLToPath(new URL("../src/data/records.json", import.meta.url));
+const DATA_DIRECTORY = fileURLToPath(new URL("../src/data/", import.meta.url));
+
+/** Writes the registry and every source as the dataset's JSON files. */
+function writeDataset(dataset: AppIdentityDataset): void {
+  writeFileSync(join(DATA_DIRECTORY, "ids.json"), `${JSON.stringify(dataset.ids, null, 2)}\n`);
+  for (const kind of SOURCE_KINDS) writeFileSync(join(DATA_DIRECTORY, "sources", `${kind}.json`), `${JSON.stringify(dataset.sources[kind] ?? [], null, 2)}\n`);
+}
 
 function today(): string {
   const now = new Date();
@@ -319,11 +336,13 @@ export interface WingetReview {
   candidates: { winget: string; why: string[] }[];
 }
 
-export function reviewWinget(records: readonly AppRecord[], index: WingetIndex): WingetReview[] {
+export function reviewWinget(dataset: AppIdentityDataset, index: WingetIndex): WingetReview[] {
   const reviews: WingetReview[] = [];
-  for (const record of records) {
-    const listed = new Set((record.xref?.winget ?? []).map((id) => id.toLowerCase()));
-    const missing = (record.xref?.winget ?? []).filter((id) => !index.ids.has(id.toLowerCase()));
+  const of = <T extends { id: string }>(entries: readonly T[] | undefined, id: string) => (entries ?? []).filter((entry) => appIdKey(entry.id) === appIdKey(id));
+  for (const record of dataset.ids) {
+    const packages = of(dataset.sources.winget, record.id).map((entry) => entry.packageId);
+    const listed = new Set(packages.map((id) => id.toLowerCase()));
+    const missing = packages.filter((id) => !index.ids.has(id.toLowerCase()));
     const found = new Map<string, Set<string>>();
     const add = (ids: readonly string[], why: string) => {
       for (const id of ids) {
@@ -333,8 +352,8 @@ export function reviewWinget(records: readonly AppRecord[], index: WingetIndex):
         found.set(id, reasons);
       }
     };
-    for (const family of record.windows?.msix ?? []) add(index.byFamily(family.toLowerCase()), `msix:${family}`);
-    for (const exe of record.windows?.exe ?? []) add(index.byCommand(exe.replace(/\.exe$/, "")), `command:${exe}`);
+    for (const entry of of(dataset.sources["windows-app"], record.id)) if (entry.msix) add(index.byFamily(entry.msix.toLowerCase()), `msix:${entry.msix}`);
+    for (const entry of of(dataset.sources["windows-exe"], record.id)) add(index.byCommand(entry.exe.replace(/\.exe$/, "")), `command:${entry.exe}`);
     add(index.byName(nameKey(record.name)), "name");
     const candidates = [...found.entries()].map(([winget, why]) => ({ winget, why: [...why] })).sort((left, right) => left.winget.localeCompare(right.winget));
     if (missing.length > 0 || candidates.length > 0) reviews.push({ id: record.id, missing, candidates });
@@ -392,12 +411,9 @@ function readWingetIndex(db: DatabaseSync): WingetIndex {
 
 export interface ScanItem {
   file: string;
+  /** The item's evidence, with its program's PE version strings. */
   evidence: WindowsItemEvidence;
-  identity: { id: string; rule: string; strength: string } | null;
-  /** Version strings of the program, for unresolved items. */
-  version?: PeVersionInfo;
-  /** The record the program's OriginalFilename would resolve to. */
-  byOriginalFilename?: string;
+  identity: { id: string; source: string; rule: string; strength: string; conditions: readonly string[] } | null;
 }
 
 export interface ScanReport {
@@ -443,49 +459,48 @@ async function listFiles(folder: string, depth = 0): Promise<string[]> {
   return files;
 }
 
-async function readVersion(path: string): Promise<PeVersionInfo | null> {
-  if (path.startsWith("\\\\") || !path.toLowerCase().endsWith(".exe")) return null;
-  let handle: FileHandle | undefined;
+/** Evidence of a file with its program's version strings (local programs only). */
+async function scanEvidence(file: string, environment: WindowsEnvironment): Promise<WindowsItemEvidence> {
+  const evidence = (await readItemEvidence(file, async (path) => new Uint8Array(await readFile(path)), environment)) ?? {};
+  const handles: FileHandle[] = [];
   try {
-    handle = await open(path, "r");
-    const file = handle;
-    const { size } = await file.stat();
-    return await readPeVersionInfo({
-      size,
-      read: async (offset, length) => {
-        const buffer = new Uint8Array(length);
-        const { bytesRead } = await file.read(buffer, 0, length, offset);
-        return buffer.subarray(0, bytesRead);
-      }
+    return await withProgramVersion(evidence, async (path): Promise<RandomAccessFile | null> => {
+      if (path.startsWith("\\\\")) return null;
+      const handle = await open(path, "r");
+      handles.push(handle);
+      const { size } = await handle.stat();
+      return {
+        size,
+        read: async (offset, length) => {
+          const buffer = new Uint8Array(length);
+          const { bytesRead } = await handle.read(buffer, 0, length, offset);
+          return buffer.subarray(0, bytesRead);
+        }
+      };
     });
-  } catch {
-    return null;
   } finally {
-    await handle?.close();
+    await Promise.all(handles.map((handle) => handle.close()));
   }
 }
 
 /** Resolves every program a user can launch from the given folders. */
-export async function scanFolders(folders: readonly string[], environment: WindowsEnvironment, catalog: AppCatalog = appCatalog): Promise<ScanReport> {
+export async function scanFolders(
+  folders: readonly string[],
+  environment: WindowsEnvironment,
+  catalog: AppCatalog = createAppCatalog(APP_IDENTITY_DATASET)
+): Promise<ScanReport> {
   const files = [...new Set((await Promise.all(folders.map((folder) => listFiles(folder)))).flat())].sort();
   const items: ScanItem[] = [];
   for (const file of files) {
-    const evidence = (await readItemEvidence(file, async (path) => new Uint8Array(await readFile(path)), environment)) ?? {};
+    const evidence = await scanEvidence(file, environment);
     const resolution = catalog.resolve(evidence);
-    const item: ScanItem = {
+    items.push({
       file,
       evidence,
-      identity: resolution ? { id: resolution.id, rule: resolution.rule, strength: resolution.strength } : null
-    };
-    if (!resolution && evidence.target !== undefined) {
-      const version = await readVersion(evidence.target);
-      if (version) {
-        item.version = version;
-        const original = version.originalFilename === undefined ? null : catalog.resolve({ exeNames: [version.originalFilename] });
-        if (original) item.byOriginalFilename = original.id;
-      }
-    }
-    items.push(item);
+      identity: resolution
+        ? { id: resolution.id, source: resolution.source, rule: resolution.rule, strength: resolution.strength, conditions: resolution.conditions }
+        : null
+    });
   }
   const count = (values: readonly (string | undefined)[]) => {
     const counts: Record<string, number> = {};
@@ -520,21 +535,23 @@ export async function scanFolders(folders: readonly string[], environment: Windo
 async function main(): Promise<number> {
   const args = parseArguments(process.argv.slice(2));
   if (args.command === "check") {
-    const problems = validateAppRecords(APP_RECORDS, { today: today() });
+    const problems = validateDataset(APP_IDENTITY_DATASET, { today: today() });
     for (const problem of problems) console.error(`✗ ${problem}`);
     if (args.appfilter.length > 0) {
       const covered = new Set(args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")).map((item) => item.packageName)));
-      const withAndroid = APP_RECORDS.filter((record) => (record.android ?? []).length > 0);
-      const uncovered = withAndroid.filter((record) => !(record.android ?? []).some((name) => covered.has(name)));
-      console.log(`${withAndroid.length - uncovered.length}/${withAndroid.length} records with Android ids are covered by the given appfilters.`);
-      for (const record of uncovered) console.log(`  uncovered: ${record.id} (${(record.android ?? []).join(", ")})`);
+      const packagesById = new Map<string, string[]>();
+      for (const entry of APP_IDENTITY_DATASET.sources.android ?? []) packagesById.set(entry.id, [...(packagesById.get(entry.id) ?? []), entry.package]);
+      const uncovered = [...packagesById].filter(([, packages]) => !packages.some((name) => covered.has(name)));
+      console.log(`${packagesById.size - uncovered.length}/${packagesById.size} identities with Android ids are covered by the given appfilters.`);
+      for (const [id, packages] of uncovered) console.log(`  uncovered: ${id} (${packages.join(", ")})`);
     }
-    console.log(problems.length === 0 ? `✓ ${APP_RECORDS.length} records pass.` : `${problems.length} problem(s).`);
+    const counts = SOURCE_KINDS.map((kind) => `${kind} ${APP_IDENTITY_DATASET.sources[kind]?.length ?? 0}`).join(", ");
+    console.log(problems.length === 0 ? `✓ ${APP_IDENTITY_DATASET.ids.length} identities and their sources pass (${counts}).` : `${problems.length} problem(s).`);
     return problems.length === 0 ? 0 : 1;
   }
   if (args.command === "candidates") {
     if (args.scoop.length === 0 || args.appfilter.length === 0) throw new Error("candidates needs --scoop <bucket-dir>... and --appfilter <file>...");
-    const known = new Set(APP_RECORDS.flatMap((record) => record.windows?.exe ?? []));
+    const known = new Set((APP_IDENTITY_DATASET.sources["windows-exe"] ?? []).map((entry) => entry.exe));
     const items = args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")));
     const candidates = proposeCandidates(readScoopBuckets(args.scoop), items, known);
     writeReview(candidates, args.out, candidates.length, "candidate(s)");
@@ -542,7 +559,7 @@ async function main(): Promise<number> {
   }
   if (args.command === "winget") {
     if (args.index === undefined) throw new Error("winget needs --index <index.db> (Public/index.db from the winget source.msix)");
-    const reviews = await withWingetIndex(args.index, (index) => reviewWinget(APP_RECORDS, index));
+    const reviews = await withWingetIndex(args.index, (index) => reviewWinget(APP_IDENTITY_DATASET, index));
     writeReview(reviews, args.out, reviews.length, "record review(s)");
     return 0;
   }
@@ -565,20 +582,21 @@ async function main(): Promise<number> {
     };
     let proposals: Proposal[];
     if (mode === "fill") {
-      proposals = await proposeAppleFill(APP_RECORDS.slice(0, limit), { deepseek: deepSeekClient(), apple: appleClient() }, progress);
+      proposals = await proposeAppleFill({ ...APP_IDENTITY_DATASET, ids: APP_IDENTITY_DATASET.ids.slice(0, limit) }, { deepseek: deepSeekClient(), apple: appleClient() }, progress);
     } else if (mode === "msix") {
       if (args.index === undefined) throw new Error("enrich msix needs --index <index.db>");
-      proposals = await withWingetIndex(args.index, (index) => proposeMsixFill(APP_RECORDS, wingetLookup(index)));
+      proposals = await withWingetIndex(args.index, (index) => proposeMsixFill(APP_IDENTITY_DATASET, wingetLookup(index)));
     } else if (mode === "new") {
       if (args.scan === undefined && args.scoop.length === 0) throw new Error("enrich new needs --scan <scan.json> and/or --scoop <bucket-dir>...");
-      const scanned = args.scan === undefined ? [] : programSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items);
-      const listed = scoopSightings(readScoopApps(args.scoop));
+      const catalog = createAppCatalog(APP_IDENTITY_DATASET);
+      const scanned = args.scan === undefined ? [] : programSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items, catalog);
+      const listed = scoopSightings(readScoopApps(args.scoop), catalog);
       const claimed = new Set(scanned.flatMap((sighting) => sighting.exes));
       const sightings = [...scanned, ...listed.filter((sighting) => !sighting.exes.some((exe) => claimed.has(exe)))].slice(0, limit);
       console.log(`  ${sightings.length} program(s) to propose (${scanned.length} scanned, ${listed.length} from Scoop)`);
       const deepseek = deepSeekClient();
       const options = { ...(args.apple ? { apple: appleClient() } : {}), concurrency: args.concurrency === undefined ? 6 : Number(args.concurrency) };
-      const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, winget }, options, progress);
+      const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, winget, catalog }, options, progress);
       proposals =
         args.index === undefined
           ? await run({ candidates: () => [], families: () => [] })
@@ -593,15 +611,16 @@ async function main(): Promise<number> {
   if (args.command === "accept") {
     if (args.positional.length === 0) throw new Error("accept needs <proposals.json>...");
     const proposals = args.positional.flatMap((file) => JSON.parse(readFileSync(file, "utf8")) as Proposal[]);
-    const result = acceptProposals(APP_RECORDS, proposals, today());
-    const problems = validateAppRecords(result.records, { today: today() });
+    const result = acceptProposals(APP_IDENTITY_DATASET, proposals, today());
+    const problems = validateDataset(result.dataset, { today: today() });
     if (problems.length > 0) {
       for (const problem of problems) console.error(`✗ ${problem}`);
       console.error("Nothing written: the merged dataset would not validate.");
       return 1;
     }
-    writeFileSync(RECORDS_FILE, `${JSON.stringify(result.records, null, 2)}\n`);
-    console.log(`accepted ${result.accepted.length}, kept out ${result.rejected.length}; ${result.records.length} records written to ${RECORDS_FILE}`);
+    writeDataset(result.dataset);
+    const counts = SOURCE_KINDS.map((kind) => `${kind} ${result.dataset.sources[kind]?.length ?? 0}`).join(", ");
+    console.log(`accepted ${result.accepted.length}, kept out ${result.rejected.length}; ${result.dataset.ids.length} identities (${counts}) written to ${DATA_DIRECTORY}`);
     return 0;
   }
   console.error(

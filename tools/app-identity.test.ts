@@ -42,18 +42,23 @@ void test("winget review reports listed ids the index lacks and unlisted matches
     describe: () => null,
     familiesOf: () => []
   };
+  const p = { origin: "curated", reviewed: "2026-11-27" };
   const reviews = reviewWinget(
-    [
-      {
-        id: "Vendor.App",
-        name: "Vendor App",
-        windows: { exe: ["app.exe"], msix: ["Vendor.App_abcdefghijklm"] },
-        xref: { winget: ["Vendor.App", "Vendor.Gone"] },
-        source: "curated",
-        reviewed: "2026-11-27"
-      },
-      { id: "Quiet.One", name: "Quiet", android: ["com.quiet"], source: "curated", reviewed: "2026-11-27" }
-    ],
+    {
+      ids: [
+        { id: "Vendor.App", name: "Vendor App", ...p },
+        { id: "Quiet.One", name: "Quiet", ...p }
+      ],
+      sources: {
+        "windows-exe": [{ id: "Vendor.App", exe: "app.exe", ...p }],
+        "windows-app": [{ id: "Vendor.App", msix: "Vendor.App_abcdefghijklm", ...p }],
+        android: [{ id: "Quiet.One", package: "com.quiet", ...p }],
+        winget: [
+          { id: "Vendor.App", packageId: "Vendor.App", ...p },
+          { id: "Vendor.App", packageId: "Vendor.Gone", ...p }
+        ]
+      }
+    },
     index
   );
   assert.deepEqual(reviews, [

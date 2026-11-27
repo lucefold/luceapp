@@ -1,0 +1,124 @@
+import type { AppId } from "./id.ts";
+
+/** Provenance every registry entry and source entry carries. */
+export interface Provenance {
+  /** How the entry was made (slug, e.g. `curated`, `scan-deepseek`). */
+  readonly origin: string;
+  /** ISO date (YYYY-MM-DD) of the last review. */
+  readonly reviewed: string;
+}
+
+/**
+ * One product in the identity registry: the only thing an app id names.
+ * Everything that recognizes or maps the product lives in sources.
+ */
+export interface AppIdentity extends Provenance {
+  readonly id: AppId;
+  /** English display name. */
+  readonly name: string;
+  /** The product this entry is a distinct channel or edition of; consumers
+   *  fall back from a variant to its product. */
+  readonly variantOf?: AppId;
+  /** Former ids of this product (renames); lookups follow them. */
+  readonly aliases?: readonly AppId[];
+}
+
+/**
+ * A Windows program, recognized by its executable file name (or the PE
+ * OriginalFilename of a renamed copy) and optionally narrowed by its PE
+ * version strings and install path. Every condition an entry names must
+ * hold; more matched conditions mean a stronger match, and an executable
+ * name that many products use (`GENERIC_EXECUTABLES`) needs a condition.
+ */
+export interface WindowsExeEntry extends Provenance {
+  readonly id: AppId;
+  /** Lowercase executable file name. */
+  readonly exe: string;
+  /** Text the PE CompanyName contains (case-insensitive). */
+  readonly company?: string;
+  /** Text the PE ProductName contains (case-insensitive). */
+  readonly product?: string;
+  /** Full program path, `%Folder%` placeholders allowed; ends in `exe`. */
+  readonly path?: string;
+}
+
+/** A packaged or AUMID-declaring Windows app: exactly one of the keys. */
+export interface WindowsAppEntry extends Provenance {
+  readonly id: AppId;
+  /** AppUserModelID a Win32 program declares (`Chrome`); packaged apps use `msix`. */
+  readonly aumid?: string;
+  /** Package family name (`Publisher.Name_<13-char hash>`); every app of the package. */
+  readonly msix?: string;
+}
+
+/** How a mapped platform id relates to the product. */
+export type MappingRelation = "same-product" | "counterpart";
+
+interface MappingEntry extends Provenance {
+  readonly id: AppId;
+  /** `counterpart`: the platform's equivalent made by someone else (a
+   *  phone's own calculator for Windows Calculator); absent means the same
+   *  product. */
+  readonly relation?: MappingRelation;
+}
+
+export interface AndroidEntry extends MappingEntry {
+  /** Android package name. */
+  readonly package: string;
+}
+
+export interface IosEntry extends MappingEntry {
+  /** App Store numeric id. */
+  readonly appStoreId: string;
+}
+
+export interface MacosEntry extends MappingEntry {
+  readonly bundleId: string;
+}
+
+export interface WingetEntry extends MappingEntry {
+  /** winget package identifier that installs the product. */
+  readonly packageId: string;
+}
+
+/** Entry types by source kind. */
+export interface SourceEntries {
+  "windows-exe": WindowsExeEntry;
+  "windows-app": WindowsAppEntry;
+  android: AndroidEntry;
+  ios: IosEntry;
+  macos: MacosEntry;
+  winget: WingetEntry;
+}
+
+export type SourceKind = keyof SourceEntries;
+
+export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "android", "ios", "macos", "winget"];
+
+/** Sources that recognize what a Windows machine shows. */
+export const RECOGNITION_SOURCES = ["windows-exe", "windows-app"] as const;
+export type RecognitionSource = (typeof RECOGNITION_SOURCES)[number];
+
+/** Sources that map a product to another platform's or catalog's id. */
+export const MAPPING_SOURCES = ["android", "ios", "macos", "winget"] as const;
+export type MappingSource = (typeof MAPPING_SOURCES)[number];
+
+/** The registry plus any subset of sources; consumers load what they use. */
+export interface AppIdentityDataset {
+  readonly ids: readonly AppIdentity[];
+  readonly sources: { readonly [Kind in SourceKind]?: readonly SourceEntries[Kind][] };
+}
+
+/** The value a mapping entry maps the product to. */
+export function mappedValue(kind: MappingSource, entry: SourceEntries[MappingSource]): string {
+  switch (kind) {
+    case "android":
+      return (entry as AndroidEntry).package;
+    case "ios":
+      return (entry as IosEntry).appStoreId;
+    case "macos":
+      return (entry as MacosEntry).bundleId;
+    case "winget":
+      return (entry as WingetEntry).packageId;
+  }
+}

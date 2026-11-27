@@ -2,6 +2,7 @@ import type { AppEvidence } from "../catalog.ts";
 import { exeNameKey } from "../keys.ts";
 import { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
 import { programPathForms, type WindowsEnvironment } from "./paths.ts";
+import { readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
 import { parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
 
 /** How an item reaches the program it opens, when not directly. */
@@ -120,5 +121,34 @@ export async function readItemEvidence(
     return info ? internetShortcutEvidence(info, environment) : null;
   } catch {
     return null;
+  }
+}
+
+/**
+ * The evidence with the PE version strings (CompanyName, ProductName,
+ * OriginalFilename) of the program it targets, which `windows-exe`
+ * conditions match and which recognize a renamed executable. `open` returns
+ * random access to a program file, or null when it cannot be read; the
+ * evidence comes back unchanged when the target is not an `.exe`, cannot be
+ * opened, or has no version resource. Never throws.
+ */
+export async function withProgramVersion(
+  evidence: WindowsItemEvidence,
+  open: (path: string) => Promise<RandomAccessFile | null>
+): Promise<WindowsItemEvidence> {
+  const target = evidence.target;
+  if (target === undefined || !/\.exe$/i.test(target)) return evidence;
+  try {
+    const file = await open(target);
+    const info = file ? await readPeVersionInfo(file) : null;
+    if (!info) return evidence;
+    const version = {
+      ...(info.companyName !== undefined ? { companyName: info.companyName } : {}),
+      ...(info.productName !== undefined ? { productName: info.productName } : {}),
+      ...(info.originalFilename !== undefined ? { originalFilename: info.originalFilename } : {})
+    };
+    return Object.keys(version).length > 0 ? { ...evidence, version } : evidence;
+  } catch {
+    return evidence;
   }
 }

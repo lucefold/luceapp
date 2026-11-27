@@ -1,0 +1,392 @@
+[
+  {
+    "id": "Tencent.WeChat",
+    "bundleId": "com.tencent.xinWeChat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQ",
+    "bundleId": "com.tencent.qq",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeCom",
+    "bundleId": "com.tencent.WeWorkMac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.DingTalk",
+    "bundleId": "5ZSL2CJU2T.com.dingtalk.mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "bundleId": "com.bytedance.macos.feishu",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentMeeting",
+    "bundleId": "com.tencent.meeting",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Telegram.Telegram",
+    "bundleId": "ru.keepcoder.Telegram",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "bundleId": "com.tinyspeck.slackmacgap",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WhatsApp.WhatsApp",
+    "bundleId": "net.whatsapp.WhatsApp",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LINE.LINE",
+    "bundleId": "jp.naver.line.mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kakao.KakaoTalk",
+    "bundleId": "com.kakao.KakaoTalkMac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MailMaster",
+    "bundleId": "com.netease.macmail",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "bundleId": "com.microsoft.Outlook",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.CloudMusic",
+    "bundleId": "com.netease.163music",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQMusic",
+    "bundleId": "com.tencent.QQMusicMac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KuGou.KuGouMusic",
+    "bundleId": "com.kugou.mac.Music",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kuwo.KuwoMusic",
+    "bundleId": "com.wenyu.kwplayermac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "iQIYI.iQIYI",
+    "bundleId": "com.iqiyi.player",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentVideo",
+    "bundleId": "com.tencent.tenvideo",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "bundleId": "com.lemon.lvoverseas",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Douyin",
+    "bundleId": "com.bytedance.douyin.desktop",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Evernote.Evernote",
+    "bundleId": "com.evernote.Evernote",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "bundleId": "com.microsoft.onenote.mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Word",
+    "bundleId": "com.microsoft.Word",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Excel",
+    "bundleId": "com.microsoft.Excel",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerPoint",
+    "bundleId": "com.microsoft.Powerpoint",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "bundleId": "com.microsoft.OneDrive-mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ToDo",
+    "bundleId": "com.microsoft.to-do-mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "bundleId": "com.kingsoft.wpsoffice.mac.global",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Doist.Todoist",
+    "bundleId": "com.todoist.mac.Todoist",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Appest.TickTick",
+    "bundleId": "com.TickTick.task.mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xmind.Xmind",
+    "bundleId": "net.xmind.vana.app",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Atlassian.Trello",
+    "bundleId": "com.atlassian.trello",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Lightroom",
+    "bundleId": "com.adobe.mas.lightroomCC",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Canva.Canva",
+    "bundleId": "com.canva.canvaeditor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Youdao.YoudaoDict",
+    "bundleId": "com.youdao.YoudaoDict",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Doubao",
+    "bundleId": "com.bot.neotix.doubao",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Baidu.BaiduNetdisk",
+    "bundleId": "com.baidu.netdisk",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "bundleId": "org.localsend.localsendApp",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Termius.Termius",
+    "bundleId": "com.termius.mac",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "bundleId": "com.bitwarden.desktop",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "bundleId": "com.agilebits.onepassword7",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Amazon.Kindle",
+    "bundleId": "com.amazon.Lassen",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anxcye.AnxReader",
+    "bundleId": "com.anxcye.anxReader",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CakeWallet.CakeWallet",
+    "bundleId": "com.fotolockr.cakewallet",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Celestia.Celestia",
+    "bundleId": "space.celestia.MobileCelestia",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeltaChat.DeltaChat",
+    "bundleId": "chat.delta.desktop.electron",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Sinew.Enpass",
+    "bundleId": "in.sinew.Enpass-Desktop",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RSSNext.Folo",
+    "bundleId": "is.follow",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "bundleId": "org.geogebra.calculator.suite",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hiddify.Hiddify",
+    "bundleId": "apple.hiddify.com",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SFLinux.Jami",
+    "bundleId": "com.savoirfairelinux.ring.macos",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.KDEConnect",
+    "bundleId": "org.kde.kdeconnect",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kiwix.Kiwix",
+    "bundleId": "self.Kiwix",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mattermost.Mattermost",
+    "bundleId": "Mattermost.Desktop",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MediaArea.MediaInfo",
+    "bundleId": "net.mediaarea.mediainfo.mac",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dongdongbh.Mindwtr",
+    "bundleId": "tech.dongdongbh.mindwtr",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonPass",
+    "bundleId": "me.proton.pass.catalyst",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Libretro.RetroArch",
+    "bundleId": "com.libretro.dist.RetroArch",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RocketChat.RocketChat",
+    "bundleId": "chat.rocket",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "adil192.Saber",
+    "bundleId": "com.adilhanney.saber",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Automattic.Simplenote",
+    "bundleId": "com.automattic.SimplenoteMac",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "JohannesMillan.superProductivity",
+    "bundleId": "com.super-productivity.app",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tailscale.Tailscale",
+    "bundleId": "io.tailscale.ipn.macos",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "wire.wire",
+    "bundleId": "com.wearezeta.zclient.mac",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  }
+]

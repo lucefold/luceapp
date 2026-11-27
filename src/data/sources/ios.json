@@ -1,0 +1,932 @@
+[
+  {
+    "id": "Google.Chrome",
+    "appStoreId": "535886823",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "appStoreId": "1288723196",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "appStoreId": "989804926",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Brave.Brave",
+    "appStoreId": "1052879175",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.Opera",
+    "appStoreId": "1411869974",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.OperaGX",
+    "appStoreId": "1559740799",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Vivaldi.Vivaldi",
+    "appStoreId": "1633234600",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheBrowserCompany.Arc",
+    "appStoreId": "6472513080",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQBrowser",
+    "appStoreId": "370139302",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeChat",
+    "appStoreId": "414478124",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQ",
+    "appStoreId": "444934666",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TIM",
+    "appStoreId": "1175213887",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeCom",
+    "appStoreId": "1087897068",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.DingTalk",
+    "appStoreId": "930368978",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "appStoreId": "1401729613",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentMeeting",
+    "appStoreId": "1484048379",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zoom.Zoom",
+    "appStoreId": "546505307",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Teams",
+    "appStoreId": "1113153706",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Telegram.Telegram",
+    "appStoreId": "686449807",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Discord.Discord",
+    "appStoreId": "985746746",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "appStoreId": "618783545",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WhatsApp.WhatsApp",
+    "appStoreId": "310633997",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenWhisperSystems.Signal",
+    "appStoreId": "874139669",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kakao.KakaoTalk",
+    "appStoreId": "362057947",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MailMaster",
+    "appStoreId": "897003024",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "appStoreId": "951937596",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spotify.Spotify",
+    "appStoreId": "324684580",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.CloudMusic",
+    "appStoreId": "590338362",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KuGou.KuGouMusic",
+    "appStoreId": "472208016",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kuwo.KuwoMusic",
+    "appStoreId": "588673713",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Apple.iTunes",
+    "appStoreId": "1108187390",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PeterPawlowski.foobar2000",
+    "appStoreId": "1072807669",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "VideoLAN.VLC",
+    "appStoreId": "650377962",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "iQIYI.iQIYI",
+    "appStoreId": "1461999674",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentVideo",
+    "appStoreId": "458318329",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Netflix.Netflix",
+    "appStoreId": "363590051",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "appStoreId": "1500855883",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Douyin",
+    "appStoreId": "1142110895",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Steam",
+    "appStoreId": "495369748",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "EpicGames.EpicGamesLauncher",
+    "appStoreId": "6480077263",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blizzard.BattleNet",
+    "appStoreId": "1241040030",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Xbox",
+    "appStoreId": "736179781",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mojang.MinecraftLauncher",
+    "appStoreId": "479516143",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Roblox.Roblox",
+    "appStoreId": "431946152",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.GenshinImpact",
+    "appStoreId": "1517783697",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.StarRail",
+    "appStoreId": "1599719154",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Notion.Notion",
+    "appStoreId": "1232780281",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Obsidian.Obsidian",
+    "appStoreId": "1557175442",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Evernote.Evernote",
+    "appStoreId": "281796108",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "appStoreId": "410395246",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Word",
+    "appStoreId": "586447913",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Excel",
+    "appStoreId": "586683407",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerPoint",
+    "appStoreId": "586449534",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "appStoreId": "477537958",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ToDo",
+    "appStoreId": "1212616790",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "appStoreId": "1491101673",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Doist.Todoist",
+    "appStoreId": "572688855",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Appest.TickTick",
+    "appStoreId": "626144601",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Joplin.Joplin",
+    "appStoreId": "1315599797",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Logseq.Logseq",
+    "appStoreId": "1601013908",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xmind.Xmind",
+    "appStoreId": "1286983622",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anki.Anki",
+    "appStoreId": "373493387",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DigitalScholar.Zotero",
+    "appStoreId": "1513554812",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Atlassian.Trello",
+    "appStoreId": "461504587",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Acrobat",
+    "appStoreId": "469337564",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Photoshop",
+    "appStoreId": "1457771281",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Lightroom",
+    "appStoreId": "878783582",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Figma.Figma",
+    "appStoreId": "1152747299",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Canva.Canva",
+    "appStoreId": "897446215",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Youdao.YoudaoDict",
+    "appStoreId": "353115739",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeepL.DeepL",
+    "appStoreId": "1552407475",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MathWorks.MATLAB",
+    "appStoreId": "370976661",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenAI.ChatGPT",
+    "appStoreId": "6448311069",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.Claude",
+    "appStoreId": "6473753684",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonshotAI.Kimi",
+    "appStoreId": "6474233312",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Doubao",
+    "appStoreId": "6459478672",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Baidu.BaiduNetdisk",
+    "appStoreId": "547166701",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.GoogleDrive",
+    "appStoreId": "507874739",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Dropbox.Dropbox",
+    "appStoreId": "327630330",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "appStoreId": "1661733229",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Youqu.ToDesk",
+    "appStoreId": "1519407428",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer",
+    "appStoreId": "692035811",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AnyDesk.AnyDesk",
+    "appStoreId": "1176131273",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Oray.SunLogin",
+    "appStoreId": "551941458",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Termius.Termius",
+    "appStoreId": "549039908",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "appStoreId": "1137397744",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "appStoreId": "1511601750",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonVPN",
+    "appStoreId": "1437005085",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.Earth",
+    "appStoreId": "293622097",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Amazon.Kindle",
+    "appStoreId": "302584613",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "UCWeb.UCBrowser",
+    "appStoreId": "1048518592",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Instagram.Instagram",
+    "appStoreId": "389801252",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XCorp.X",
+    "appStoreId": "333903271",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hulu.Hulu",
+    "appStoreId": "376510438",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bandcamp.Bandcamp",
+    "appStoreId": "706408639",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ToEverything.AFFiNE",
+    "appStoreId": "6736937980",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FinalWire.AIDA64",
+    "appStoreId": "979579523",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AirDroid.AirDroid",
+    "appStoreId": "1194539178",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anxcye.AnxReader",
+    "appStoreId": "6743196413",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AnyAssociation.Anytype",
+    "appStoreId": "6449487029",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "37signals.Basecamp",
+    "appStoreId": "1015603248",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Beeper.Beeper",
+    "appStoreId": "6499013100",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CakeWallet.CakeWallet",
+    "appStoreId": "1334702542",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Celestia.Celestia",
+    "appStoreId": "1500434829",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cisco.Webex",
+    "appStoreId": "833967564",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cryptomator.Cryptomator",
+    "appStoreId": "1560822163",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeltaChat.DeltaChat",
+    "appStoreId": "1459523234",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dev47apps.DroidCam",
+    "appStoreId": "1510258102",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronCash.ElectronCash",
+    "appStoreId": "1359700089",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Element.Element",
+    "appStoreId": "1083446067",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Sinew.Enpass",
+    "appStoreId": "455566716",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ente.Photos",
+    "appStoreId": "1542026904",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RSSNext.Folo",
+    "appStoreId": "6739802604",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "appStoreId": "1504416652",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "alexmercerind.Harmonoid",
+    "appStoreId": "6787241125",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hiddify.Hiddify",
+    "appStoreId": "6596777532",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SFLinux.Jami",
+    "appStoreId": "1306951055",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jitsi.Meet",
+    "appStoreId": "1165103905",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.KDEConnect",
+    "appStoreId": "1580245991",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kiwix.Kiwix",
+    "appStoreId": "997079563",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "skyjake.Lagrange",
+    "appStoreId": "1554714615",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SkyArc.LANDrop",
+    "appStoreId": "1568444438",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BelledonneCommunications.Linphone",
+    "appStoreId": "360065638",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mattermost.Mattermost",
+    "appStoreId": "1257222717",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MediaArea.MediaInfo",
+    "appStoreId": "1448983823",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dongdongbh.Mindwtr",
+    "appStoreId": "6758597144",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonlightGameStreamingProject.Moonlight",
+    "appStoreId": "1000551566",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Netbird.Netbird",
+    "appStoreId": "6469329339",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nextcloud.Nextcloud",
+    "appStoreId": "1125420102",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NordSecurity.NordPass",
+    "appStoreId": "1486322860",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Streetwriters.Notesnook",
+    "appStoreId": "1544027013",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OnionShare.OnionShare",
+    "appStoreId": "1601890129",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ownCloud.ownCloud",
+    "appStoreId": "1359583808",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonMail",
+    "appStoreId": "979659905",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonAuthenticator",
+    "appStoreId": "6741758667",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonDrive",
+    "appStoreId": "1509667851",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonPass",
+    "appStoreId": "6443490629",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Reqable.Reqable",
+    "appStoreId": "6473166828",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Libretro.RetroArch",
+    "appStoreId": "6499539433",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RocketChat.RocketChat",
+    "appStoreId": "1148741252",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RustDesk.RustDesk",
+    "appStoreId": "1581225015",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "adil192.Saber",
+    "appStoreId": "1671523739",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "lollipopkit.serverbox",
+    "appStoreId": "1586449703",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Automattic.Simplenote",
+    "appStoreId": "289429962",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "StandardNotes.StandardNotes",
+    "appStoreId": "1285392450",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Stellarium.Stellarium",
+    "appStoreId": "1458716890",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Elgato.StreamDeck",
+    "appStoreId": "1440014184",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "JohannesMillan.superProductivity",
+    "appStoreId": "1482572463",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tailscale.Tailscale",
+    "appStoreId": "1470499037",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer.QuickSupport",
+    "appStoreId": "661649585",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Threema.Threema",
+    "appStoreId": "578665578",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TIDALMusicAS.TIDAL",
+    "appStoreId": "913943275",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Vysor.Vysor",
+    "appStoreId": "1577813680",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "wire.wire",
+    "appStoreId": "930944768",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zulip.Zulip",
+    "appStoreId": "1203036395",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  }
+]

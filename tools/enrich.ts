@@ -2,27 +2,47 @@
  * DeepSeek-assisted enrichment of the dataset.
  *
  * The model only ever CHOOSES among identifiers an authoritative source
- * returned — Apple's iTunes Search API (App Store ids, bundle ids), Google
- * Play URLs found by DeepSeek web search (Android packages), the winget
- * source index (winget ids), and executables observed by `scan` — and every
- * proposal passes explicit gates before `accept` merges it. A proposal whose
- * gates fail, or whose confidence is not high, stays in the review file.
+ * returned — executables a scan observed or Scoop manifests list, the winget
+ * source index (winget ids), Google Play URLs found by DeepSeek web search
+ * (Android packages), and Apple's iTunes Search API (App Store ids, bundle
+ * ids) — and every proposal passes explicit gates before `accept` merges it
+ * into the registry and the sources. A proposal whose gates fail, or whose
+ * confidence is not high, stays in the review file.
  *
- *   new:   proposes records for programs no record covers — seen by `scan`
- *          or listed by Scoop manifests (Windows evidence first; App Store
- *          candidates only on request).
+ *   new:   proposes identities for programs no `windows-exe` entry covers —
+ *          seen by `scan` or listed by Scoop manifests (Windows evidence
+ *          first; App Store candidates only on request).
  *   msix:  adds package family names the winget index lists (no model).
- *   fill:  adds App Store ids and Mac App Store bundle ids to existing records.
+ *   fill:  adds App Store ids and Mac App Store bundle ids to identities.
  */
-import { appCatalog, exeNameKey, GENERIC_EXECUTABLES, isAppId, PACKAGE_FAMILY_NAME_PATTERN, type AppCatalog, type AppRecord } from "../src/index.ts";
+import {
+  appIdKey,
+  exeNameKey,
+  GENERIC_EXECUTABLES,
+  identifierKey,
+  isAppId,
+  mappedValue,
+  PACKAGE_FAMILY_NAME_PATTERN,
+  type AppCatalog,
+  type AppIdentity,
+  type AppIdentityDataset,
+  type MappingSource,
+  type SourceEntries,
+  type SourceKind,
+  type WindowsExeEntry
+} from "../src/index.ts";
 import type { AppleApp, AppleClient, DeepSeekClient, SearchHit } from "./services.ts";
 
 export type Confidence = "high" | "medium" | "low";
 
-/** The fields a proposal adds: to an existing record (fill) or as a new one. */
+/** What a proposal adds: an identity (new) and entries in the sources. */
 export interface ProposedFields {
+  /** Display name of a new identity. */
   name?: string;
   exe?: string[];
+  /** PE CompanyName the program showed: the `windows-exe` condition used
+   *  when an executable name is generic or already identifies another product. */
+  company?: string;
   msix?: string[];
   android?: string[];
   ios?: string[];
@@ -38,8 +58,8 @@ export interface Proposal {
   reason: string;
   /** Failed gates; empty when every identifier is backed by a source. */
   failed: string[];
-  /** Provenance slug for a new record (`scan-deepseek`, `scoop-deepseek`). */
-  source?: string;
+  /** Provenance of everything the proposal adds (`scan-deepseek`, …). */
+  origin: string;
   /** What the model was shown (for review). */
   evidence: Record<string, unknown>;
 }
@@ -68,10 +88,14 @@ export function nameKey(name: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
-/** The search term for a record name: its first alternative, without
- *  parenthesized notes (`Feishu / Lark` → `Feishu`). */
+/** The search term for a name: its first alternative, without parenthesized
+ *  notes (`Feishu / Lark` → `Feishu`). */
 export function searchTerm(name: string): string {
   return (name.split("/")[0] ?? name).replace(/\([^)]*\)/g, "").trim();
+}
+
+function entriesOf<Kind extends SourceKind>(dataset: AppIdentityDataset, kind: Kind, id: string): SourceEntries[Kind][] {
+  return ((dataset.sources[kind] ?? []) as SourceEntries[Kind][]).filter((entry) => appIdKey(entry.id) === appIdKey(id));
 }
 
 function appleCandidateView(apps: readonly AppleApp[]) {
@@ -91,8 +115,23 @@ async function appleCandidates(apple: AppleClient, term: string, entity: "softwa
   return nameOverlaps(term, cn) ? cn : [...us, ...cn];
 }
 
+/** Runs `task` over `items` with at most `concurrency` in flight, keeping order. */
+async function mapConcurrent<T, R>(items: readonly T[], concurrency: number, task: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await task(items[index]!, index);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, worker));
+  return results;
+}
+
 // ---------------------------------------------------------------------------
-// fill: App Store ids for existing records
+// fill: App Store ids for existing identities (secondary)
 // ---------------------------------------------------------------------------
 
 export const APPLE_SYSTEM_PROMPT = `You map software products to their official Apple App Store listings.
@@ -103,14 +142,14 @@ Pick the candidate that is the SAME product published by the SAME vendor:
 Never pick a third-party client, a lookalike, a wallpaper/theme/guide app, a companion or remote-control app, a different product of the same vendor, or a regional fork, unless it is clearly the product's own official app. When unsure, use null.
 Answer only with JSON: {"ios": <trackId number or null>, "macos": <trackId number or null>, "confidence": "high" | "medium" | "low", "reason": "<one short sentence>"}.`;
 
-export function applePrompt(record: AppRecord, ios: readonly AppleApp[], mac: readonly AppleApp[]): string {
+export function applePrompt(identity: AppIdentity, dataset: AppIdentityDataset, ios: readonly AppleApp[], mac: readonly AppleApp[]): string {
   return JSON.stringify({
     product: {
-      id: record.id,
-      name: record.name,
-      android: record.android ?? [],
-      windowsExecutables: record.windows?.exe ?? [],
-      winget: record.xref?.winget ?? []
+      id: identity.id,
+      name: identity.name,
+      android: entriesOf(dataset, "android", identity.id).filter((entry) => entry.relation !== "counterpart").map((entry) => entry.package),
+      windowsExecutables: entriesOf(dataset, "windows-exe", identity.id).map((entry) => entry.exe),
+      winget: entriesOf(dataset, "winget", identity.id).map((entry) => entry.packageId)
     },
     iosCandidates: appleCandidateView(ios),
     macCandidates: appleCandidateView(mac)
@@ -118,7 +157,13 @@ export function applePrompt(record: AppRecord, ios: readonly AppleApp[], mac: re
 }
 
 /** Turns the model's answer into a gated proposal (null when it picked nothing). */
-export function appleProposal(record: AppRecord, answer: unknown, ios: readonly AppleApp[], mac: readonly AppleApp[]): Proposal | null {
+export function appleProposal(
+  identity: AppIdentity,
+  wanted: { ios: boolean; macos: boolean },
+  answer: unknown,
+  ios: readonly AppleApp[],
+  mac: readonly AppleApp[]
+): Proposal | null {
   const reply = (answer ?? {}) as Record<string, unknown>;
   const failed: string[] = [];
   const fields: ProposedFields = {};
@@ -132,19 +177,19 @@ export function appleProposal(record: AppRecord, answer: unknown, ios: readonly 
     if (!chosen) failed.push(`${label} ${trackId} is not one of the candidates`);
     return chosen ?? null;
   };
-  const iosApp = record.ios?.length ? null : pick(reply.ios, ios, "ios");
-  const macApp = record.macos?.length ? null : pick(reply.macos, mac, "macos");
+  const iosApp = wanted.ios ? pick(reply.ios, ios, "ios") : null;
+  const macApp = wanted.macos ? pick(reply.macos, mac, "macos") : null;
   if (iosApp) fields.ios = [String(iosApp.trackId)];
   if (macApp) fields.macos = [macApp.bundleId];
   if (!iosApp && !macApp && failed.length === 0) return null;
-  const confidence = confidenceOf(reply.confidence);
   return {
     kind: "fill",
-    id: record.id,
+    id: identity.id,
     fields,
-    confidence,
+    confidence: confidenceOf(reply.confidence),
     reason: typeof reply.reason === "string" ? reply.reason : "",
     failed,
+    origin: "itunes-deepseek",
     evidence: {
       ios: iosApp ? { name: iosApp.trackName, seller: iosApp.sellerName, bundleId: iosApp.bundleId } : null,
       macos: macApp ? { name: macApp.trackName, seller: macApp.sellerName, bundleId: macApp.bundleId } : null
@@ -153,20 +198,22 @@ export function appleProposal(record: AppRecord, answer: unknown, ios: readonly 
 }
 
 export async function proposeAppleFill(
-  records: readonly AppRecord[],
+  dataset: AppIdentityDataset,
   clients: { deepseek: DeepSeekClient; apple: AppleClient },
   progress: Progress = () => undefined
 ): Promise<Proposal[]> {
-  const todo = records.filter((record) => !record.ios?.length || !record.macos?.length);
+  const todo = dataset.ids
+    .map((identity) => ({ identity, wanted: { ios: entriesOf(dataset, "ios", identity.id).length === 0, macos: entriesOf(dataset, "macos", identity.id).length === 0 } }))
+    .filter(({ wanted }) => wanted.ios || wanted.macos);
   const proposals: Proposal[] = [];
-  for (const [index, record] of todo.entries()) {
-    progress(index, todo.length, record.id);
-    const term = searchTerm(record.name);
-    const ios = record.ios?.length ? [] : await appleCandidates(clients.apple, term, "software");
-    const mac = record.macos?.length ? [] : await appleCandidates(clients.apple, term, "macSoftware");
+  for (const [index, { identity, wanted }] of todo.entries()) {
+    progress(index, todo.length, identity.id);
+    const term = searchTerm(identity.name);
+    const ios = wanted.ios ? await appleCandidates(clients.apple, term, "software") : [];
+    const mac = wanted.macos ? await appleCandidates(clients.apple, term, "macSoftware") : [];
     if (ios.length === 0 && mac.length === 0) continue;
-    const answer = await clients.deepseek.json(APPLE_SYSTEM_PROMPT, applePrompt(record, ios, mac));
-    const proposal = appleProposal(record, answer, ios, mac);
+    const answer = await clients.deepseek.json(APPLE_SYSTEM_PROMPT, applePrompt(identity, dataset, ios, mac));
+    const proposal = appleProposal(identity, wanted, answer, ios, mac);
     if (proposal) proposals.push(proposal);
   }
   progress(todo.length, todo.length, "done");
@@ -174,14 +221,14 @@ export async function proposeAppleFill(
 }
 
 // ---------------------------------------------------------------------------
-// new: records for programs no record covers yet
+// new: identities for programs no windows-exe entry covers
 // ---------------------------------------------------------------------------
 
-/** Where a program sighting came from; new records carry it as their source. */
+/** Where a program sighting came from; its proposals carry it as origin. */
 export type SightingSource = "scan" | "scoop";
 
-/** One program no record covers: seen by `scan` on a machine, or listed by
- *  a Scoop manifest's shortcuts. */
+/** One program no `windows-exe` entry covers: seen by `scan` on a machine,
+ *  or listed by a Scoop manifest's shortcuts. */
 export interface ProgramSighting {
   source: SightingSource;
   /** Lowercase executable names; the model picks the product's own. */
@@ -191,7 +238,6 @@ export interface ProgramSighting {
   paths: string[];
   companyName?: string;
   productName?: string;
-  fileDescription?: string;
   /** Package description and homepage (Scoop manifests). */
   description?: string;
   homepage?: string;
@@ -205,34 +251,40 @@ export function isHelperName(value: string): boolean {
   return HELPER_NAME.test(value.replace(/\.exe$/i, ""));
 }
 
-/** True when no record claims the executable and it may identify a product. */
-function isUnclaimedExecutable(exe: string, catalog: AppCatalog): boolean {
-  return exe.endsWith(".exe") && !GENERIC_EXECUTABLES.has(exe) && !isHelperName(exe) && !catalog.resolve({ exeNames: [exe] });
+/** True when the executable may identify a product and no entry claims it
+ *  for this program (a generic name needs the program's company). */
+function isUnclaimed(exe: string, companyName: string | undefined, catalog: AppCatalog): boolean {
+  if (!exe.endsWith(".exe") || isHelperName(exe)) return false;
+  if (GENERIC_EXECUTABLES.has(exe) && companyName === undefined) return false;
+  return catalog.resolve({ exeNames: [exe], ...(companyName !== undefined ? { version: { companyName } } : {}) }) === null;
 }
 
 interface ScanItemLike {
   readonly file: string;
   readonly identity: unknown;
-  readonly evidence: { readonly exeNames?: readonly string[]; readonly paths?: readonly string[]; readonly url?: string };
-  readonly version?: { readonly companyName?: string; readonly productName?: string; readonly fileDescription?: string };
+  readonly evidence: {
+    readonly exeNames?: readonly string[];
+    readonly paths?: readonly string[];
+    readonly url?: string;
+    readonly version?: { readonly companyName?: string; readonly productName?: string };
+  };
 }
 
-/** The distinct unresolved programs of a scan report worth proposing records for. */
-export function programSightings(items: readonly ScanItemLike[], catalog: AppCatalog = appCatalog): ProgramSighting[] {
+/** The distinct unresolved programs of a scan report worth proposing identities for. */
+export function programSightings(items: readonly ScanItemLike[], catalog: AppCatalog): ProgramSighting[] {
   const byExe = new Map<string, ProgramSighting>();
   for (const item of items) {
     if (item.identity !== null || item.evidence.url !== undefined) continue;
     const exe = item.evidence.exeNames?.[0];
-    if (exe === undefined || !isUnclaimedExecutable(exe, catalog)) continue;
+    const version = item.evidence.version;
+    if (exe === undefined || !isUnclaimed(exe, version?.companyName, catalog)) continue;
     const title = (item.file.split(/[\\/]/).pop() ?? "").replace(/\.(lnk|url|exe)$/i, "");
     if (isHelperName(title)) continue;
     const sighting = byExe.get(exe) ?? { source: "scan", exes: [exe], titles: [], paths: [] };
     if (title.length > 0 && !sighting.titles.includes(title)) sighting.titles.push(title);
     for (const path of item.evidence.paths ?? []) if (!sighting.paths.includes(path)) sighting.paths.push(path);
-    const version = item.version;
     if (version?.companyName) sighting.companyName ??= version.companyName;
     if (version?.productName) sighting.productName ??= version.productName;
-    if (version?.fileDescription) sighting.fileDescription ??= version.fileDescription;
     byExe.set(exe, sighting);
   }
   return [...byExe.values()].sort((left, right) => (left.exes[0] ?? "").localeCompare(right.exes[0] ?? ""));
@@ -246,15 +298,13 @@ export interface ScoopApp {
   homepage?: string;
 }
 
-/** One sighting per Scoop app whose shortcuts name executables no record claims. */
-export function scoopSightings(apps: readonly ScoopApp[], catalog: AppCatalog = appCatalog): ProgramSighting[] {
+/** One sighting per Scoop app whose shortcuts name executables no entry claims. */
+export function scoopSightings(apps: readonly ScoopApp[], catalog: AppCatalog): ProgramSighting[] {
   const sightings: ProgramSighting[] = [];
   const seen = new Set<string>();
   for (const app of apps) {
     const shortcuts = app.shortcuts.filter((shortcut) => !isHelperName(shortcut.name));
-    const exes = [...new Set(shortcuts.map((shortcut) => exeNameKey(shortcut.exe)))].filter(
-      (exe) => isUnclaimedExecutable(exe, catalog) && !seen.has(exe)
-    );
+    const exes = [...new Set(shortcuts.map((shortcut) => exeNameKey(shortcut.exe)))].filter((exe) => isUnclaimed(exe, undefined, catalog) && !seen.has(exe));
     if (exes.length === 0) continue;
     for (const exe of exes) seen.add(exe);
     sightings.push({
@@ -318,12 +368,7 @@ export function newRecordPrompt(sighting: ProgramSighting, candidates: NewRecord
 }
 
 /** Turns the model's answer into a gated proposal (null when it skipped). */
-export function newRecordProposal(
-  sighting: ProgramSighting,
-  answer: unknown,
-  candidates: NewRecordCandidates,
-  catalog: AppCatalog = appCatalog
-): Proposal | null {
+export function newRecordProposal(sighting: ProgramSighting, answer: unknown, candidates: NewRecordCandidates, catalog: AppCatalog): Proposal | null {
   const reply = (answer ?? {}) as Record<string, unknown>;
   if (reply.skip === true) return null;
   const failed: string[] = [];
@@ -339,7 +384,7 @@ export function newRecordProposal(
   const exe = within("exe", chosenExes.length > 0 ? chosenExes : sighting.exes.length === 1 ? sighting.exes : [], new Set(sighting.exes));
   if (exe.length === 0) failed.push("no executable chosen");
   for (const value of exe) {
-    const owner = catalog.resolve({ exeNames: [value] });
+    const owner = catalog.resolve({ exeNames: [value], ...(sighting.companyName !== undefined ? { version: { companyName: sighting.companyName } } : {}) });
     if (owner) failed.push(`exe "${value}" already belongs to "${owner.id}"`);
   }
   const android = within("android", stringList(reply.android), new Set(candidates.play.map((app) => app.packageName)));
@@ -350,6 +395,7 @@ export function newRecordProposal(
   const fields: ProposedFields = {
     ...(existing ? {} : { name }),
     exe,
+    ...(sighting.companyName !== undefined ? { company: sighting.companyName } : {}),
     ...(android.length > 0 ? { android } : {}),
     ...(iosIds.length > 0 ? { ios: iosIds } : {}),
     ...(macIds.length > 0 ? { macos: macIds.map((trackId) => candidates.mac.find((app) => String(app.trackId) === trackId)?.bundleId ?? trackId) } : {}),
@@ -362,24 +408,9 @@ export function newRecordProposal(
     confidence: confidenceOf(reply.confidence),
     reason: typeof reply.reason === "string" ? reply.reason : "",
     failed,
-    source: `${sighting.source}-deepseek`,
+    origin: `${sighting.source}-deepseek`,
     evidence: { sighting, candidates: { ...candidates, ios: appleCandidateView(candidates.ios), mac: appleCandidateView(candidates.mac) } }
   };
-}
-
-/** Runs `task` over `items` with at most `concurrency` in flight, keeping order. */
-async function mapConcurrent<T, R>(items: readonly T[], concurrency: number, task: (item: T, index: number) => Promise<R>): Promise<R[]> {
-  const results: R[] = new Array<R>(items.length);
-  let next = 0;
-  const worker = async () => {
-    while (next < items.length) {
-      const index = next;
-      next += 1;
-      results[index] = await task(items[index]!, index);
-    }
-  };
-  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, worker));
-  return results;
 }
 
 export interface NewRecordOptions {
@@ -390,25 +421,25 @@ export interface NewRecordOptions {
 
 export async function proposeNewRecords(
   sightings: readonly ProgramSighting[],
-  clients: { deepseek: DeepSeekClient; winget: WingetLookup },
+  clients: { deepseek: DeepSeekClient; winget: WingetLookup; catalog: AppCatalog },
   options: NewRecordOptions = {},
   progress: Progress = () => undefined
 ): Promise<Proposal[]> {
   let done = 0;
   const results = await mapConcurrent(sightings, options.concurrency ?? 6, async (sighting) => {
-    const product = sighting.productName ?? sighting.fileDescription ?? sighting.titles[0] ?? (sighting.exes[0] ?? "").replace(/\.exe$/, "");
+    const product = sighting.productName ?? sighting.titles[0] ?? (sighting.exes[0] ?? "").replace(/\.exe$/, "");
     const names = [...new Set([product, ...sighting.titles])];
     const term = searchTerm(product);
-    const candidates: NewRecordCandidates = {
-      winget: clients.winget.candidates(sighting.exes, names),
-      play: playPackages(await clients.deepseek.search([term, sighting.companyName, "app site:play.google.com"].filter(Boolean).join(" "), 10)),
-      ios: options.apple ? await appleCandidates(options.apple, term, "software") : [],
-      mac: options.apple ? await appleCandidates(options.apple, term, "macSoftware") : []
-    };
     let proposal: Proposal | null;
     try {
+      const candidates: NewRecordCandidates = {
+        winget: clients.winget.candidates(sighting.exes, names),
+        play: playPackages(await clients.deepseek.search([term, sighting.companyName, "app site:play.google.com"].filter(Boolean).join(" "), 10)),
+        ios: options.apple ? await appleCandidates(options.apple, term, "software") : [],
+        mac: options.apple ? await appleCandidates(options.apple, term, "macSoftware") : []
+      };
       const answer = await clients.deepseek.json(NEW_RECORD_SYSTEM_PROMPT, newRecordPrompt(sighting, candidates));
-      proposal = newRecordProposal(sighting, answer, candidates);
+      proposal = newRecordProposal(sighting, answer, candidates, clients.catalog);
     } catch (error) {
       proposal = {
         kind: "new",
@@ -416,7 +447,8 @@ export async function proposeNewRecords(
         fields: { exe: sighting.exes },
         confidence: "low",
         reason: "",
-        failed: [`model call failed: ${error instanceof Error ? error.message : String(error)}`],
+        failed: [`lookup or model call failed: ${error instanceof Error ? error.message : String(error)}`],
+        origin: `${sighting.source}-deepseek`,
         evidence: { sighting }
       };
     }
@@ -431,22 +463,24 @@ export async function proposeNewRecords(
 // msix: package family names from the winget index (no model)
 // ---------------------------------------------------------------------------
 
-/** Package family names the winget packages of a record install, as fill proposals. */
-export function proposeMsixFill(records: readonly AppRecord[], winget: Pick<WingetLookup, "families">): Proposal[] {
+/** Package family names an identity's own winget packages install, as fill proposals. */
+export function proposeMsixFill(dataset: AppIdentityDataset, winget: Pick<WingetLookup, "families">): Proposal[] {
+  const claimed = new Set((dataset.sources["windows-app"] ?? []).flatMap((entry) => (entry.msix !== undefined ? [identifierKey(entry.msix)] : [])));
   const proposals: Proposal[] = [];
-  for (const record of records) {
-    const known = new Set((record.windows?.msix ?? []).map((family) => family.toLowerCase()));
-    const families = [...new Set((record.xref?.winget ?? []).flatMap((id) => winget.families(id)))].filter(
-      (family) => PACKAGE_FAMILY_NAME_PATTERN.test(family) && !known.has(family.toLowerCase())
+  for (const identity of dataset.ids) {
+    const packages = entriesOf(dataset, "winget", identity.id).map((entry) => entry.packageId);
+    const families = [...new Set(packages.flatMap((id) => winget.families(id)))].filter(
+      (family) => PACKAGE_FAMILY_NAME_PATTERN.test(family) && !claimed.has(identifierKey(family))
     );
     if (families.length === 0) continue;
     proposals.push({
       kind: "fill",
-      id: record.id,
+      id: identity.id,
       fields: { msix: families },
       confidence: "high",
-      reason: `package families of ${(record.xref?.winget ?? []).join(", ")} in the winget index`,
+      reason: `package families of ${packages.join(", ")} in the winget index`,
       failed: [],
+      origin: "winget-index",
       evidence: {}
     });
   }
@@ -457,89 +491,90 @@ export function proposeMsixFill(records: readonly AppRecord[], winget: Pick<Wing
 // accept
 // ---------------------------------------------------------------------------
 
-function union(existing: readonly string[] | undefined, added: readonly string[] | undefined): string[] | undefined {
-  const values = [...(existing ?? [])];
-  for (const value of added ?? []) if (!values.some((current) => current.toLowerCase() === value.toLowerCase())) values.push(value);
-  return values.length > 0 ? values : undefined;
-}
-
-function withFields(record: AppRecord, fields: ProposedFields): AppRecord {
-  const exe = union(record.windows?.exe, fields.exe);
-  const msix = union(record.windows?.msix, fields.msix);
-  const android = union(record.android, fields.android);
-  const ios = union(record.ios, fields.ios);
-  const macos = union(record.macos, fields.macos);
-  const winget = union(record.xref?.winget, fields.winget);
-  const { windows, xref, android: _android, ios: _ios, macos: _macos, source, reviewed, ...rest } = record;
-  const nextWindows = { ...windows, ...(exe ? { exe } : {}), ...(msix ? { msix } : {}) };
-  return {
-    ...rest,
-    ...(Object.keys(nextWindows).length > 0 ? { windows: nextWindows } : {}),
-    ...(android ? { android } : {}),
-    ...(ios ? { ios } : {}),
-    ...(macos ? { macos } : {}),
-    ...(xref || winget ? { xref: { ...xref, ...(winget ? { winget } : {}) } } : {}),
-    source,
-    reviewed
-  };
-}
-
 export interface AcceptResult {
-  records: AppRecord[];
+  dataset: AppIdentityDataset;
   accepted: Proposal[];
   rejected: Proposal[];
 }
 
+type MutableSources = { [Kind in SourceKind]: SourceEntries[Kind][] };
+
+const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || entry.product !== undefined || entry.path !== undefined;
+
 /**
- * Merges every proposal that passed its gates with high confidence, in order:
- * new records take the proposal's `source` (default "deepseek"), filled
- * records keep theirs, and both get `today` as their review date. A proposal
- * landing on a record added earlier in the batch fills it. Executables or
- * package families another record already claims are dropped from the
- * proposal (it is rejected when nothing of its executables is left), so one
- * conflict never blocks the rest of the batch.
+ * Merges every proposal that passed its gates with high confidence, in
+ * order, into the registry and the sources; every added entry carries the
+ * proposal's origin and `today`. A proposal landing on an identity added
+ * earlier in the batch fills it. An executable that is generic, or that an
+ * unconditional entry already gives another product, is added with the
+ * program's company as its condition — or dropped when the proposal has
+ * none; a proposal is rejected when none of its executables is left. Package
+ * families another identity owns are dropped.
  */
-export function acceptProposals(records: readonly AppRecord[], proposals: readonly Proposal[], today: string): AcceptResult {
-  const next = [...records];
+export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly Proposal[], today: string): AcceptResult {
+  const ids = [...dataset.ids];
+  const sources: MutableSources = {
+    "windows-exe": [...(dataset.sources["windows-exe"] ?? [])],
+    "windows-app": [...(dataset.sources["windows-app"] ?? [])],
+    android: [...(dataset.sources.android ?? [])],
+    ios: [...(dataset.sources.ios ?? [])],
+    macos: [...(dataset.sources.macos ?? [])],
+    winget: [...(dataset.sources.winget ?? [])]
+  };
   const accepted: Proposal[] = [];
   const rejected: Proposal[] = [];
-  const exeOwner = new Map<string, string>();
-  const msixOwner = new Map<string, string>();
-  const claimAll = (record: AppRecord) => {
-    for (const exe of record.windows?.exe ?? []) exeOwner.set(exe.toLowerCase(), record.id.toLowerCase());
-    for (const family of record.windows?.msix ?? []) msixOwner.set(family.toLowerCase(), record.id.toLowerCase());
-  };
-  for (const record of next) claimAll(record);
 
   for (const proposal of proposals) {
     if (proposal.failed.length > 0 || proposal.confidence !== "high") {
       rejected.push(proposal);
       continue;
     }
-    const target = proposal.id.toLowerCase();
-    const free = (owners: Map<string, string>, values: readonly string[] | undefined) =>
-      (values ?? []).filter((value) => (owners.get(value.toLowerCase()) ?? target) === target);
-    const exe = free(exeOwner, proposal.fields.exe);
-    const msix = free(msixOwner, proposal.fields.msix);
-    if ((proposal.fields.exe?.length ?? 0) > 0 && exe.length === 0) {
-      rejected.push({ ...proposal, failed: [...proposal.failed, "every executable is claimed by another record"] });
+    const existing = ids.find((identity) => appIdKey(identity.id) === appIdKey(proposal.id));
+    if (!existing && !(proposal.kind === "new" && proposal.fields.name)) {
+      rejected.push({ ...proposal, failed: [...proposal.failed, "fill for an unregistered id"] });
       continue;
     }
-    const fields: ProposedFields = { ...proposal.fields, ...(proposal.fields.exe ? { exe } : {}), ...(proposal.fields.msix ? { msix } : {}) };
-    const index = next.findIndex((record) => record.id.toLowerCase() === target);
-    let merged: AppRecord;
-    if (index >= 0) {
-      merged = { ...withFields(next[index]!, fields), reviewed: today };
-      next[index] = merged;
-    } else if (proposal.kind === "new" && fields.name) {
-      merged = withFields({ id: proposal.id, name: fields.name, source: proposal.source ?? "deepseek", reviewed: today }, fields);
-      next.push(merged);
-    } else {
-      rejected.push(proposal);
+    const id = existing?.id ?? proposal.id;
+    const provenance = { origin: proposal.origin, reviewed: today };
+
+    const exeEntries: WindowsExeEntry[] = [];
+    for (const exe of proposal.fields.exe ?? []) {
+      const current = sources["windows-exe"].filter((entry) => entry.exe === exe);
+      if (current.some((entry) => entry.id === id && !hasCondition(entry))) continue;
+      const taken = current.some((entry) => entry.id !== id && !hasCondition(entry));
+      if (GENERIC_EXECUTABLES.has(exe) || taken) {
+        const company = proposal.fields.company?.trim();
+        if (!company || current.some((entry) => entry.company?.toLowerCase() === company.toLowerCase() && entry.product === undefined && entry.path === undefined)) continue;
+        exeEntries.push({ id, exe, company, ...provenance });
+      } else {
+        exeEntries.push({ id, exe, ...provenance });
+      }
+    }
+    const wantedExes = proposal.fields.exe ?? [];
+    const alreadyOwn = wantedExes.some((exe) => sources["windows-exe"].some((entry) => entry.exe === exe && entry.id === id));
+    if (wantedExes.length > 0 && exeEntries.length === 0 && !alreadyOwn) {
+      rejected.push({ ...proposal, failed: [...proposal.failed, "every executable already identifies another product"] });
       continue;
     }
-    claimAll(merged);
+
+    if (!existing) ids.push({ id, name: proposal.fields.name ?? id, ...provenance });
+    sources["windows-exe"].push(...exeEntries);
+    for (const msix of proposal.fields.msix ?? []) {
+      if (sources["windows-app"].some((entry) => entry.msix !== undefined && identifierKey(entry.msix) === identifierKey(msix))) continue;
+      sources["windows-app"].push({ id, msix, ...provenance });
+    }
+    const addMapping = <Kind extends MappingSource>(kind: Kind, values: readonly string[] | undefined, make: (value: string) => SourceEntries[Kind]) => {
+      const list = sources[kind] as SourceEntries[Kind][];
+      for (const value of values ?? []) {
+        if (list.some((entry) => appIdKey(entry.id) === appIdKey(id) && identifierKey(mappedValue(kind, entry)) === identifierKey(value))) continue;
+        list.push(make(value));
+      }
+    };
+    addMapping("android", proposal.fields.android, (value) => ({ id, package: value, ...provenance }));
+    addMapping("ios", proposal.fields.ios, (value) => ({ id, appStoreId: value, ...provenance }));
+    addMapping("macos", proposal.fields.macos, (value) => ({ id, bundleId: value, ...provenance }));
+    addMapping("winget", proposal.fields.winget, (value) => ({ id, packageId: value, ...provenance }));
     accepted.push(proposal);
   }
-  return { records: next, accepted, rejected };
+  return { dataset: { ids, sources }, accepted, rejected };
 }

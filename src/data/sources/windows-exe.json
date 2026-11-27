@@ -1,0 +1,1364 @@
+[
+  {
+    "id": "Google.Chrome",
+    "exe": "chrome.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "exe": "msedge.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Firefox",
+    "exe": "firefox.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Brave.Brave",
+    "exe": "brave.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.Opera",
+    "exe": "opera.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Opera.OperaGX",
+    "exe": "opera_gx.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Vivaldi.Vivaldi",
+    "exe": "vivaldi.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TheBrowserCompany.Arc",
+    "exe": "arc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQBrowser",
+    "exe": "qqbrowser.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.Quark",
+    "exe": "quark.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Tencent.WeChat",
+    "exe": "wechat.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeChat",
+    "exe": "weixin.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQ",
+    "exe": "qq.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TIM",
+    "exe": "tim.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.WeCom",
+    "exe": "wxwork.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.DingTalk",
+    "exe": "dingtalk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.DingTalk",
+    "exe": "dingtalklauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "exe": "feishu.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Feishu",
+    "exe": "lark.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentMeeting",
+    "exe": "wemeetapp.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zoom.Zoom",
+    "exe": "zoom.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Teams",
+    "exe": "ms-teams.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Teams",
+    "exe": "teams.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Skype",
+    "exe": "skype.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Telegram.Telegram",
+    "exe": "telegram.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Discord.Discord",
+    "exe": "discord.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SlackTechnologies.Slack",
+    "exe": "slack.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WhatsApp.WhatsApp",
+    "exe": "whatsapp.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenWhisperSystems.Signal",
+    "exe": "signal.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LINE.LINE",
+    "exe": "line.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kakao.KakaoTalk",
+    "exe": "kakaotalk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.MailMaster",
+    "exe": "mailmaster.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "exe": "outlook.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Outlook",
+    "exe": "olk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mozilla.Thunderbird",
+    "exe": "thunderbird.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Spotify.Spotify",
+    "exe": "spotify.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.CloudMusic",
+    "exe": "cloudmusic.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.QQMusic",
+    "exe": "qqmusic.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KuGou.KuGouMusic",
+    "exe": "kugou.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kuwo.KuwoMusic",
+    "exe": "kwmusic.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Apple.iTunes",
+    "exe": "itunes.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PeterPawlowski.foobar2000",
+    "exe": "foobar2000.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "VideoLAN.VLC",
+    "exe": "vlc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bilibili.Bilibili",
+    "exe": "哔哩哔哩.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-27"
+  },
+  {
+    "id": "Bilibili.Bilibili",
+    "exe": "bilibili.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-27"
+  },
+  {
+    "id": "iQIYI.iQIYI",
+    "exe": "qyclient.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "iQIYI.iQIYI",
+    "exe": "iqiyi.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.TencentVideo",
+    "exe": "qqlive.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Netflix.Netflix",
+    "exe": "netflix.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "exe": "capcut.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.CapCut",
+    "exe": "jianyingpro.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Douyin",
+    "exe": "douyin.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Steam",
+    "exe": "steam.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "EpicGames.EpicGamesLauncher",
+    "exe": "epicgameslauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blizzard.BattleNet",
+    "exe": "battle.net.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Blizzard.BattleNet",
+    "exe": "battle.net launcher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mojang.MinecraftLauncher",
+    "exe": "minecraftlauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Roblox.Roblox",
+    "exe": "robloxplayerbeta.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Roblox.Roblox",
+    "exe": "robloxplayerlauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.GenshinImpact",
+    "exe": "yuanshen.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.GenshinImpact",
+    "exe": "genshinimpact.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HoYoverse.StarRail",
+    "exe": "starrail.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetEase.UU",
+    "exe": "uu.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "NetEase.UU",
+    "exe": "uu_launcher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Notion.Notion",
+    "exe": "notion.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Obsidian.Obsidian",
+    "exe": "obsidian.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Evernote.Evernote",
+    "exe": "evernote.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "exe": "onenote.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Word",
+    "exe": "winword.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Excel",
+    "exe": "excel.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerPoint",
+    "exe": "powerpnt.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "exe": "onedrive.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "exe": "wps.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "exe": "ksolaunch.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Kingsoft.WPSOffice",
+    "exe": "wpsoffice.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Doist.Todoist",
+    "exe": "todoist.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Appest.TickTick",
+    "exe": "ticktick.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Joplin.Joplin",
+    "exe": "joplin.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Logseq.Logseq",
+    "exe": "logseq.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xmind.Xmind",
+    "exe": "xmind.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anki.Anki",
+    "exe": "anki.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DigitalScholar.Zotero",
+    "exe": "zotero.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Atlassian.Trello",
+    "exe": "trello.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Acrobat",
+    "exe": "acrobat.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Acrobat",
+    "exe": "acrord32.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Acrobat",
+    "exe": "acrobatreaderdc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Photoshop",
+    "exe": "photoshop.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Adobe.Lightroom",
+    "exe": "lightroom.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Figma.Figma",
+    "exe": "figma.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Canva.Canva",
+    "exe": "canva.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.Krita",
+    "exe": "krita.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Youdao.YoudaoDict",
+    "exe": "youdaodict.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeepL.DeepL",
+    "exe": "deepl.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MathWorks.MATLAB",
+    "exe": "matlab.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenAI.ChatGPT",
+    "exe": "chatgpt.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.Claude",
+    "exe": "claude.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonshotAI.Kimi",
+    "exe": "kimi.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ByteDance.Doubao",
+    "exe": "doubao.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Baidu.BaiduNetdisk",
+    "exe": "baidunetdisk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.AliyunDrive",
+    "exe": "aliyundrive.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Google.GoogleDrive",
+    "exe": "googledrivefs.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.GoogleDrive",
+    "exe": "googledrive.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Dropbox.Dropbox",
+    "exe": "dropbox.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Thunder.Thunder",
+    "exe": "thunder.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "exe": "localsend_app.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LocalSend.LocalSend",
+    "exe": "localsend.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Youqu.ToDesk",
+    "exe": "todesk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer",
+    "exe": "teamviewer.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AnyDesk.AnyDesk",
+    "exe": "anydesk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Oray.SunLogin",
+    "exe": "sunloginclient.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Termius.Termius",
+    "exe": "termius.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Clash.Clash",
+    "exe": "clash-verge.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Clash.Clash",
+    "exe": "clash verge.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Clash.Clash",
+    "exe": "clash for windows.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "2dust.v2rayN",
+    "exe": "v2rayn.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Bitwarden.Bitwarden",
+    "exe": "bitwarden.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AgileBits.1Password",
+    "exe": "1password.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KeePassXCTeam.KeePassXC",
+    "exe": "keepassxc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Proton.ProtonVPN",
+    "exe": "protonvpn.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.Earth",
+    "exe": "googleearth.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Calculator",
+    "exe": "calc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Microsoft.FileExplorer",
+    "exe": "explorer.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-24"
+  },
+  {
+    "id": "Amazon.Kindle",
+    "exe": "kindle.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "UCWeb.UCBrowser",
+    "exe": "ucbrowser.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Instagram.Instagram",
+    "exe": "instagram.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XCorp.X",
+    "exe": "twitter.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Microsoft365",
+    "exe": "office.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Hulu.Hulu",
+    "exe": "hulu.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bandcamp.Bandcamp",
+    "exe": "bandcamp.exe",
+    "origin": "legacy-sapphire",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "amir1376.ABDownloadManager",
+    "exe": "abdownloadmanager.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "ToEverything.AFFiNE",
+    "exe": "affine.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FinalWire.AIDA64",
+    "exe": "aida64.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AIMP.AIMP",
+    "exe": "aimp.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "AirDroid.AirDroid",
+    "exe": "airdroid.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anxcye.AnxReader",
+    "exe": "anx_reader.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MintplexLabs.AnythingLLM",
+    "exe": "anythingllm.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "AnyAssociation.Anytype",
+    "exe": "anytype.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RadolynLabs.AyuGram",
+    "exe": "ayugram.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "37signals.Basecamp",
+    "exe": "basecamp 3.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Beeper.Beeper",
+    "exe": "beeper.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BinanceTech.Binance",
+    "exe": "binance.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "CakeWallet.CakeWallet",
+    "exe": "cakewallet.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Celestia.Celestia",
+    "exe": "celestia.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cemu.Cemu",
+    "exe": "cemu.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Cisco.Webex",
+    "exe": "ciscocollabhost.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CPUID.CPU-Z",
+    "exe": "cpuz_x64.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "CPUID.CPU-Z",
+    "exe": "cpuz_x32.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "CPUID.CPU-Z",
+    "exe": "cpuz_arm64.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Cryptomator.Cryptomator",
+    "exe": "cryptomator.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DeltaChat.DeltaChat",
+    "exe": "deltachat.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dev47apps.DroidCam",
+    "exe": "droidcamapp.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronCash.ElectronCash",
+    "exe": "electron-cash.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Electrum.Electrum",
+    "exe": "electrum.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Element.Element",
+    "exe": "element.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GNU.Emacs",
+    "exe": "runemacs.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Sinew.Enpass",
+    "exe": "enpass.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ente.Photos",
+    "exe": "ente.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SoftDeluxe.FreeDownloadManager",
+    "exe": "fdm.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "chen08209.FlClash",
+    "exe": "flclash.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "SunJiao.FlutRenamer",
+    "exe": "flut-renamer.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "flux.flux",
+    "exe": "flux.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "RSSNext.Folo",
+    "exe": "folo.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "FrostWire.FrostWire",
+    "exe": "frostwire.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "PrimateLabs.Geekbench",
+    "exe": "geekbench_gui.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "exe": "geogebra.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "exe": "geogebracalculator.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GodotEngine.GodotEngine",
+    "exe": "godot.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "monkeyWie.Gopeed",
+    "exe": "gopeed.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "alexmercerind.Harmonoid",
+    "exe": "harmonoid.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Hiddify.Hiddify",
+    "exe": "hiddify.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HTTPToolKit.HTTPToolKit",
+    "exe": "http toolkit.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "I2P.I2P",
+    "exe": "i2p.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "PurpleI2P.i2pd",
+    "exe": "i2pd.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "SFLinux.Jami",
+    "exe": "jami.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jitsi.Meet",
+    "exe": "jitsi meet.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.KDEConnect",
+    "exe": "kdeconnect-app.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KDE.Kid3",
+    "exe": "kid3.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Kiwix.Kiwix",
+    "exe": "kiwix-desktop.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XBMCFoundation.Kodi",
+    "exe": "kodi.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "skyjake.Lagrange",
+    "exe": "lagrange.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SkyArc.LANDrop",
+    "exe": "landrop.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LBRY.LBRY",
+    "exe": "lbry.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "BelledonneCommunications.Linphone",
+    "exe": "linphone.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mattermost.Mattermost",
+    "exe": "mattermost.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MediaArea.MediaInfo",
+    "exe": "mediainfo.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "dongdongbh.Mindwtr",
+    "exe": "mindwtr.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoonlightGameStreamingProject.Moonlight",
+    "exe": "moonlight.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Artifex.MuPDF",
+    "exe": "mupdf.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Artifex.MuPDF",
+    "exe": "mupdf-gl.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "namidaco.Namida",
+    "exe": "namida.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Netbird.Netbird",
+    "exe": "netbird-ui.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nextcloud.Nextcloud",
+    "exe": "nextcloud.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NordSecurity.NordPass",
+    "exe": "nordpass.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Streetwriters.Notesnook",
+    "exe": "notesnook.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OnionShare.OnionShare",
+    "exe": "onionshare.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ownCloud.ownCloud",
+    "exe": "owncloud.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonMail",
+    "exe": "proton mail.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonAuthenticator",
+    "exe": "proton-authenticator.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonDrive",
+    "exe": "protondrive.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Proton.ProtonPass",
+    "exe": "protonpass.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "wanghongenpin.ProxyPin",
+    "exe": "proxypin.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Reqable.Reqable",
+    "exe": "reqable.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Libretro.RetroArch",
+    "exe": "retroarch.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RocketChat.RocketChat",
+    "exe": "rocket.chat.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RustDesk.RustDesk",
+    "exe": "rustdesk.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "adil192.Saber",
+    "exe": "saber.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "lollipopkit.serverbox",
+    "exe": "serverbox.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Shadowsocks.Shadowsocks",
+    "exe": "shadowsocks.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Automattic.Simplenote",
+    "exe": "simplenote.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "KRTirtho.Spotube",
+    "exe": "spotube.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "StandardNotes.StandardNotes",
+    "exe": "standard notes.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Stellarium.Stellarium",
+    "exe": "stellarium.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Elgato.StreamDeck",
+    "exe": "streamdeck.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Stremio.Stremio",
+    "exe": "stremio.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "JohannesMillan.superProductivity",
+    "exe": "super productivity.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Martchus.syncthingtray",
+    "exe": "syncthingtray.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Tailscale.Tailscale",
+    "exe": "tailscale-ipn.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamViewer.TeamViewer.QuickSupport",
+    "exe": "teamviewerqs.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alex313031.Thorium",
+    "exe": "thorium.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Threema.Threema",
+    "exe": "threema-web.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TIDALMusicAS.TIDAL",
+    "exe": "tidal.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ghisler.TotalCommander",
+    "exe": "totalcmd64.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Ghisler.TotalCommander",
+    "exe": "totalcmd.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "Vysor.Vysor",
+    "exe": "vysor.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Waterfox.Waterfox",
+    "exe": "waterfox.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-25"
+  },
+  {
+    "id": "wire.wire",
+    "exe": "wire.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Zulip.Zulip",
+    "exe": "zulip.exe",
+    "origin": "scoop-lawnicons",
+    "reviewed": "2026-11-28"
+  }
+]

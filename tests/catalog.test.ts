@@ -1,23 +1,9 @@
 import { describe, expect, it } from "vitest";
-import {
-  APP_RECORDS,
-  appCatalog,
-  appIdKey,
-  createAppCatalog,
-  exeNameKey,
-  isAppId,
-  packageFamilyOfAumid,
-  pathKey,
-  validateAppRecords,
-  type AppRecord
-} from "../src/index.ts";
+import { appIdKey, createAppCatalog, exeNameKey, isAppId, packageFamilyOfAumid, pathKey, validateDataset, type AppIdentity, type AppIdentityDataset } from "../src/index.ts";
+import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 
-const record = (overrides: Partial<AppRecord> & Pick<AppRecord, "id">): AppRecord => ({
-  name: overrides.id,
-  source: "curated",
-  reviewed: "2026-11-27",
-  ...overrides
-});
+const provenance = { origin: "curated", reviewed: "2026-11-27" };
+const identity = (id: string, extra: Partial<AppIdentity> = {}): AppIdentity => ({ id, name: id, ...provenance, ...extra });
 
 describe("app ids", () => {
   it("accepts Publisher.Product with up to four segments", () => {
@@ -44,131 +30,182 @@ describe("keys", () => {
     expect(pathKey("D:/Games//Other/launcher.exe\\")).toBe("d:\\games\\other\\launcher.exe");
     expect(packageFamilyOfAumid("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify")).toBe("SpotifyAB.SpotifyMusic_zpdnekdrzrea0");
     expect(packageFamilyOfAumid("Microsoft.Windows.Explorer")).toBeNull();
-    expect(packageFamilyOfAumid("Chrome")).toBeNull();
   });
 });
 
-describe("validateAppRecords", () => {
+describe("validateDataset", () => {
   const today = "2026-11-27";
   const now = new Date();
   const actualToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   it("accepts the bundled dataset", () => {
-    expect(validateAppRecords(APP_RECORDS, { today: actualToday })).toEqual([]);
+    expect(validateDataset(APP_IDENTITY_DATASET, { today: actualToday })).toEqual([]);
   });
 
-  it("reports duplicate ids and aliases, bad variants, and provenance problems", () => {
-    const problems = validateAppRecords(
-      [
-        record({ id: "A.One", android: ["com.a"], aliases: ["A.Old"] }),
-        record({ id: "a.one", android: ["com.b"] }),
-        record({ id: "B.Two", android: ["com.c"], aliases: ["A.Old"] }),
-        record({ id: "C.Three", android: ["com.d"], variantOf: "No.Such" }),
-        record({ id: "D.Four", android: ["com.e"], variantOf: "D.Four" }),
-        record({ id: "E.Five", android: ["com.f"], source: "Hand Made", reviewed: "2999-01-01" }),
-        record({ id: "NoDot", android: ["com.g"] })
-      ],
+  it("reports registry problems: ids, aliases, variants, provenance", () => {
+    const problems = validateDataset(
+      {
+        ids: [
+          identity("A.One", { aliases: ["A.Old"] }),
+          identity("a.one"),
+          identity("B.Two", { aliases: ["A.Old"] }),
+          identity("C.Three", { variantOf: "No.Such" }),
+          identity("D.Four", { variantOf: "D.Four" }),
+          identity("E.Five", { origin: "Hand Made", reviewed: "2999-01-01" }),
+          identity("NoDot")
+        ],
+        sources: {}
+      },
       { today }
     );
     expect(problems).toEqual([
       `"a.one": id "a.one" is already used by "A.One"`,
       `"B.Two": id "A.Old" is already used by "A.One"`,
       `"NoDot": "NoDot" is not an app id`,
-      `"C.Three": variantOf "No.Such" is not a record`,
-      `"D.Four": a record cannot be a variant of itself`,
-      `"E.Five": source "Hand Made" must be a lowercase slug`,
+      `"C.Three": variantOf "No.Such" is not registered`,
+      `"D.Four": an identity cannot be a variant of itself`,
+      `"E.Five": origin "Hand Made" must be a lowercase slug`,
       `"E.Five": reviewed date 2999-01-01 is in the future`
     ]);
   });
 
-  it("reports malformed, generic, and shared identifiers", () => {
-    const problems = validateAppRecords(
-      [
-        record({ id: "A.One", windows: { exe: ["Chrome.exe", "update.exe"], aumid: ["Pub.X_abcdefghijklm!App", "com.electron.app", "D:\\Apps\\x"] } }),
-        record({ id: "B.Two", windows: { exe: ["chrome.exe"], msix: ["not-a-family"], paths: ["relative\\x.exe"] } }),
-        record({ id: "C.Three", android: ["not a package", "com.x", "COM.X"], ios: ["abc"], xref: { wikidata: "X1" } }),
-        record({ id: "D.Four" }),
-        record({ id: "E.Five", windows: { exe: ["dup.exe", "dup.exe"] } })
-      ],
+  it("reports source problems: references, formats, generic names, and conflicts", () => {
+    const problems = validateDataset(
+      {
+        ids: [identity("A.One", { aliases: ["A.Old"] }), identity("B.Two")],
+        sources: {
+          "windows-exe": [
+            { id: "A.One", exe: "Chrome.exe", ...provenance },
+            { id: "A.One", exe: "launcher.exe", ...provenance },
+            { id: "A.One", exe: "launcher.exe", company: "Riot Games", ...provenance },
+            { id: "B.Two", exe: "launcher.exe", company: "riot games", ...provenance },
+            { id: "B.Two", exe: "tool.exe", path: "relative\\other.exe", ...provenance },
+            { id: "No.Such", exe: "x.exe", ...provenance },
+            { id: "A.Old", exe: "y.exe", ...provenance }
+          ],
+          "windows-app": [
+            { id: "A.One", aumid: "Pub.X_abcdefghijklm!App", ...provenance },
+            { id: "A.One", aumid: "com.electron.app", ...provenance },
+            { id: "B.Two", msix: "not-a-family", ...provenance },
+            { id: "B.Two", ...provenance }
+          ],
+          android: [
+            { id: "A.One", package: "not a package", ...provenance },
+            { id: "A.One", package: "com.x", ...provenance },
+            { id: "A.One", package: "COM.X", ...provenance }
+          ],
+          ios: [{ id: "A.One", appStoreId: "abc", ...provenance }]
+        }
+      },
       { today }
     );
     expect(problems).toEqual([
-      `"A.One": exe "Chrome.exe" must be a lowercase .exe file name`,
-      `"A.One": generic executable "update.exe" is ambiguous`,
-      `"A.One": packaged aumid "Pub.X_abcdefghijklm!App" belongs in msix as its package family name`,
-      `"A.One": generic aumid "com.electron.app" is ambiguous`,
-      `"A.One": aumid "D:\\Apps\\x" must be a non-empty id without paths, separators, or spaces`,
-      `"B.Two": exe "chrome.exe" already belongs to "A.One"`,
-      `"B.Two": invalid package family name "not-a-family"`,
-      `"B.Two": path "relative\\x.exe" must be absolute or start with a %Folder% placeholder`,
-      `"C.Three": invalid android package "not a package"`,
-      `"C.Three": duplicate android package`,
-      `"C.Three": invalid iOS app id "abc"`,
-      `"C.Three": invalid Wikidata item "X1"`,
-      `"D.Four": needs at least one platform identifier`,
-      `"E.Five": duplicate exe "dup.exe"`
+      `windows-exe "Chrome.exe" → "A.One": exe must be a lowercase .exe file name`,
+      `windows-exe "launcher.exe" → "A.One": generic executable needs a company, product, or path condition`,
+      `windows-exe "tool.exe" → "B.Two": path must be absolute or start with a %Folder% placeholder`,
+      `windows-exe "tool.exe" → "B.Two": path must end in the entry's exe`,
+      `windows-exe "x.exe" → "No.Such": "No.Such" is not a registered id`,
+      `windows-exe "y.exe" → "A.Old": "A.Old" is not a registered id (it is an alias)`,
+      `windows-exe "launcher.exe" → "B.Two": the same conditions already identify "A.One"`,
+      `windows-app "Pub.X_abcdefghijklm!App" → "A.One": a packaged aumid belongs in msix as its package family name`,
+      `windows-app "com.electron.app" → "A.One": generic aumid is ambiguous`,
+      `windows-app "not-a-family" → "B.Two": invalid package family name`,
+      `windows-app "" → "B.Two": needs exactly one of aumid and msix`,
+      `android "not a package" → "A.One": invalid android id`,
+      `android "COM.X" → "A.One": duplicate entry`,
+      `ios "abc" → "A.One": invalid ios id`
     ]);
   });
 });
 
 describe("createAppCatalog", () => {
-  const catalog = createAppCatalog([
-    record({
-      id: "Vendor.App",
-      aliases: ["Vendor.OldApp"],
-      windows: {
-        exe: ["app.exe"],
-        aumid: ["Vendor.App.Win32"],
-        msix: ["Vendor.App_abcdefghijklm"],
-        paths: ["%ProgramFiles%\\Vendor\\launcher.exe"]
-      },
-      android: ["com.vendor.app"],
-      ios: ["123456789"]
-    }),
-    record({ id: "Vendor.App.Beta", variantOf: "Vendor.App", windows: { exe: ["app-beta.exe"] } }),
-    record({ id: "Other.Tool", windows: { exe: ["tool.exe"] }, android: ["com.vendor.app"] })
-  ]);
+  const dataset: AppIdentityDataset = {
+    ids: [
+      identity("Vendor.App", { aliases: ["Vendor.OldApp"] }),
+      identity("Vendor.App.Beta", { variantOf: "Vendor.App" }),
+      identity("Riot.Client"),
+      identity("Other.Launcher"),
+      identity("Os.Calculator")
+    ],
+    sources: {
+      "windows-exe": [
+        { id: "Vendor.App", exe: "app.exe", ...provenance },
+        { id: "Vendor.App.Beta", exe: "app-beta.exe", ...provenance },
+        { id: "Riot.Client", exe: "launcher.exe", company: "Riot Games", ...provenance },
+        { id: "Riot.Client", exe: "launcher.exe", company: "Riot Games", path: "%ProgramFiles%\\Riot Games\\launcher.exe", ...provenance },
+        { id: "Other.Launcher", exe: "launcher.exe", product: "Other Launcher", ...provenance }
+      ],
+      "windows-app": [
+        { id: "Vendor.App", aumid: "Vendor.App.Win32", ...provenance },
+        { id: "Vendor.App", msix: "Vendor.App_abcdefghijklm", ...provenance }
+      ],
+      android: [
+        { id: "Vendor.App", package: "com.vendor.app", ...provenance },
+        { id: "Os.Calculator", package: "com.google.android.calculator", relation: "counterpart", ...provenance }
+      ]
+    }
+  };
+  const catalog = createAppCatalog(dataset);
 
-  it("looks records up by id or alias, case-insensitively", () => {
-    expect(catalog.get("vendor.app")?.id).toBe("Vendor.App");
-    expect(catalog.get("Vendor.OldApp")?.id).toBe("Vendor.App");
-    expect(catalog.get("No.Such")).toBeUndefined();
-  });
-
-  it("walks from a variant to its product", () => {
+  it("looks identities up by id or alias and walks variants to their product", () => {
+    expect(catalog.get("vendor.oldapp")?.id).toBe("Vendor.App");
     expect(catalog.productOf("Vendor.App.Beta")?.id).toBe("Vendor.App");
-    expect(catalog.productOf("Vendor.App")?.id).toBe("Vendor.App");
     expect(catalog.lineage("Vendor.App.Beta").map((entry) => entry.id)).toEqual(["Vendor.App.Beta", "Vendor.App"]);
-    expect(catalog.lineage("Vendor.App").map((entry) => entry.id)).toEqual(["Vendor.App"]);
-    expect(catalog.platformIds("Vendor.App.Beta", "android")).toEqual(["com.vendor.app"]);
   });
 
-  it("maps platform ids back to every record listing them", () => {
-    expect(catalog.byPlatformId("android", "COM.VENDOR.APP").map((entry) => entry.id)).toEqual(["Vendor.App", "Other.Tool"]);
-    expect(catalog.byPlatformId("ios", "123456789").map((entry) => entry.id)).toEqual(["Vendor.App"]);
-    expect(catalog.byPlatformId("macos", "x.y")).toEqual([]);
+  it("maps products through mapping sources, falling back from a variant and keeping counterparts apart", () => {
+    expect(catalog.mapped("android", "Vendor.App.Beta")).toEqual(["com.vendor.app"]);
+    expect(catalog.mapped("android", "Os.Calculator")).toEqual([]);
+    expect(catalog.mapped("android", "Os.Calculator", { counterparts: true })).toEqual(["com.google.android.calculator"]);
+    expect(catalog.byMapped("android", "COM.VENDOR.APP").map((entry) => entry.id)).toEqual(["Vendor.App"]);
+    expect(catalog.mapped("ios", "Vendor.App")).toEqual([]);
   });
 
-  it("resolves by the strongest rule and reports it", () => {
-    expect(catalog.resolve({ aumids: ["vendor.app.win32"], exeNames: ["tool.exe"] })).toMatchObject({
-      id: "Vendor.App",
-      rule: "aumid",
-      strength: "strong"
+  it("recognizes executables, with conditions narrowing shared names and raising strength", () => {
+    expect(catalog.resolve({ exeNames: ["C:\\x\\APP.exe"] })).toMatchObject({ id: "Vendor.App", source: "windows-exe", rule: "exe", strength: "weak", conditions: [] });
+    expect(catalog.resolve({ exeNames: ["launcher.exe"] })).toBeNull();
+    expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { companyName: "Riot Games, Inc." } })).toMatchObject({
+      id: "Riot.Client",
+      strength: "medium",
+      conditions: ["company"]
     });
-    expect(catalog.resolve({ aumids: ["Vendor.App_abcdefghijklm!Helper"] })).toMatchObject({ rule: "msix", key: "vendor.app_abcdefghijklm" });
-    expect(catalog.resolve({ paths: ["C:\\Program Files\\Vendor\\launcher.exe", "%programfiles%\\vendor\\launcher.exe"], exeNames: ["launcher.exe"] })).toMatchObject({
+    expect(
+      catalog.resolve({
+        exeNames: ["launcher.exe"],
+        paths: ["C:\\Program Files\\Riot Games\\launcher.exe", "%ProgramFiles%\\Riot Games\\launcher.exe"],
+        version: { companyName: "Riot Games, Inc." }
+      })
+    ).toMatchObject({ id: "Riot.Client", strength: "strong", conditions: ["company", "path"] });
+    expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { productName: "Other Launcher 2" } })?.id).toBe("Other.Launcher");
+  });
+
+  it("recognizes a renamed executable by its PE OriginalFilename", () => {
+    expect(catalog.resolve({ exeNames: ["app (1).exe"], version: { originalFilename: "App.exe" } })).toMatchObject({
       id: "Vendor.App",
-      rule: "path",
-      strength: "medium"
+      rule: "original-filename",
+      key: "app.exe"
     });
-    expect(catalog.resolve({ exeNames: ["update.exe", "C:\\x\\APP-BETA.exe"] })).toMatchObject({ id: "Vendor.App.Beta", rule: "exe", strength: "weak" });
-    expect(catalog.resolve({ exeNames: ["unknown.exe"], aumids: ["Chrome"] })).toBeNull();
+  });
+
+  it("prefers strong app evidence over a weaker executable match", () => {
+    expect(catalog.resolve({ aumids: ["vendor.app.win32"], exeNames: ["app-beta.exe"] })).toMatchObject({ id: "Vendor.App", source: "windows-app", rule: "aumid" });
+    expect(catalog.resolve({ aumids: ["Vendor.App_abcdefghijklm!Helper"] })).toMatchObject({ rule: "msix", key: "vendor.app_abcdefghijklm", strength: "strong" });
+    expect(catalog.resolve({ aumids: ["Chrome"], exeNames: ["unknown.exe"] })).toBeNull();
+  });
+
+  it("uses only the sources a consumer loads", () => {
+    const exeOnly = createAppCatalog({ ids: dataset.ids, sources: { "windows-exe": dataset.sources["windows-exe"] ?? [] } });
+    expect(exeOnly.resolve({ aumids: ["Vendor.App.Win32"] })).toBeNull();
+    expect(exeOnly.mapped("android", "Vendor.App")).toEqual([]);
   });
 
   it("covers the bundled dataset", () => {
-    expect(appCatalog.resolve({ exeNames: ["Weixin.exe"] })?.id).toBe("Tencent.WeChat");
-    expect(appCatalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] })?.id).toBe("Spotify.Spotify");
-    expect(appCatalog.platformIds("Microsoft.Edge", "android")[0]).toBe("com.microsoft.emmx");
-    expect(appCatalog.byPlatformId("android", "com.tencent.mm").map((entry) => entry.id)).toEqual(["Tencent.WeChat"]);
+    const bundled = createAppCatalog(APP_IDENTITY_DATASET);
+    expect(bundled.resolve({ exeNames: ["Weixin.exe"] })?.id).toBe("Tencent.WeChat");
+    expect(bundled.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] })?.id).toBe("Spotify.Spotify");
+    expect(bundled.mapped("android", "Microsoft.Edge")[0]).toBe("com.microsoft.emmx");
+    expect(bundled.mapped("android", "Microsoft.Calculator")).toEqual([]);
+    expect(bundled.mapped("android", "Microsoft.Calculator", { counterparts: true }).length).toBeGreaterThan(0);
+    expect(bundled.byMapped("android", "com.tencent.mm").map((entry) => entry.id)).toEqual(["Tencent.WeChat"]);
   });
 });

@@ -1,30 +1,44 @@
 /**
- * App identity: one stable id per software product (`Publisher.Product`),
- * reviewed records mapping what each platform shows of it — Windows
- * executables, AppUserModelIDs, package families, program paths; Android,
- * iOS, and macOS ids — and a resolver from evidence to product (ADR-0029).
+ * App identity: one stable id per software product (`Publisher.Product`) in
+ * an identity registry, and parallel sources that recognize or map it —
+ * Windows executables with their PE version strings, AppUserModelIDs and
+ * package families, Android, iOS, macOS, and winget ids — plus a resolver
+ * from evidence to product (ADR-0029 in Sapphire Neo; README here).
  *
- * Pure and dependency-free. Windows evidence readers live in
- * `@sapphire/app-identity/windows`.
+ * The core carries no data: build a catalog from the registry and the
+ * sources you use (`@sapphire/app-identity/data/*`). Windows evidence
+ * readers live in `@sapphire/app-identity/windows`.
  */
 export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
 export { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, pathKey } from "./keys.ts";
-export { APP_PLATFORMS, type AppCrossReferences, type AppPlatform, type AppRecord, type AppWindowsIdentity } from "./record.ts";
-export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, validateAppRecords, type ValidateAppRecordsOptions } from "./validate.ts";
 export {
-  APP_MATCH_RULES,
-  APP_MATCH_STRENGTH,
+  MAPPING_SOURCES,
+  mappedValue,
+  RECOGNITION_SOURCES,
+  SOURCE_KINDS,
+  type AndroidEntry,
+  type AppIdentity,
+  type AppIdentityDataset,
+  type IosEntry,
+  type MacosEntry,
+  type MappingRelation,
+  type MappingSource,
+  type Provenance,
+  type RecognitionSource,
+  type SourceEntries,
+  type SourceKind,
+  type WindowsAppEntry,
+  type WindowsExeEntry,
+  type WingetEntry
+} from "./model.ts";
+export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, validateDataset, type ValidateOptions } from "./validate.ts";
+export {
   createAppCatalog,
   type AppCatalog,
   type AppEvidence,
   type AppMatchRule,
   type AppMatchStrength,
-  type AppResolution
+  type AppResolution,
+  type ExeCondition,
+  type MappedOptions
 } from "./catalog.ts";
-export { APP_RECORDS } from "./data/records.ts";
-
-import { createAppCatalog } from "./catalog.ts";
-import { APP_RECORDS } from "./data/records.ts";
-
-/** The catalog over the bundled dataset. */
-export const appCatalog = createAppCatalog(APP_RECORDS);
