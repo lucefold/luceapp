@@ -23,6 +23,8 @@ import {
   isAppId,
   mappedValue,
   PACKAGE_FAMILY_NAME_PATTERN,
+  compilePathPattern,
+  portablePathPattern,
   type AppCatalog,
   type AppIdentity,
   type AppIdentityDataset,
@@ -43,6 +45,9 @@ export interface ProposedFields {
   /** PE CompanyName the program showed: the `windows-exe` condition used
    *  when an executable name is generic or already identifies another product. */
   company?: string;
+  /** Portable path pattern of the program (`portablePathPattern`): what
+   *  recognizes it when its name is generic or another product's. */
+  path?: string;
   msix?: string[];
   android?: string[];
   ios?: string[];
@@ -148,7 +153,7 @@ export function applePrompt(identity: AppIdentity, dataset: AppIdentityDataset, 
       id: identity.id,
       name: identity.name,
       android: entriesOf(dataset, "android", identity.id).filter((entry) => entry.relation !== "counterpart").map((entry) => entry.package),
-      windowsExecutables: entriesOf(dataset, "windows-exe", identity.id).map((entry) => entry.exe),
+      windowsExecutables: entriesOf(dataset, "windows-exe", identity.id).flatMap((entry) => entry.exe ?? entry.path ?? []),
       winget: entriesOf(dataset, "winget", identity.id).map((entry) => entry.packageId)
     },
     iosCandidates: appleCandidateView(ios),
@@ -251,12 +256,22 @@ export function isHelperName(value: string): boolean {
   return HELPER_NAME.test(value.replace(/\.exe$/i, ""));
 }
 
+/** The portable path pattern of the first of `paths` whose program is `exe`. */
+function pathPatternFor(exe: string, paths: readonly string[]): string | undefined {
+  for (const path of paths) {
+    const pattern = portablePathPattern(path);
+    if (pattern !== null && compilePathPattern(pattern).exe === exe) return pattern;
+  }
+  return undefined;
+}
+
 /** True when the executable may identify a product and no entry claims it
- *  for this program (a generic name needs the program's company). */
-function isUnclaimed(exe: string, companyName: string | undefined, catalog: AppCatalog): boolean {
+ *  for this program (a generic name needs the program's company or a
+ *  portable install path). */
+function isUnclaimed(exe: string, companyName: string | undefined, paths: readonly string[], catalog: AppCatalog): boolean {
   if (!exe.endsWith(".exe") || isHelperName(exe)) return false;
-  if (GENERIC_EXECUTABLES.has(exe) && companyName === undefined) return false;
-  return catalog.resolve({ exeNames: [exe], ...(companyName !== undefined ? { version: { companyName } } : {}) }) === null;
+  if (GENERIC_EXECUTABLES.has(exe) && companyName === undefined && pathPatternFor(exe, paths) === undefined) return false;
+  return catalog.resolve({ exeNames: [exe], paths, ...(companyName !== undefined ? { version: { companyName } } : {}) }) === null;
 }
 
 interface ScanItemLike {
@@ -277,15 +292,18 @@ export function programSightings(items: readonly ScanItemLike[], catalog: AppCat
     if (item.identity !== null || item.evidence.url !== undefined) continue;
     const exe = item.evidence.exeNames?.[0];
     const version = item.evidence.version;
-    if (exe === undefined || !isUnclaimed(exe, version?.companyName, catalog)) continue;
+    const paths = item.evidence.paths ?? [];
+    if (exe === undefined || !isUnclaimed(exe, version?.companyName, paths, catalog)) continue;
     const title = (item.file.split(/[\\/]/).pop() ?? "").replace(/\.(lnk|url|exe)$/i, "");
     if (isHelperName(title)) continue;
-    const sighting = byExe.get(exe) ?? { source: "scan", exes: [exe], titles: [], paths: [] };
+    // A generic name is one program per install location (or company), not one per name.
+    const key = GENERIC_EXECUTABLES.has(exe) ? `${exe}|${pathPatternFor(exe, paths)?.toLowerCase() ?? version?.companyName ?? ""}` : exe;
+    const sighting = byExe.get(key) ?? { source: "scan", exes: [exe], titles: [], paths: [] };
     if (title.length > 0 && !sighting.titles.includes(title)) sighting.titles.push(title);
     for (const path of item.evidence.paths ?? []) if (!sighting.paths.includes(path)) sighting.paths.push(path);
     if (version?.companyName) sighting.companyName ??= version.companyName;
     if (version?.productName) sighting.productName ??= version.productName;
-    byExe.set(exe, sighting);
+    byExe.set(key, sighting);
   }
   return [...byExe.values()].sort((left, right) => (left.exes[0] ?? "").localeCompare(right.exes[0] ?? ""));
 }
@@ -304,7 +322,7 @@ export function scoopSightings(apps: readonly ScoopApp[], catalog: AppCatalog): 
   const seen = new Set<string>();
   for (const app of apps) {
     const shortcuts = app.shortcuts.filter((shortcut) => !isHelperName(shortcut.name));
-    const exes = [...new Set(shortcuts.map((shortcut) => exeNameKey(shortcut.exe)))].filter((exe) => isUnclaimed(exe, undefined, catalog) && !seen.has(exe));
+    const exes = [...new Set(shortcuts.map((shortcut) => exeNameKey(shortcut.exe)))].filter((exe) => isUnclaimed(exe, undefined, [], catalog) && !seen.has(exe));
     if (exes.length === 0) continue;
     for (const exe of exes) seen.add(exe);
     sightings.push({
@@ -384,7 +402,7 @@ export function newRecordProposal(sighting: ProgramSighting, answer: unknown, ca
   const exe = within("exe", chosenExes.length > 0 ? chosenExes : sighting.exes.length === 1 ? sighting.exes : [], new Set(sighting.exes));
   if (exe.length === 0) failed.push("no executable chosen");
   for (const value of exe) {
-    const owner = catalog.resolve({ exeNames: [value], ...(sighting.companyName !== undefined ? { version: { companyName: sighting.companyName } } : {}) });
+    const owner = catalog.resolve({ exeNames: [value], paths: sighting.paths, ...(sighting.companyName !== undefined ? { version: { companyName: sighting.companyName } } : {}) });
     if (owner) failed.push(`exe "${value}" already belongs to "${owner.id}"`);
   }
   const android = within("android", stringList(reply.android), new Set(candidates.play.map((app) => app.packageName)));
@@ -392,10 +410,12 @@ export function newRecordProposal(sighting: ProgramSighting, answer: unknown, ca
   const macIds = within("macos", stringList(reply.macos), new Set(candidates.mac.map((app) => String(app.trackId))));
   const winget = within("winget", stringList(reply.winget), new Set(candidates.winget.map((entry) => entry.id)));
   const existing = isAppId(id) ? catalog.get(id) : undefined;
+  const path = exe.length === 1 && exe[0] !== undefined ? pathPatternFor(exe[0], sighting.paths) : undefined;
   const fields: ProposedFields = {
     ...(existing ? {} : { name }),
     exe,
     ...(sighting.companyName !== undefined ? { company: sighting.companyName } : {}),
+    ...(path !== undefined ? { path } : {}),
     ...(android.length > 0 ? { android } : {}),
     ...(iosIds.length > 0 ? { ios: iosIds } : {}),
     ...(macIds.length > 0 ? { macos: macIds.map((trackId) => candidates.mac.find((app) => String(app.trackId) === trackId)?.bundleId ?? trackId) } : {}),
@@ -505,11 +525,12 @@ const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || 
  * Merges every proposal that passed its gates with high confidence, in
  * order, into the registry and the sources; every added entry carries the
  * proposal's origin and `today`. A proposal landing on an identity added
- * earlier in the batch fills it. An executable that is generic, or that an
- * unconditional entry already gives another product, is added with the
- * program's company as its condition — or dropped when the proposal has
- * none; a proposal is rejected when none of its executables is left. Package
- * families another identity owns are dropped.
+ * earlier in the batch fills it. A generic executable is added as the
+ * proposal's path pattern (the company, when known, as a further condition),
+ * else with the company as its condition; one that an unconditional entry
+ * already gives another product, with the company, else as the path pattern.
+ * One with neither is dropped, and a proposal is rejected when none of its
+ * executables is left. Package families another identity owns are dropped.
  */
 export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly Proposal[], today: string): AcceptResult {
   const ids = [...dataset.ids];
@@ -543,9 +564,17 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
       if (current.some((entry) => entry.id === id && !hasCondition(entry))) continue;
       const taken = current.some((entry) => entry.id !== id && !hasCondition(entry));
       if (GENERIC_EXECUTABLES.has(exe) || taken) {
-        const company = proposal.fields.company?.trim();
-        if (!company || current.some((entry) => entry.company?.toLowerCase() === company.toLowerCase() && entry.product === undefined && entry.path === undefined)) continue;
-        exeEntries.push({ id, exe, company, ...provenance });
+        const generic = GENERIC_EXECUTABLES.has(exe);
+        const company = proposal.fields.company?.trim() || undefined;
+        const path = proposal.fields.path !== undefined && compilePathPattern(proposal.fields.path).exe === exe ? proposal.fields.path : undefined;
+        const companyTaken = company !== undefined && current.some((entry) => entry.company?.toLowerCase() === company.toLowerCase() && entry.product === undefined);
+        const pathTaken =
+          path !== undefined && sources["windows-exe"].some((entry) => entry.path !== undefined && compilePathPattern(entry.path).key === compilePathPattern(path).key);
+        if (path !== undefined && !pathTaken && (generic || company === undefined || companyTaken)) {
+          exeEntries.push({ id, path, ...(generic && company !== undefined ? { company } : {}), ...provenance });
+        } else if (company !== undefined && !companyTaken) {
+          exeEntries.push({ id, exe, company, ...provenance });
+        }
       } else {
         exeEntries.push({ id, exe, ...provenance });
       }

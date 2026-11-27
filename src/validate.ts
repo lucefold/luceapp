@@ -1,12 +1,13 @@
 import { appIdKey, isAppId } from "./id.ts";
-import { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, pathKey } from "./keys.ts";
+import { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "./keys.ts";
+import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
 
 /**
  * Executable names that never identify one product on their own: shared
  * updaters and installers, generic names many vendors use, and runtime
- * hosts. A `windows-exe` entry may use one only with a condition (company,
- * product, or path).
+ * hosts. A `windows-exe` entry may use one only with a condition (company or
+ * product) or as the program of a path pattern.
  */
 export const GENERIC_EXECUTABLES: ReadonlySet<string> = new Set([
   "update.exe",
@@ -60,9 +61,13 @@ export interface ValidateOptions {
   today: string;
 }
 
-/** The conditions a `windows-exe` entry names, as a comparable key. */
+/** What a `windows-exe` entry matches on plus the conditions it names, as a comparable key. */
 function exeConditionKey(entry: WindowsExeEntry): string {
-  return JSON.stringify([entry.company?.trim().toLowerCase() ?? "", entry.product?.trim().toLowerCase() ?? "", entry.path ? pathKey(entry.path) : ""]);
+  return JSON.stringify([
+    entry.path !== undefined ? `path:${compilePathPattern(entry.path).key}` : `exe:${entry.exe ?? ""}`,
+    entry.company?.trim().toLowerCase() ?? "",
+    entry.product?.trim().toLowerCase() ?? ""
+  ]);
 }
 
 function hasCondition(entry: WindowsExeEntry): boolean {
@@ -113,30 +118,36 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
 
   // windows-exe
   const exeEntries = dataset.sources["windows-exe"] ?? [];
-  const byExe = new Map<string, WindowsExeEntry[]>();
+  const byProgram = new Map<string, WindowsExeEntry[]>();
   for (const entry of exeEntries) {
-    const where = `windows-exe "${entry.exe}" → "${entry.id}"`;
+    const where = `windows-exe "${entry.exe ?? entry.path ?? ""}" → "${entry.id}"`;
     reference(where, entry.id);
     checkProvenance(where, entry);
-    if (entry.exe !== exeNameKey(entry.exe) || !entry.exe.endsWith(".exe")) problems.push(`${where}: exe must be a lowercase .exe file name`);
-    if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or path condition`);
+    if ((entry.exe === undefined) === (entry.path === undefined)) problems.push(`${where}: needs exactly one of exe and path`);
+    if (entry.exe !== undefined) {
+      if (entry.exe !== exeNameKey(entry.exe) || !entry.exe.endsWith(".exe")) problems.push(`${where}: exe must be a lowercase .exe file name`);
+      if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company or product condition, or a path`);
+    }
     for (const [label, value] of [["company", entry.company], ["product", entry.product]] as const) {
       if (value !== undefined && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);
     }
     if (entry.path !== undefined) {
-      if (!/^(?:[a-z]:\\|%[^%\\]+%\\)/i.test(entry.path)) problems.push(`${where}: path must be absolute or start with a %Folder% placeholder`);
-      if (exeNameKey(entry.path) !== entry.exe) problems.push(`${where}: path must end in the entry's exe`);
+      const pathProblems = pathPatternProblems(entry.path);
+      for (const problem of pathProblems) problems.push(`${where}: ${problem}`);
+      if (pathProblems.length > 0) continue;
     }
-    byExe.set(entry.exe, [...(byExe.get(entry.exe) ?? []), entry]);
+    const program = entry.path !== undefined ? (compilePathPattern(entry.path).exe ?? "*") : (entry.exe ?? "");
+    byProgram.set(program, [...(byProgram.get(program) ?? []), entry]);
   }
-  for (const [exe, entries] of byExe) {
+  for (const [program, entries] of byProgram) {
     const seen = new Map<string, string>();
     for (const entry of entries) {
       const key = exeConditionKey(entry);
       const owner = seen.get(key);
+      const where = `windows-exe "${entry.path ?? program}" → "${entry.id}"`;
       if (owner === undefined) seen.set(key, entry.id);
-      else if (owner === entry.id) problems.push(`windows-exe "${exe}" → "${entry.id}": duplicate entry`);
-      else problems.push(`windows-exe "${exe}" → "${entry.id}": the same conditions already identify "${owner}"`);
+      else if (owner === entry.id) problems.push(`${where}: duplicate entry`);
+      else problems.push(`${where}: the same conditions already identify "${owner}"`);
     }
   }
 

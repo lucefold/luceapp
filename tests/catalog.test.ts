@@ -79,7 +79,12 @@ describe("validateDataset", () => {
             { id: "A.One", exe: "launcher.exe", ...provenance },
             { id: "A.One", exe: "launcher.exe", company: "Riot Games", ...provenance },
             { id: "B.Two", exe: "launcher.exe", company: "riot games", ...provenance },
-            { id: "B.Two", exe: "tool.exe", path: "relative\\other.exe", ...provenance },
+            { id: "B.Two", exe: "tool.exe", path: "Vendor\\tool.exe", ...provenance },
+            { id: "B.Two", path: "tool.exe", ...provenance },
+            { id: "B.Two", path: "%Nope%\\Vendor\\tool.exe", ...provenance },
+            { id: "B.Two", path: "*\\tool.exe", ...provenance },
+            { id: "A.One", path: "Riot Games\\launcher.exe", ...provenance },
+            { id: "B.Two", path: "riot games/LAUNCHER.exe", ...provenance },
             { id: "No.Such", exe: "x.exe", ...provenance },
             { id: "A.Old", exe: "y.exe", ...provenance }
           ],
@@ -101,12 +106,15 @@ describe("validateDataset", () => {
     );
     expect(problems).toEqual([
       `windows-exe "Chrome.exe" → "A.One": exe must be a lowercase .exe file name`,
-      `windows-exe "launcher.exe" → "A.One": generic executable needs a company, product, or path condition`,
-      `windows-exe "tool.exe" → "B.Two": path must be absolute or start with a %Folder% placeholder`,
-      `windows-exe "tool.exe" → "B.Two": path must end in the entry's exe`,
+      `windows-exe "launcher.exe" → "A.One": generic executable needs a company or product condition, or a path`,
+      `windows-exe "tool.exe" → "B.Two": needs exactly one of exe and path`,
+      `windows-exe "tool.exe" → "B.Two": path pattern needs a folder and the program`,
+      `windows-exe "%Nope%\\Vendor\\tool.exe" → "B.Two": unknown folder placeholder %nope%`,
+      `windows-exe "*\\tool.exe" → "B.Two": a suffix pattern needs at least one named folder`,
       `windows-exe "x.exe" → "No.Such": "No.Such" is not a registered id`,
       `windows-exe "y.exe" → "A.Old": "A.Old" is not a registered id (it is an alias)`,
       `windows-exe "launcher.exe" → "B.Two": the same conditions already identify "A.One"`,
+      `windows-exe "riot games/LAUNCHER.exe" → "B.Two": the same conditions already identify "A.One"`,
       `windows-app "Pub.X_abcdefghijklm!App" → "A.One": a packaged aumid belongs in msix as its package family name`,
       `windows-app "com.electron.app" → "A.One": generic aumid is ambiguous`,
       `windows-app "not-a-family" → "B.Two": invalid package family name`,
@@ -125,15 +133,21 @@ describe("createAppCatalog", () => {
       identity("Vendor.App.Beta", { variantOf: "Vendor.App" }),
       identity("Riot.Client"),
       identity("Other.Launcher"),
-      identity("Os.Calculator")
+      identity("Os.Calculator"),
+      identity("Tencent.LeagueOfLegends"),
+      identity("Xiaomi.PCManager"),
+      identity("Vendor.Tool")
     ],
     sources: {
       "windows-exe": [
         { id: "Vendor.App", exe: "app.exe", ...provenance },
         { id: "Vendor.App.Beta", exe: "app-beta.exe", ...provenance },
         { id: "Riot.Client", exe: "launcher.exe", company: "Riot Games", ...provenance },
-        { id: "Riot.Client", exe: "launcher.exe", company: "Riot Games", path: "%ProgramFiles%\\Riot Games\\launcher.exe", ...provenance },
-        { id: "Other.Launcher", exe: "launcher.exe", product: "Other Launcher", ...provenance }
+        { id: "Riot.Client", path: "Riot Games\\launcher.exe", company: "Riot Games", ...provenance },
+        { id: "Other.Launcher", exe: "launcher.exe", product: "Other Launcher", ...provenance },
+        { id: "Tencent.LeagueOfLegends", path: "英雄联盟\\WeGameLauncher\\launcher.exe", ...provenance },
+        { id: "Xiaomi.PCManager", path: "XiaomiPCManager\\*\\XiaomiPcManager.exe", ...provenance },
+        { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance }
       ],
       "windows-app": [
         { id: "Vendor.App", aumid: "Vendor.App.Win32", ...provenance },
@@ -172,11 +186,27 @@ describe("createAppCatalog", () => {
     expect(
       catalog.resolve({
         exeNames: ["launcher.exe"],
-        paths: ["C:\\Program Files\\Riot Games\\launcher.exe", "%ProgramFiles%\\Riot Games\\launcher.exe"],
+        paths: ["D:\\Riot Games\\launcher.exe"],
         version: { companyName: "Riot Games, Inc." }
       })
-    ).toMatchObject({ id: "Riot.Client", strength: "strong", conditions: ["company", "path"] });
+    ).toMatchObject({ id: "Riot.Client", rule: "path", strength: "strong", conditions: ["path", "company"] });
     expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { productName: "Other Launcher 2" } })?.id).toBe("Other.Launcher");
+  });
+
+  it("recognizes programs by where they are installed", () => {
+    expect(catalog.resolve({ exeNames: ["launcher.exe"], paths: ["D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"] })).toMatchObject({
+      id: "Tencent.LeagueOfLegends",
+      rule: "path",
+      strength: "medium",
+      conditions: ["path"],
+      key: "d:\\wegameapps\\英雄联盟\\wegamelauncher\\launcher.exe"
+    });
+    expect(catalog.resolve({ paths: ["D:\\Games\\X英雄联盟\\WeGameLauncher\\launcher.exe"] })).toBeNull();
+    expect(catalog.resolve({ paths: ["C:\\Program Files\\MI\\XiaomiPCManager\\5.3.0.334\\XiaomiPcManager.exe"] })?.id).toBe("Xiaomi.PCManager");
+    expect(catalog.resolve({ paths: ["C:\\XiaomiPCManager\\a\\b\\XiaomiPcManager.exe"] })).toBeNull();
+    expect(catalog.resolve({ paths: ["C:\\Program Files\\Vendor\\bin\\x64\\tool.exe", "%ProgramFiles%\\Vendor\\bin\\x64\\tool.exe"] })?.id).toBe("Vendor.Tool");
+    expect(catalog.resolve({ paths: ["%ProgramFiles%\\Vendor\\tool.exe"] })?.id).toBe("Vendor.Tool");
+    expect(catalog.resolve({ paths: ["D:\\Vendor\\bin\\tool.exe"] })).toBeNull();
   });
 
   it("recognizes a renamed executable by its PE OriginalFilename", () => {

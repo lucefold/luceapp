@@ -1,7 +1,8 @@
 /**
  * App identity: one stable id per software product (`Publisher.Product`) in
  * an identity registry, and parallel sources that recognize or map it —
- * Windows executables with their PE version strings, AppUserModelIDs and
+ * Windows executables (by name or install path pattern) with their PE version
+ * strings, AppUserModelIDs and
  * package families, Android, iOS, macOS, and winget ids — plus a resolver
  * from evidence to product (ADR-0029 in Sapphire Neo; README here).
  *
@@ -32,6 +33,7 @@ export {
   type WingetEntry
 } from "./model.ts";
 export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, validateDataset, type ValidateOptions } from "./validate.ts";
+export { compilePathPattern, pathPatternProblems, portablePathPattern, type PathPattern, type PortablePathPatternOptions } from "./path-pattern.ts";
 export {
   createAppCatalog,
   type AppCatalog,

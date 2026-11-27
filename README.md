@@ -54,7 +54,7 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 
 | Source | Entry | Use |
 | --- | --- | --- |
-| `windows-exe` | `exe` file name, optional `company`, `product`, `path` conditions | recognize a Windows program |
+| `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product` conditions | recognize a Windows program |
 | `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
 | `android` | `package` | map to Android |
 | `ios` | `appStoreId` | map to the App Store |
@@ -70,15 +70,34 @@ equivalent (a phone's own calculator for Windows Calculator), left out of
 ```json
 { "id": "Tencent.WeChat", "exe": "weixin.exe", "origin": "curated", "reviewed": "2026-11-24" }
 { "id": "Riot.Client", "exe": "launcher.exe", "company": "Riot Games", "origin": "scan-deepseek", "reviewed": "2026-11-28" }
+{ "id": "Tencent.LeagueOfLegends", "path": "英雄联盟\\WeGameLauncher\\launcher.exe", "origin": "curated", "reviewed": "2026-11-29" }
 ```
 
-An entry matches a program whose file name (or, for a renamed copy, PE
-OriginalFilename) is `exe` and for which every named condition holds:
+An entry recognizes a program in one of two ways, then every named
+condition must hold:
+
+- `exe`: the program's file name (or, for a renamed copy, its PE
+  OriginalFilename).
+- `path`: where the program is installed, as a path pattern. A pattern that
+  starts with a folder name matches the end of the program path on any drive
+  and under any install root (`英雄联盟\WeGameLauncher\launcher.exe` matches
+  `D:\WeGameApps\英雄联盟\WeGameLauncher\launcher.exe`); one that starts with
+  a drive or a `%Folder%` placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`, …)
+  matches the whole path. `*` matches within one folder name (a version
+  folder: `XiaomiPCManager\*\XiaomiPcManager.exe`), and a whole `**` segment
+  matches any number of folders. Matching is case-insensitive and stops at
+  folder boundaries.
+
 `company` / `product` are text the PE CompanyName / ProductName contains
-(case-insensitive), `path` is the full program path (with `%ProgramFiles%`-style
-placeholders). More matched conditions mean a stronger match. A generic name
-(`launcher.exe`, `update.exe`, `electron.exe`, …) is allowed only with a
-condition, and two products may share a name when their conditions differ.
+(case-insensitive). A path match counts as a condition, and more matched
+conditions mean a stronger match (none: weak, one: medium, two or more:
+strong). A generic name (`launcher.exe`, `update.exe`, `electron.exe`, …) is
+allowed only with a condition or as a path, and two products may share a name
+when their conditions or paths differ. `portablePathPattern(path)` turns a
+real program path into a pattern that survives other drives and install roots
+(it stops at `Program Files`, `AppData`, and user folders and turns version
+folders into `*`); `pathPatternProblems` and `compilePathPattern` check and
+match patterns.
 
 ## Usage
 
@@ -100,6 +119,8 @@ catalog.resolve({ exeNames: ["Weixin.exe"] });
 // → { id: "Tencent.WeChat", source: "windows-exe", rule: "exe", strength: "weak", conditions: [], … }
 catalog.resolve({ exeNames: ["launcher.exe"], version: { companyName: "Riot Games, Inc." } });
 // → { id: "Riot.Client", rule: "exe", strength: "medium", conditions: ["company"], … }
+catalog.resolve({ exeNames: ["launcher.exe"], paths: ["D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"] });
+// → { id: "Tencent.LeagueOfLegends", rule: "path", strength: "medium", conditions: ["path"], … }
 catalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
 // → { id: "Spotify.Spotify", source: "windows-app", rule: "msix", strength: "strong", … }
 

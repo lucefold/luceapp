@@ -1,5 +1,6 @@
 import { appIdKey, type AppId } from "./id.ts";
 import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey } from "./keys.ts";
+import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
 import {
   mappedValue,
   type AppIdentity,
@@ -32,10 +33,10 @@ export interface AppEvidence {
 }
 
 /** How a resolution matched. */
-export type AppMatchRule = "aumid" | "msix" | "exe" | "original-filename";
+export type AppMatchRule = "aumid" | "msix" | "path" | "exe" | "original-filename";
 
-/** Conditions of a `windows-exe` entry that held. */
-export type ExeCondition = "company" | "product" | "path";
+/** Conditions of a `windows-exe` entry that held (`path`: its path pattern). */
+export type ExeCondition = "path" | "company" | "product";
 
 export type AppMatchStrength = "strong" | "medium" | "weak";
 
@@ -105,7 +106,17 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     if (entry.msix !== undefined && !families.has(identifierKey(entry.msix))) families.set(identifierKey(entry.msix), entry.id);
   }
   const exes = new Map<string, WindowsExeEntry[]>();
-  for (const entry of dataset.sources["windows-exe"] ?? []) exes.set(exeNameKey(entry.exe), [...(exes.get(exeNameKey(entry.exe)) ?? []), entry]);
+  const pathsByProgram = new Map<string, { entry: WindowsExeEntry; pattern: PathPattern }[]>();
+  const wildcardPaths: { entry: WindowsExeEntry; pattern: PathPattern }[] = [];
+  for (const entry of dataset.sources["windows-exe"] ?? []) {
+    if (entry.path !== undefined) {
+      const pattern = compilePathPattern(entry.path);
+      if (pattern.exe === null) wildcardPaths.push({ entry, pattern });
+      else pathsByProgram.set(pattern.exe, [...(pathsByProgram.get(pattern.exe) ?? []), { entry, pattern }]);
+    } else if (entry.exe !== undefined) {
+      exes.set(exeNameKey(entry.exe), [...(exes.get(exeNameKey(entry.exe)) ?? []), entry]);
+    }
+  }
 
   type MappingIndex = { byId: Map<string, SourceEntries[MappingSource][]>; byValue: Map<string, AppId[]> };
   const mappings = new Map<MappingSource, MappingIndex>();
@@ -147,33 +158,59 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
     const company = evidence.version?.companyName ? textKey(evidence.version.companyName) : "";
     const product = evidence.version?.productName ? textKey(evidence.version.productName) : "";
-    const paths = new Set((evidence.paths ?? []).map(pathKey));
-    const match = (name: string, rule: AppMatchRule): AppResolution | null => {
-      let best: { entry: WindowsExeEntry; conditions: ExeCondition[] } | null = null;
-      for (const entry of exes.get(name) ?? []) {
-        const conditions: ExeCondition[] = [];
-        if (entry.company !== undefined) {
-          if (!company.includes(textKey(entry.company))) continue;
-          conditions.push("company");
-        }
-        if (entry.product !== undefined) {
-          if (!product.includes(textKey(entry.product))) continue;
-          conditions.push("product");
-        }
-        if (entry.path !== undefined) {
-          if (!paths.has(pathKey(entry.path))) continue;
-          conditions.push("path");
-        }
-        if (!best || conditions.length > best.conditions.length) best = { entry, conditions };
+    /** The version conditions of an entry that hold, or null when one fails. */
+    const versionConditions = (entry: WindowsExeEntry): ExeCondition[] | null => {
+      const conditions: ExeCondition[] = [];
+      if (entry.company !== undefined) {
+        if (!company.includes(textKey(entry.company))) return null;
+        conditions.push("company");
       }
-      return best ? resolution(best.entry.id, "windows-exe", rule, strengthOf(best.conditions.length), name, best.conditions) : null;
+      if (entry.product !== undefined) {
+        if (!product.includes(textKey(entry.product))) return null;
+        conditions.push("product");
+      }
+      return conditions;
     };
+    type Candidate = { entry: WindowsExeEntry; conditions: ExeCondition[]; key: string };
+    const better = (best: Candidate | null, next: Candidate) => !best || next.conditions.length > best.conditions.length;
+
+    let byPath: Candidate | null = null;
+    for (const path of new Set((evidence.paths ?? []).map(pathKey))) {
+      for (const { entry, pattern } of [...(pathsByProgram.get(exeNameKey(path)) ?? []), ...wildcardPaths]) {
+        if (!pattern.test(path)) continue;
+        const conditions = versionConditions(entry);
+        if (conditions === null) continue;
+        const candidate = { entry, conditions: ["path", ...conditions] satisfies ExeCondition[], key: path };
+        if (better(byPath, candidate)) byPath = candidate;
+      }
+    }
+
+    const byName = (name: string): Candidate | null => {
+      let best: Candidate | null = null;
+      for (const entry of exes.get(name) ?? []) {
+        const conditions = versionConditions(entry);
+        if (conditions !== null && better(best, { entry, conditions, key: name })) best = { entry, conditions, key: name };
+      }
+      return best;
+    };
+    let byExe: { candidate: Candidate; rule: AppMatchRule } | null = null;
     for (const name of (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0)) {
-      const found = match(name, "exe");
-      if (found) return found;
+      const candidate = byName(name);
+      if (candidate) {
+        byExe = { candidate, rule: "exe" };
+        break;
+      }
     }
     const original = evidence.version?.originalFilename ? exeNameKey(evidence.version.originalFilename) : "";
-    return original.length > 0 ? match(original, "original-filename") : null;
+    if (!byExe && original.length > 0) {
+      const candidate = byName(original);
+      if (candidate) byExe = { candidate, rule: "original-filename" };
+    }
+
+    const chosen = byPath && (!byExe || byPath.conditions.length >= byExe.candidate.conditions.length) ? { candidate: byPath, rule: "path" as const } : byExe;
+    if (!chosen) return null;
+    const { entry, conditions, key } = chosen.candidate;
+    return resolution(entry.id, "windows-exe", chosen.rule, strengthOf(conditions.length), key, conditions);
   };
 
   return {

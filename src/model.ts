@@ -25,21 +25,24 @@ export interface AppIdentity extends Provenance {
 
 /**
  * A Windows program, recognized by its executable file name (or the PE
- * OriginalFilename of a renamed copy) and optionally narrowed by its PE
- * version strings and install path. Every condition an entry names must
- * hold; more matched conditions mean a stronger match, and an executable
- * name that many products use (`GENERIC_EXECUTABLES`) needs a condition.
+ * OriginalFilename of a renamed copy) or by where it is installed (a path
+ * pattern, see `path-pattern.ts`), and optionally narrowed by its PE version
+ * strings. An entry has exactly one of `exe` and `path`. Every condition an
+ * entry names must hold; a path match counts as a condition, and more
+ * matched conditions mean a stronger match. An executable name that many
+ * products use (`GENERIC_EXECUTABLES`) needs a condition or a path.
  */
 export interface WindowsExeEntry extends Provenance {
   readonly id: AppId;
   /** Lowercase executable file name. */
-  readonly exe: string;
+  readonly exe?: string;
+  /** Path pattern: `Vendor\App\app.exe` (any install root), `*` within a
+   *  segment, `**` for any segments, or anchored at `%Folder%` / a drive. */
+  readonly path?: string;
   /** Text the PE CompanyName contains (case-insensitive). */
   readonly company?: string;
   /** Text the PE ProductName contains (case-insensitive). */
   readonly product?: string;
-  /** Full program path, `%Folder%` placeholders allowed; ends in `exe`. */
-  readonly path?: string;
 }
 
 /** A packaged or AUMID-declaring Windows app: exactly one of the keys. */

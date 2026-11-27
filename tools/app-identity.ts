@@ -353,7 +353,7 @@ export function reviewWinget(dataset: AppIdentityDataset, index: WingetIndex): W
       }
     };
     for (const entry of of(dataset.sources["windows-app"], record.id)) if (entry.msix) add(index.byFamily(entry.msix.toLowerCase()), `msix:${entry.msix}`);
-    for (const entry of of(dataset.sources["windows-exe"], record.id)) add(index.byCommand(entry.exe.replace(/\.exe$/, "")), `command:${entry.exe}`);
+    for (const entry of of(dataset.sources["windows-exe"], record.id)) if (entry.exe !== undefined) add(index.byCommand(entry.exe.replace(/\.exe$/, "")), `command:${entry.exe}`);
     add(index.byName(nameKey(record.name)), "name");
     const candidates = [...found.entries()].map(([winget, why]) => ({ winget, why: [...why] })).sort((left, right) => left.winget.localeCompare(right.winget));
     if (missing.length > 0 || candidates.length > 0) reviews.push({ id: record.id, missing, candidates });
@@ -551,7 +551,7 @@ async function main(): Promise<number> {
   }
   if (args.command === "candidates") {
     if (args.scoop.length === 0 || args.appfilter.length === 0) throw new Error("candidates needs --scoop <bucket-dir>... and --appfilter <file>...");
-    const known = new Set((APP_IDENTITY_DATASET.sources["windows-exe"] ?? []).map((entry) => entry.exe));
+    const known = new Set((APP_IDENTITY_DATASET.sources["windows-exe"] ?? []).flatMap((entry) => (entry.exe !== undefined ? [entry.exe] : [])));
     const items = args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")));
     const candidates = proposeCandidates(readScoopBuckets(args.scoop), items, known);
     writeReview(candidates, args.out, candidates.length, "candidate(s)");

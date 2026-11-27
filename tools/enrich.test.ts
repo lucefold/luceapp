@@ -74,11 +74,11 @@ void test("playPackages reads package names from Google Play detail URLs", () =>
   );
 });
 
-void test("programSightings keeps unresolved programs; generic names only with a company", () => {
-  const item = (file: string, exe: string, version?: object) => ({
+void test("programSightings keeps unresolved programs; generic names only with a company or a named install folder", () => {
+  const item = (file: string, exe: string, version?: object, path = `C:\\Apps\\${exe}`) => ({
     file,
     identity: null,
-    evidence: { exeNames: [exe], paths: [`C:\\Apps\\${exe}`], ...(version ? { version } : {}) }
+    evidence: { exeNames: [exe], paths: [path], ...(version ? { version } : {}) }
   });
   const sightings = programSightings(
     [
@@ -87,15 +87,17 @@ void test("programSightings keeps unresolved programs; generic names only with a
       item("C:\\Start\\Uninstall PotPlayer.lnk", "uninstall.exe"),
       item("C:\\Start\\Tool Updater.lnk", "toolupdater.exe"),
       item("C:\\Desktop\\Telegram.lnk", "telegram.exe"),
-      item("C:\\Desktop\\Launcher.lnk", "launcher.exe"),
+      item("C:\\Desktop\\Launcher.lnk", "launcher.exe", undefined, "C:\\Program Files\\launcher.exe"),
+      item("C:\\Desktop\\LoL.lnk", "launcher.exe", undefined, "D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"),
       item("C:\\Desktop\\Riot.lnk", "launcher.exe", { companyName: "Riot Games, Inc." }),
-      item("C:\\Desktop\\Battle.lnk", "launcher.exe", { companyName: "Blizzard Entertainment" }),
+      item("C:\\Desktop\\Battle.lnk", "launcher.exe", { companyName: "Blizzard Entertainment" }, "C:\\Program Files\\launcher.exe"),
       { file: "C:\\Desktop\\Dota.url", identity: null, evidence: { url: "steam://rungameid/570" } }
     ],
     catalog
   );
   assert.deepEqual(sightings, [
-    { source: "scan", exes: ["launcher.exe"], titles: ["Battle"], paths: ["C:\\Apps\\launcher.exe"], companyName: "Blizzard Entertainment" },
+    { source: "scan", exes: ["launcher.exe"], titles: ["LoL"], paths: ["D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"] },
+    { source: "scan", exes: ["launcher.exe"], titles: ["Battle"], paths: ["C:\\Program Files\\launcher.exe"], companyName: "Blizzard Entertainment" },
     {
       source: "scan",
       exes: ["potplayermini64.exe"],
@@ -210,6 +212,8 @@ void test("accept writes identities and source entries, with conditions where an
       proposal("Blizzard.BattleNet", { name: "Battle.net", exe: ["launcher.exe"], company: "Blizzard Entertainment" }),
       proposal("Copy.Cat", { name: "Copy", exe: ["telegram.exe"] }),
       proposal("Shared.Name", { name: "Shared", exe: ["telegram.exe"], company: "Shared Inc." }),
+      proposal("Tencent.LeagueOfLegends", { name: "League of Legends", exe: ["launcher.exe"], path: "英雄联盟\\WeGameLauncher\\launcher.exe" }),
+      proposal("Copy.Path", { name: "Copy path", exe: ["telegram.exe"], path: "Copy\\telegram.exe" }),
       proposal("No.Company", { name: "Generic", exe: ["launcher.exe"] }),
       proposal("Low.Confidence", { name: "X", exe: ["x.exe"] }, { confidence: "medium" }),
       proposal("Failed.Gate", { name: "Y", exe: ["y.exe"] }, { failed: ["no name"] }),
@@ -219,7 +223,7 @@ void test("accept writes identities and source entries, with conditions where an
   );
   assert.deepEqual(
     result.accepted.map((entry) => entry.id),
-    ["telegram.telegram", "Daum.PotPlayer", "Daum.PotPlayer", "Blizzard.BattleNet", "Shared.Name"]
+    ["telegram.telegram", "Daum.PotPlayer", "Daum.PotPlayer", "Blizzard.BattleNet", "Shared.Name", "Tencent.LeagueOfLegends", "Copy.Path"]
   );
   assert.deepEqual(
     result.rejected.map((entry) => [entry.id, entry.failed.at(-1) ?? ""]),
@@ -235,13 +239,17 @@ void test("accept writes identities and source entries, with conditions where an
   assert.deepEqual(result.dataset.ids.slice(2), [
     { id: "Daum.PotPlayer", name: "PotPlayer", origin: "scan-deepseek", ...added },
     { id: "Blizzard.BattleNet", name: "Battle.net", origin: "scan-deepseek", ...added },
-    { id: "Shared.Name", name: "Shared", origin: "scan-deepseek", ...added }
+    { id: "Shared.Name", name: "Shared", origin: "scan-deepseek", ...added },
+    { id: "Tencent.LeagueOfLegends", name: "League of Legends", origin: "scan-deepseek", ...added },
+    { id: "Copy.Path", name: "Copy path", origin: "scan-deepseek", ...added }
   ]);
   assert.deepEqual(result.dataset.sources["windows-exe"]?.slice(2), [
     { id: "Daum.PotPlayer", exe: "potplayermini64.exe", origin: "scan-deepseek", ...added },
     { id: "Daum.PotPlayer", exe: "potplayer.exe", origin: "scan-deepseek", ...added },
     { id: "Blizzard.BattleNet", exe: "launcher.exe", company: "Blizzard Entertainment", origin: "scan-deepseek", ...added },
-    { id: "Shared.Name", exe: "telegram.exe", company: "Shared Inc.", origin: "scan-deepseek", ...added }
+    { id: "Shared.Name", exe: "telegram.exe", company: "Shared Inc.", origin: "scan-deepseek", ...added },
+    { id: "Tencent.LeagueOfLegends", path: "英雄联盟\\WeGameLauncher\\launcher.exe", origin: "scan-deepseek", ...added },
+    { id: "Copy.Path", path: "Copy\\telegram.exe", origin: "scan-deepseek", ...added }
   ]);
   assert.deepEqual(result.dataset.sources.ios, [{ id: "Telegram.Telegram", appStoreId: "686449807", origin: "itunes-deepseek", ...added }]);
   assert.deepEqual(result.dataset.sources.android?.at(-1), { id: "Daum.PotPlayer", package: "com.daum.potplayer", origin: "scan-deepseek", ...added });
@@ -250,6 +258,8 @@ void test("accept writes identities and source entries, with conditions where an
   assert.equal(merged.resolve({ exeNames: ["launcher.exe"], version: { companyName: "Blizzard Entertainment" } })?.id, "Blizzard.BattleNet");
   assert.equal(merged.resolve({ exeNames: ["telegram.exe"] })?.id, "Telegram.Telegram");
   assert.equal(merged.resolve({ exeNames: ["telegram.exe"], version: { companyName: "Shared Inc." } })?.id, "Shared.Name");
+  assert.equal(merged.resolve({ exeNames: ["launcher.exe"], paths: ["F:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"] })?.id, "Tencent.LeagueOfLegends");
+  assert.equal(merged.resolve({ exeNames: ["telegram.exe"], paths: ["C:\\Copy\\telegram.exe"] })?.id, "Copy.Path");
 });
 
 void test("the pipelines ask the model with candidates from the sources and gate its answers", async () => {

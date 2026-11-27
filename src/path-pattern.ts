@@ -1,0 +1,148 @@
+import { pathKey } from "./keys.ts";
+import { PATH_PLACEHOLDERS } from "./windows/paths.ts";
+
+/**
+ * Path patterns: how a `windows-exe` entry recognizes a program by where it
+ * is installed. Segments are separated by `\` (or `/`) and compared
+ * case-insensitively; the last segment names the program and ends in `.exe`.
+ *
+ * - Suffix pattern (the usual form): `英雄联盟\WeGameLauncher\launcher.exe`
+ *   matches a program path ending in those segments, on any drive and under
+ *   any install root.
+ * - Anchored pattern: starts with a drive (`C:\…`) or a `%Folder%`
+ *   placeholder (`%ProgramFiles%\Vendor\app.exe`) and matches the whole path;
+ *   evidence offers every path expanded and with its folder collapsed.
+ * - `*` inside a segment matches any characters within that segment
+ *   (`XiaomiPCManager\*\XiaomiPcManager.exe` for a version folder); a whole
+ *   `**` segment matches any number of segments.
+ */
+export interface PathPattern {
+  /** The normalized pattern (lowercase, backslashes). */
+  readonly key: string;
+  /** Whether the pattern starts at a drive or `%Folder%` placeholder. */
+  readonly anchored: boolean;
+  /** The program file name when the last segment has no wildcard. */
+  readonly exe: string | null;
+  /** Whether a full program path (any form) matches. */
+  test(path: string): boolean;
+}
+
+const DRIVE = /^[a-z]:$/;
+const PLACEHOLDER = /^%[^%]+%$/;
+const KNOWN_PLACEHOLDERS: ReadonlySet<string> = new Set(PATH_PLACEHOLDERS.map((name) => `%${name.toLowerCase()}%`));
+const INVALID_CHARACTERS = /[<>"|?]/;
+
+function hasControlCharacter(value: string): boolean {
+  return [...value].some((character) => character.charCodeAt(0) < 0x20);
+}
+
+function segmentsOf(pattern: string): string[] {
+  return pathKey(pattern).split("\\");
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function segmentSource(segment: string): string {
+  return segment.split("*").map(escapeRegExp).join("[^\\\\]*");
+}
+
+/** Problems that make a path pattern unusable (empty when it is valid). */
+export function pathPatternProblems(pattern: string): string[] {
+  const problems: string[] = [];
+  if (pattern.trim().length === 0) return ["path pattern is empty"];
+  if (INVALID_CHARACTERS.test(pattern) || hasControlCharacter(pattern)) problems.push("path pattern has characters a Windows path cannot contain");
+  if (/^\\\\|^\/\//.test(pattern.trim())) problems.push("path pattern cannot be a network path");
+  const segments = segmentsOf(pattern);
+  const first = segments[0] ?? "";
+  const anchored = DRIVE.test(first) || PLACEHOLDER.test(first);
+  if (PLACEHOLDER.test(first) && !KNOWN_PLACEHOLDERS.has(first)) problems.push(`unknown folder placeholder ${first}`);
+  const body = anchored ? segments.slice(1) : segments;
+  const last = body.at(-1) ?? "";
+  if (body.length < 2) problems.push("path pattern needs a folder and the program");
+  if (!last.endsWith(".exe") || last.includes("**")) problems.push("path pattern must end in the program's .exe file name");
+  for (const segment of body) {
+    if (segment === "" || segment === "." || segment === "..") problems.push("path pattern has an empty or relative segment");
+    else if (segment.includes("**") && segment !== "**") problems.push("** must be a whole segment");
+    else if (segment.includes(":") || segment.includes("%")) problems.push(`segment "${segment}" cannot hold a drive or placeholder`);
+  }
+  if (!anchored && body[0] === "**") problems.push("a suffix pattern already matches under any folder; drop the leading **");
+  if (!anchored && body.length >= 2 && !body.slice(0, -1).some((segment) => /[^*]/.test(segment))) problems.push("a suffix pattern needs at least one named folder");
+  return [...new Set(problems)];
+}
+
+/** Compiles a valid pattern (check it with `pathPatternProblems` first). */
+export function compilePathPattern(pattern: string): PathPattern {
+  const segments = segmentsOf(pattern);
+  const anchored = DRIVE.test(segments[0] ?? "") || PLACEHOLDER.test(segments[0] ?? "");
+  let source = "";
+  segments.forEach((segment, index) => {
+    if (index === segments.length - 1) source += segmentSource(segment);
+    else if (segment === "**") source += "(?:[^\\\\]+\\\\)*";
+    else source += `${segmentSource(segment)}\\\\`;
+  });
+  const expression = new RegExp(`${anchored ? "^" : "(?:^|\\\\)"}${source}$`);
+  const last = segments.at(-1) ?? "";
+  return {
+    key: segments.join("\\"),
+    anchored,
+    exe: last.includes("*") ? null : last,
+    test: (path) => expression.test(pathKey(path))
+  };
+}
+
+/** Folders that hold installs rather than name a program; a portable
+ *  pattern stops at them. */
+const CONTAINER_FOLDERS: ReadonlySet<string> = new Set([
+  "program files",
+  "program files (x86)",
+  "programs",
+  "programdata",
+  "appdata",
+  "local",
+  "roaming",
+  "users",
+  "windowsapps",
+  "common files",
+  "desktop",
+  "downloads",
+  "documents"
+]);
+
+const VERSION_SUFFIX = /^(.*?)v?\d+(?:\.\d+){1,3}$/i;
+
+export interface PortablePathPatternOptions {
+  /** Install folders kept above the program (default 2). */
+  depth?: number;
+}
+
+/**
+ * A suffix pattern for a program path that survives other drives and install
+ * roots: the program and up to `depth` named folders above it, stopping at
+ * drives, placeholders, and folders that only hold installs (`Program Files`,
+ * `AppData`, user folders), with version numbers turned into `*` (a version
+ * folder does not count toward `depth`):
+ * `D:\Program Files\MI\XiaomiPCManager\5.3.0.334\XiaomiPcManager.exe` →
+ * `MI\XiaomiPCManager\*\XiaomiPcManager.exe`. Null when nothing above the
+ * program names it (a program directly in `Program Files` or on the desktop).
+ */
+export function portablePathPattern(path: string, options: PortablePathPatternOptions = {}): string | null {
+  const depth = Math.max(1, options.depth ?? 2);
+  const segments = path.trim().replace(/\//g, "\\").split("\\").filter((segment) => segment.length > 0);
+  const program = segments.pop();
+  if (program === undefined || !/\.exe$/i.test(program)) return null;
+  const folders: string[] = [];
+  let named = 0;
+  for (let index = segments.length - 1; index >= 0 && named < depth; index -= 1) {
+    const segment = segments[index] ?? "";
+    const key = segment.toLowerCase();
+    if (DRIVE.test(key) || PLACEHOLDER.test(key) || CONTAINER_FOLDERS.has(key)) break;
+    const version = VERSION_SUFFIX.exec(segment);
+    const folder = version ? `${version[1] ?? ""}*` : segment;
+    folders.unshift(folder);
+    if (/[^*]/.test(folder)) named += 1;
+  }
+  while (folders[0] !== undefined && !/[^*]/.test(folders[0])) folders.shift();
+  return named === 0 ? null : [...folders, program].join("\\");
+}

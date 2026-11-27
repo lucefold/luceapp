@@ -68,12 +68,18 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
 - **Registry**: one identity per product; ids follow the README. `variantOf`
   only for a channel or edition the user sees as a distinct program; every
   source entry points at a registered id (not an alias).
-- **`windows-exe`** (the primary source): lowercase file names; a name in
+- **`windows-exe`** (the primary source): exactly one of `exe` (lowercase
+  file name) and `path` (a path pattern, README); a name in
   `GENERIC_EXECUTABLES` (shared updaters and installers, generic names,
   runtime hosts such as `electron.exe` and `nw.exe`, web-app proxies) only
-  with a condition; entries sharing a name must differ in their conditions.
-  `company` / `product` are distinctive fragments of the PE strings (`Riot
-  Games`, not `Inc.`); `path` ends in the entry's executable. Add a condition
+  with a condition or as a path; entries sharing a name must differ in their
+  conditions or paths. `company` / `product` are distinctive fragments of the
+  PE strings (`Riot Games`, not `Inc.`). Prefer a path when the name is
+  generic and the install folder names the product (`英雄联盟\WeGameLauncher\
+  launcher.exe`, `baidu\infoflow\iLauncher.exe`): start from
+  `portablePathPattern` of a real install, keep one or two named folders, and
+  use `*` for version folders. Anchor a path at `%Folder%` only when the
+  product always installs there. Add a condition
   when a name is short or common — the winget index shows how often names
   repeat: `claude.exe` (also Claude Code CLI), `kimi.exe` (Kimi CLI),
   `chrome.exe` (Dichromate), `arc.exe`, `calc.exe`, `cemu.exe`.
@@ -124,7 +130,8 @@ Windows desktop recognition comes first; App Store ids are secondary.
 
 `tools/enrich.ts` uses DeepSeek (`DEEPSEEK_API_KEY`) to decide, never to
 supply. A program sighting is an unresolved program from a `scan` (with its
-PE version strings; a generic executable name only with a CompanyName) or a
+PE version strings; a generic executable name only with a CompanyName or an
+install folder that names it; one sighting per install location) or a
 Scoop app whose shortcuts name executables no entry claims (main and extras
 buckets: 2,031 apps with shortcuts; their description and homepage go into
 the prompt). For each one it gathers candidates from authoritative sources —
@@ -144,10 +151,12 @@ the same vendor. Sightings run six at a time; Apple stays serialized at its
 `accept` takes only proposals without failed gates and with `high`
 confidence, in order. It adds the identity (new) and the source entries,
 each with the proposal's origin and today's date; a proposal landing on an
-identity added earlier in the batch fills it. An executable that is generic,
-or that an unconditional entry already gives another product, is added with
-the program's CompanyName as its condition — or dropped when the proposal
-has none (rejected when none of its executables is left). Package families
+identity added earlier in the batch fills it. A generic executable is added
+as the sighting's portable path pattern (`portablePathPattern`, CompanyName as
+a further condition when known), else with its CompanyName as the condition;
+one that an unconditional entry already gives another product, with its
+CompanyName, else as the path pattern. An executable with neither is dropped
+(the proposal is rejected when none is left). Package families
 another identity owns are dropped. Nothing is written if the merged dataset
 does not validate.
 
