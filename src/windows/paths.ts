@@ -26,6 +26,12 @@ export function expandEnvironmentPath(path: string, environment: WindowsEnvironm
   return path.replace(/%([^%\\/]+)%/g, (whole, name: string) => environmentValue(environment, name) ?? whole).replace(/\//g, "\\");
 }
 
+/** True for a Shell parsing name rather than a file-system path:
+ *  `::{CLSID}` (This PC, the Recycle Bin, …) or `shell:<Known folder>`. */
+export function isShellParsingName(path: string): boolean {
+  return /^(?:shell:|::\{)/i.test(path.trim());
+}
+
 /**
  * The full-path forms a program may be identified by: the expanded path, then
  * the same path with its longest known folder collapsed to a `%Name%`

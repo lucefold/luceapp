@@ -8,8 +8,16 @@
 export { isShellLink, parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
 export { fileUrlPath, MAX_INTERNET_SHORTCUT_BYTES, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
 export { readPeVersionInfo, type PeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
-export { expandEnvironmentPath, PATH_PLACEHOLDERS, programPathForms, type WindowsEnvironment } from "./paths.ts";
-export { classifyItem, itemTypeOfPath, knownFolderPaths, type ItemTypeContext, type KnownFolderPaths } from "./item-type.ts";
+export { expandEnvironmentPath, isShellParsingName, PATH_PLACEHOLDERS, programPathForms, type WindowsEnvironment } from "./paths.ts";
+export {
+  classifyEntry,
+  classifyItem,
+  itemTypeOfPath,
+  knownFolderPaths,
+  type EntryTypeContext,
+  type ItemTypeContext,
+  type KnownFolderPaths
+} from "./item-type.ts";
 export {
   internetShortcutEvidence,
   programEvidence,

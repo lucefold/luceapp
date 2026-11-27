@@ -190,20 +190,29 @@ drive, documents, pictures, a web link. Every item also gets exactly one
 
 ```ts
 import { itemTypeLineage } from "@sapphire/app-identity";
-import { classifyItem, itemTypeOfPath, knownFolderPaths } from "@sapphire/app-identity/windows";
+import { classifyEntry, classifyItem, itemTypeOfPath, knownFolderPaths } from "@sapphire/app-identity/windows";
 
-classifyItem(evidence, { environment: process.env, directory: await isDirectory(evidence.target) });
+// One desktop entry: a shortcut by what it opens, anything else by itself.
+await classifyEntry(path, await readItemEvidence(path, readFile, process.env), { environment: process.env, isDirectory });
 // → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null
-itemTypeOfPath("D:\\Media\\clip.mov", { environment: process.env });   // → "file/video"
+classifyItem(evidence, { environment: process.env, directory: false });   // the same from evidence alone
+itemTypeOfPath("::{645FF040-5081-101B-9F08-00AA002F954E}", { environment: process.env }); // → "place/recycle-bin"
 itemTypeLineage("folder/downloads");                                     // → ["folder/downloads", "folder"]
 ```
 
-`knownFolderPaths(environment, resolve)` builds the machine's known folder
-paths once: `resolve` maps a KNOWNFOLDERID to its real path
-(`SHGetKnownFolderPath`) in hosts that can ask Windows; types it has no
-answer for use their default paths (`%USERPROFILE%\Downloads`), which miss
-moved folders. `directory` is the caller's check of the target; without it a
-path with no extension counts as a folder.
+Shell locations without a file-system path are Shell parsing names
+(`::{CLSID}`, `shell:Downloads`) wherever they appear — a shortcut whose
+target is one shell folder, `explorer.exe <location>`, a host's own desktop
+item — and `itemTypeOfPath` names them by their last `::{CLSID}` segment or
+`shell:` name (`place` when the vocabulary has no name; a sub-path of a known
+folder is a plain `folder`). `knownFolderPaths(environment, resolve)` builds
+the machine's known folder paths once: `resolve` maps a KNOWNFOLDERID to its
+real path (`SHGetKnownFolderPath`, Electron `app.getPath`) in hosts that can
+ask Windows, on top of every type's default paths
+(`%USERPROFILE%\Downloads`), which alone miss folders the user or OneDrive
+moved. `directory` is the caller's check of the target; without it a path
+with no extension counts as a folder, and `classifyEntry` asks `isDirectory`
+only where the type depends on it.
 
 ## Usage
 
@@ -253,12 +262,12 @@ const identity = withVersion && catalog.resolve(withVersion);
 ```
 
 `@sapphire/app-identity/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
-target, arguments, AUMID, the shell folder of a target without a path),
+target, arguments, AUMID, the parsing name of a single shell folder target),
 `.url` internet shortcuts, and PE version resources
 (`readPeVersionInfo` over a random-access source), and unwraps launchers:
 Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
-any other `explorer.exe <location>` (the shell CLSID, `shell:` name, URI, or
-path it opens — never File Explorer itself),
+any other `explorer.exe <location>` (the path, Shell parsing name, or URI it
+opens — `/select,<item>` opens the item's folder — never File Explorer itself),
 Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
 their browser, `mmc.exe <console>.msc` (the console first), and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
 `steam://` argument), which carry the game's launch URL instead of Steam.

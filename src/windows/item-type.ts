@@ -2,7 +2,7 @@ import { ITEM_TYPES } from "../data/item-types.ts";
 import { itemTypeOfExtension, type ItemType } from "../item-type.ts";
 import { pathKey, PROGRAM_FILE_PATTERN } from "../keys.ts";
 import type { WindowsItemEvidence } from "./evidence.ts";
-import { expandEnvironmentPath, type WindowsEnvironment } from "./paths.ts";
+import { expandEnvironmentPath, isShellParsingName, type WindowsEnvironment } from "./paths.ts";
 
 /** Known folder paths of one machine (`pathKey` form) → their type. */
 export type KnownFolderPaths = ReadonlyMap<string, ItemType>;
@@ -11,26 +11,25 @@ const BY_CLSID = new Map(ITEM_TYPES.flatMap((record) => (record.windows?.clsids 
 const BY_SHELL_NAME = new Map(ITEM_TYPES.flatMap((record) => (record.windows?.shellNames ?? []).map((name) => [name.toLowerCase(), record.type] as const)));
 const WEB_URL = /^(?:https?|ftp):/i;
 const ABSOLUTE_PATH = /^[a-z]:\\|^\\\\/i;
+/** The last segment of a `::{CLSID}` parsing name (`::{A}\::{B}` → B). */
+const LAST_CLSID_SEGMENT = /(?:^|\\)::(\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\})$/i;
+const SHELL_NAME = /^shell:([^\\]+)(\\.*)?$/i;
 
 /**
- * The known folder paths of a machine. `resolve` looks a KNOWNFOLDERID up
- * (`SHGetKnownFolderPath` in a host that can call it) and returns its path, or
- * nothing; a type it resolves no path for falls back to its default paths
- * expanded from `environment` (`%USERPROFILE%\Downloads`), which miss folders
- * the user moved.
+ * The known folder paths of a machine: the paths `resolve` reports for each
+ * KNOWNFOLDERID (`SHGetKnownFolderPath`, Electron `app.getPath`, in a host
+ * that can ask Windows), plus every type's default paths expanded from
+ * `environment` (`%USERPROFILE%\Downloads`), which alone miss folders the user
+ * or OneDrive moved. A reported path wins over a default that collides with it.
  */
 export function knownFolderPaths(environment: WindowsEnvironment, resolve?: (knownFolderId: string) => string | null | undefined): KnownFolderPaths {
   const paths = new Map<string, ItemType>();
-  for (const record of ITEM_TYPES) {
-    const windows = record.windows;
-    if (!windows) continue;
-    const resolved = (windows.knownFolders ?? []).flatMap((id) => resolve?.(id) ?? []);
-    const candidates = resolved.length > 0 ? resolved : (windows.paths ?? []).map((path) => expandEnvironmentPath(path, environment));
-    for (const path of candidates) {
-      const key = pathKey(path);
-      if (ABSOLUTE_PATH.test(path) && !path.includes("%") && !paths.has(key)) paths.set(key, record.type);
-    }
-  }
+  const add = (path: string, type: ItemType): void => {
+    const key = pathKey(path);
+    if (ABSOLUTE_PATH.test(path) && !path.includes("%") && !paths.has(key)) paths.set(key, type);
+  };
+  for (const record of ITEM_TYPES) for (const id of record.windows?.knownFolders ?? []) add(resolve?.(id) ?? "", record.type);
+  for (const record of ITEM_TYPES) for (const path of record.windows?.paths ?? []) add(expandEnvironmentPath(path, environment), record.type);
   return paths;
 }
 
@@ -56,17 +55,38 @@ export interface ItemTypeContext {
   readonly directory?: boolean | null;
 }
 
+/** The type of a Shell parsing name: the last `::{CLSID}` segment's type,
+ *  a `shell:` known folder (a sub-path of one is a plain folder), else
+ *  `place` — a location the vocabulary has no name for. */
+function shellLocationType(location: string): ItemType {
+  const clsid = LAST_CLSID_SEGMENT.exec(location)?.[1];
+  if (clsid !== undefined) return BY_CLSID.get(clsid.toUpperCase()) ?? "place";
+  const name = SHELL_NAME.exec(location);
+  if (name?.[1] !== undefined) {
+    const type = BY_SHELL_NAME.get(name[1].toLowerCase());
+    if (type !== undefined) return name[2] === undefined ? type : "folder";
+  }
+  return "place";
+}
+
+/** `\\?\C:\…` and `\\.\C:\…` are the same paths as `C:\…`; `\\?\UNC\server\share` is `\\server\share`. */
+function withoutDevicePrefix(path: string): string {
+  return path.replace(/^\\\\[?.]\\UNC\\/i, "\\\\").replace(/^\\\\[?.]\\(?=[a-z]:)/i, "");
+}
+
 /**
- * The type of a file-system path: a drive root (`drive/system` for the
- * Windows drive, `drive/network` for a `\\server\share` root), a known folder,
- * a program file (`.exe`, `.msc`, `.cpl`), a folder, or a file by its
- * extension (`file` when the vocabulary has no category for it).
+ * The type of a path: a Shell parsing name (`::{CLSID}`, `shell:Downloads`),
+ * a drive root (`drive/system` for the Windows drive, `drive/network` for a
+ * `\\server\share` root), a known folder, a program file (`.exe`, `.msc`,
+ * `.cpl`), a folder, or a file by its extension (`file` when the vocabulary
+ * has no category for it).
  */
 export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType {
-  const expanded = expandEnvironmentPath(path, context.environment).replace(/\\+$/, "");
+  const expanded = withoutDevicePrefix(expandEnvironmentPath(path.trim(), context.environment)).replace(/\\+$/, "");
+  if (isShellParsingName(expanded)) return shellLocationType(expanded.replace(/^shell:(?=::)/i, ""));
   if (/^\\\\[^\\]+\\[^\\]+$/.test(expanded)) return "drive/network";
   if (/^[a-z]:$/i.test(expanded)) {
-    const systemDrive = /^[a-z]:/i.exec(expandEnvironmentPath("%SystemRoot%", context.environment))?.[0] ?? "C:";
+    const systemDrive = /^[a-z]:/i.exec(expandEnvironmentPath("%SystemDrive%", context.environment))?.[0] ?? /^[a-z]:/i.exec(expandEnvironmentPath("%SystemRoot%", context.environment))?.[0] ?? "C:";
     return expanded.toLowerCase() === systemDrive.toLowerCase() ? "drive/system" : "drive";
   }
   const known = knownFoldersOf(context).get(pathKey(expanded));
@@ -78,19 +98,38 @@ export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType
 }
 
 /**
- * The type of ONE item from its evidence (the same item `resolve` takes): a
- * shell location by CLSID or `shell:` name (`place` when the vocabulary does
- * not know it), `program` for an item that declares an AUMID or opens a
- * non-web URI (`steam://`, `ms-settings:`), `web` for a web address, else
- * the type of the path it opens (`itemTypeOfPath`). Null when the evidence
- * names nothing it opens. The type is a fallback name for the item, never an
- * identity: a consumer uses the item's app id first.
+ * The type of ONE item from its evidence (the same item `resolve` takes):
+ * `program` for an item that declares an AUMID or opens a non-web URI
+ * (`steam://`, `ms-settings:`), `web` for a web address, else the type of
+ * what it opens (`itemTypeOfPath`). Null when the evidence names nothing it
+ * opens. The type is a fallback name for the item, never an identity: a
+ * consumer uses the item's app id first.
  */
 export function classifyItem(evidence: WindowsItemEvidence, context: ItemTypeContext): ItemType | null {
-  if (evidence.shellClsid !== undefined) return BY_CLSID.get(evidence.shellClsid.toUpperCase()) ?? "place";
-  if (evidence.shellName !== undefined) return BY_SHELL_NAME.get(evidence.shellName.toLowerCase()) ?? "place";
   if ((evidence.aumids?.length ?? 0) > 0) return "program";
   const url = evidence.urls?.[0];
   if (url !== undefined) return WEB_URL.test(url) ? "web" : "program";
   return evidence.target === undefined ? null : itemTypeOfPath(evidence.target, context);
+}
+
+export interface EntryTypeContext extends Omit<ItemTypeContext, "directory"> {
+  /** Whether a local path is a directory (null when it cannot be checked). */
+  readonly isDirectory: (path: string) => Promise<boolean | null>;
+}
+
+/**
+ * The type of one file-system entry as the user sees it — a desktop item: a
+ * shortcut (`.lnk`, `.url`) by what it opens, from its `evidence`
+ * (`readItemEvidence`; null when it could not be read, which has no type),
+ * anything else by its own path. Asks `isDirectory` about an entry that is
+ * neither a shortcut nor a program file, and about a shortcut target without
+ * an extension (the only targets whose type depends on it).
+ */
+export async function classifyEntry(path: string, evidence: WindowsItemEvidence | null, context: EntryTypeContext): Promise<ItemType | null> {
+  const { isDirectory, ...base } = context;
+  if (!/\.(?:lnk|url)$/i.test(path)) return itemTypeOfPath(path, { ...base, directory: PROGRAM_FILE_PATTERN.test(path) ? null : await isDirectory(path) });
+  if (evidence === null) return null;
+  const target = evidence.target;
+  const probe = target !== undefined && !isShellParsingName(target) && !/\.[^.\\/]+$/.test(target);
+  return classifyItem(evidence, { ...base, directory: probe ? await isDirectory(target) : null });
 }

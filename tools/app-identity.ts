@@ -16,8 +16,7 @@ import {
 } from "../src/index.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
-  classifyItem,
-  itemTypeOfPath,
+  classifyEntry,
   readItemEvidence,
   withProgramVersion,
   type RandomAccessFile,
@@ -529,18 +528,12 @@ async function scanEvidence(file: string, environment: WindowsEnvironment): Prom
 }
 
 /** Whether a local path is a directory; null when it cannot be checked. */
-async function isDirectory(path: string | undefined): Promise<boolean | null> {
-  if (path === undefined || !/^[a-z]:\\/i.test(path)) return null;
+async function isDirectory(path: string): Promise<boolean | null> {
+  if (!/^[a-z]:\\/i.test(path)) return null;
   return stat(path).then(
     (info) => info.isDirectory(),
     () => null
   );
-}
-
-/** The type of one entry: what a shortcut opens, else the entry itself. */
-async function scanItemType(entry: ScanEntry, evidence: WindowsItemEvidence, environment: WindowsEnvironment): Promise<ItemType | null> {
-  if (entry.directory || !/\.(?:lnk|url)$/i.test(entry.path)) return itemTypeOfPath(entry.path, { environment, directory: entry.directory });
-  return classifyItem(evidence, { environment, directory: await isDirectory(evidence.target) });
 }
 
 /** Resolves and classifies every item in the given folders. */
@@ -558,7 +551,7 @@ export async function scanFolders(
     const resolution = catalog.resolve(evidence);
     items.push({
       file: entry.path,
-      type: await scanItemType(entry, evidence, environment),
+      type: await classifyEntry(entry.path, evidence, { environment, isDirectory }),
       evidence,
       identity: resolution
         ? { id: resolution.id, source: resolution.source, rule: resolution.rule, strength: resolution.strength, conditions: resolution.conditions }

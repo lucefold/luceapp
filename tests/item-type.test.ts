@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ITEM_TYPES } from "../src/data/item-types.ts";
 import { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord } from "../src/index.ts";
 import { buildShellLink } from "../src/testing/index.ts";
-import { classifyItem, itemTypeOfPath, knownFolderPaths, parseShellLink, shortcutEvidence } from "../src/windows/index.ts";
+import { classifyEntry, classifyItem, itemTypeOfPath, knownFolderPaths, parseShellLink, shortcutEvidence } from "../src/windows/index.ts";
 
 const environment = {
   USERPROFILE: "C:\\Users\\me",
@@ -66,12 +66,25 @@ describe("itemTypeOfPath", () => {
 
   it("names drives, network shares, and known folders", () => {
     expect(itemTypeOfPath("D:\\", context)).toBe("drive/system");
+    expect(itemTypeOfPath("E:", { environment: { ...environment, SystemDrive: "E:" } })).toBe("drive/system");
     expect(itemTypeOfPath("E:", context)).toBe("drive");
     expect(itemTypeOfPath("\\\\nas\\media\\", context)).toBe("drive/network");
+    expect(itemTypeOfPath("\\\\?\\UNC\\nas\\media", context)).toBe("drive/network");
+    expect(itemTypeOfPath("\\\\?\\C:\\Users\\me\\Downloads", context)).toBe("folder/downloads");
     expect(itemTypeOfPath("C:\\Users\\me\\Downloads", context)).toBe("folder/downloads");
     expect(itemTypeOfPath("%USERPROFILE%\\desktop\\", context)).toBe("folder/desktop");
     expect(itemTypeOfPath("C:\\Users\\me", context)).toBe("folder/home");
     expect(itemTypeOfPath("C:\\ProgramData\\Microsoft\\Windows\\Start Menu\\Programs", context)).toBe("folder/start-menu");
+  });
+
+  it("names Shell parsing names by their last CLSID or known folder name", () => {
+    expect(itemTypeOfPath("::{645ff040-5081-101b-9f08-00aa002f954e}", context)).toBe("place/recycle-bin");
+    expect(itemTypeOfPath("shell:::{20D04FE0-3AEA-1069-A2D8-08002B30309D}\\::{21EC2020-3AEA-1069-A2DD-08002B30309D}", context)).toBe("place/control-panel");
+    expect(itemTypeOfPath("::{26EE0668-A00A-44D7-9371-BEB064C98683}\\8\\::{00000000-1111-2222-3333-444444444444}", context)).toBe("place");
+    expect(itemTypeOfPath("::{26EE0668-A00A-44D7-9371-BEB064C98683}\\8", context)).toBe("place");
+    expect(itemTypeOfPath("shell:My Pictures", context)).toBe("folder/pictures");
+    expect(itemTypeOfPath("shell:Downloads\\Installers", context)).toBe("folder");
+    expect(itemTypeOfPath("shell:NoSuchFolder", context)).toBe("place");
   });
 
   it("names programs, folders, and files, trusting a directory check over the extension", () => {
@@ -84,10 +97,10 @@ describe("itemTypeOfPath", () => {
     expect(itemTypeOfPath("D:\\data.bin", context)).toBe("file");
   });
 
-  it("uses the known folder paths Windows reports over the defaults", () => {
+  it("adds the known folder paths Windows reports to the defaults", () => {
     const knownFolders = knownFolderPaths(environment, (id) => (id === "{374DE290-123F-4565-9164-39C4925E467B}" ? "E:\\Downloads" : null));
     expect(itemTypeOfPath("E:\\Downloads", { environment, knownFolders })).toBe("folder/downloads");
-    expect(itemTypeOfPath("C:\\Users\\me\\Downloads", { environment, knownFolders })).toBe("folder");
+    expect(itemTypeOfPath("C:\\Users\\me\\Downloads", { environment, knownFolders })).toBe("folder/downloads");
     expect(itemTypeOfPath("C:\\Users\\me\\Documents", { environment, knownFolders })).toBe("folder/documents");
   });
 });
@@ -98,10 +111,11 @@ describe("classifyItem", () => {
     return info === null ? null : classifyItem(shortcutEvidence(info, environment), { environment, ...(directory !== undefined ? { directory } : {}) });
   };
 
-  it("reads the shell folder of a shortcut without a file-system target", () => {
+  it("reads a shortcut to a single shell folder as its parsing name", () => {
     expect(parseShellLink(buildShellLink({ shellFolder: "{645FF040-5081-101B-9F08-00AA002F954E}" }))).toEqual({
-      shellFolderClsid: "{645FF040-5081-101B-9F08-00AA002F954E}"
+      targetPath: "::{645FF040-5081-101B-9F08-00AA002F954E}"
     });
+    expect(shortcutEvidence({ targetPath: "::{645FF040-5081-101B-9F08-00AA002F954E}" }, environment)).toEqual({ target: "::{645FF040-5081-101B-9F08-00AA002F954E}" });
     expect(classify({ shellFolder: "{645FF040-5081-101B-9F08-00AA002F954E}" })).toBe("place/recycle-bin");
     expect(classify({ shellFolder: "{26EE0668-A00A-44D7-9371-BEB064C98683}" })).toBe("place/control-panel");
     expect(classify({ shellFolder: "{00000000-1111-2222-3333-444444444444}" })).toBe("place");
@@ -110,11 +124,13 @@ describe("classifyItem", () => {
   it("unwraps explorer.exe <location> into the location, never File Explorer", () => {
     const explorer = "C:\\Windows\\explorer.exe";
     const evidence = shortcutEvidence({ targetPath: explorer, arguments: "shell:::{20D04FE0-3AEA-1069-A2D8-08002B30309D}" }, environment);
-    expect(evidence).toEqual({ launcher: "explorer", shellClsid: "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" });
+    expect(evidence).toEqual({ launcher: "explorer", target: "shell:::{20D04FE0-3AEA-1069-A2D8-08002B30309D}" });
     expect(classify({ target: explorer, args: "::{20d04fe0-3aea-1069-a2d8-08002b30309d}\\::{21EC2020-3AEA-1069-A2DD-08002B30309D}" })).toBe("place/control-panel");
     expect(classify({ target: explorer, args: "shell:RecycleBinFolder" })).toBe("place/recycle-bin");
     expect(classify({ target: explorer, args: "shell:My Pictures" })).toBe("folder/pictures");
     expect(classify({ target: explorer, args: "/e, \"D:\\Projects\"" })).toBe("folder");
+    expect(classify({ target: explorer, args: "/select,\"D:\\Media\\clip.mov\"" })).toBe("folder");
+    expect(classify({ target: explorer, args: "file:///D:/Media/clip.mov" })).toBe("file/video");
     expect(shortcutEvidence({ targetPath: explorer, arguments: "ms-settings:display" }, environment)).toEqual({ launcher: "explorer", urls: ["ms-settings:display"] });
     expect(shortcutEvidence({ targetPath: explorer }, environment)).toEqual({ target: explorer, paths: [explorer], exeNames: ["explorer.exe"] });
   });
@@ -127,5 +143,28 @@ describe("classifyItem", () => {
     expect(classify({ target: "D:\\Media\\clip.mov" })).toBe("file/video");
     expect(classify({ target: "D:\\Games\\云更新" }, true)).toBe("folder");
     expect(classifyItem({}, { environment })).toBeNull();
+  });
+});
+
+describe("classifyEntry", () => {
+  const asked: string[] = [];
+  const context = {
+    environment,
+    isDirectory: (path: string) => {
+      asked.push(path);
+      return Promise.resolve(path === "D:\\site.v2" || path === "D:\\Projects");
+    }
+  };
+
+  it("types a desktop entry by what a shortcut opens, else by itself, probing only where the type depends on it", async () => {
+    asked.length = 0;
+    expect(await classifyEntry("D:\\site.v2", null, context)).toBe("folder");
+    expect(await classifyEntry("D:\\notes", null, context)).toBe("file");
+    expect(await classifyEntry("D:\\tool.exe", null, context)).toBe("program");
+    expect(await classifyEntry("D:\\Projects.lnk", { target: "D:\\Projects" }, context)).toBe("folder");
+    expect(await classifyEntry("D:\\Clip.lnk", { target: "D:\\clip.mov" }, context)).toBe("file/video");
+    expect(await classifyEntry("D:\\Bin.lnk", { target: "::{645FF040-5081-101B-9F08-00AA002F954E}" }, context)).toBe("place/recycle-bin");
+    expect(await classifyEntry("D:\\Broken.lnk", null, context)).toBeNull();
+    expect(asked).toEqual(["D:\\site.v2", "D:\\notes", "D:\\Projects"]);
   });
 });

@@ -12,14 +12,13 @@
 
 /** What a shortcut points at, however it was read. */
 export interface ShellLinkInfo {
-  /** The best-effort target path (absolute when LinkInfo carries one). */
+  /** The best-effort target path (absolute when LinkInfo carries one), or
+   *  the Shell parsing name (`::{CLSID}`) of a target that is a single shell
+   *  folder with no file-system path: This PC, the Recycle Bin, Control Panel. */
   targetPath?: string | undefined;
   arguments?: string | undefined;
   /** AppUserModelID from the property store, or the AppsFolder item. */
   appUserModelId?: string | undefined;
-  /** CLSID (`{…}`, uppercase) of the shell folder a target without a
-   *  file-system path starts at: This PC, the Recycle Bin, Control Panel. */
-  shellFolderClsid?: string | undefined;
 }
 
 const HEADER_SIZE = 0x4c;
@@ -114,7 +113,7 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
 
   let idListAppId: string | undefined;
   let idListPath: string | undefined;
-  let rootClsid: string | undefined;
+  let shellFolder: string | undefined;
   if (flags & HAS_LINK_TARGET_ID_LIST) {
     const idListSize = reader.u16(offset);
     if (idListSize === null) return {};
@@ -124,7 +123,7 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
       idListAppId = findPackagedAppId(reader, offset + 2, idListSize);
     }
     idListPath = readIdListPath(reader, offset + 2, idListSize) ?? undefined;
-    rootClsid = readRootFolderClsid(reader, offset + 2, idListSize) ?? undefined;
+    shellFolder = readSingleShellFolder(reader, offset + 2, idListSize) ?? undefined;
     offset += 2 + idListSize;
   }
 
@@ -184,9 +183,9 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
     (ansiIsAscii ? linkInfo?.path : undefined) ??
     idListPath ??
     relativePath ??
-    linkInfo?.path;
+    linkInfo?.path ??
+    shellFolder;
   if (targetPath !== undefined && targetPath.length > 0) info.targetPath = targetPath;
-  else if (rootClsid !== undefined && rootClsid !== APPS_FOLDER_CLSID_TEXT) info.shellFolderClsid = rootClsid;
   if (args !== undefined && args.length > 0) info.arguments = args;
   return finish(info, propertyAppId ?? idListAppId);
 }
@@ -195,11 +194,15 @@ const APPS_FOLDER_CLSID_TEXT = "{4234D49B-0245-4DF3-B780-3893943456E1}";
 /** Shell item type of a root folder item: size(2) type(1) sort index(1) CLSID(16). */
 const ROOT_FOLDER_ITEM = 0x1f;
 
-/** The CLSID of the ID list's first item when it is a root folder item. */
-function readRootFolderClsid(reader: Reader, start: number, size: number): string | null {
+/** `::{CLSID}` when the ID list is exactly one root folder item (not
+ *  AppsFolder, whose items carry an AUMID instead). A deeper list (an applet
+ *  inside Control Panel, a device inside This PC) is not the folder itself. */
+function readSingleShellFolder(reader: Reader, start: number, size: number): string | null {
   const itemSize = reader.u16(start);
-  if (itemSize === null || itemSize < 20 || itemSize > size || reader.bytes[start + 2] !== ROOT_FOLDER_ITEM) return null;
-  return readGuid(reader, start + 4);
+  if (itemSize === null || itemSize < 20 || itemSize + 2 > size || reader.bytes[start + 2] !== ROOT_FOLDER_ITEM) return null;
+  if (reader.u16(start + itemSize) !== 0) return null;
+  const clsid = readGuid(reader, start + 4);
+  return clsid === null || clsid === APPS_FOLDER_CLSID_TEXT ? null : `::${clsid}`;
 }
 
 /** A little-endian GUID as `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}`. */
