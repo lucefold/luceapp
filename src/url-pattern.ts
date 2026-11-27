@@ -1,3 +1,5 @@
+import { globSegmentProblem, globSegmentSource } from "./glob.ts";
+
 /**
  * URL patterns: how a `url` entry recognizes a product from the address a
  * shortcut opens (an internet shortcut's URL, a launcher URI). A pattern is
@@ -30,6 +32,8 @@ export interface UrlPattern {
   readonly specificity: number;
   /** Whether a URL matches. */
   test(url: string): boolean;
+  /** Whether a URL already normalized with `normalizeUrl` matches. */
+  matches(url: NormalizedUrl): boolean;
 }
 
 export interface NormalizedUrl {
@@ -80,14 +84,11 @@ export function urlPatternProblems(pattern: string): string[] {
   else if (parts.host.startsWith("*.") && parts.host.slice(2).split(".").length < 2) problems.push("a *. host needs a domain of at least two labels");
   if (/[?#]/.test(pattern)) problems.push("url pattern cannot have a query or fragment");
   for (const segment of parts.segments) {
-    if (segment.includes("**") && segment !== "**") problems.push("** must be a whole segment");
+    const problem = globSegmentProblem(segment);
+    if (problem !== null) problems.push(problem);
   }
   if (parts.segments.at(-1) === "**") problems.push("a trailing ** is implied; drop it");
   return [...new Set(problems)];
-}
-
-function escapeRegExp(value: string): string {
-  return value.replace(/[.+?^${}()|[\]\\/]/g, "\\$&");
 }
 
 /** Compiles a valid pattern (check it with `urlPatternProblems` first). */
@@ -96,10 +97,15 @@ export function compileUrlPattern(pattern: string): UrlPattern {
   const anySubdomain = parts.host.startsWith("*.");
   const host = anySubdomain ? parts.host.slice(2) : parts.host;
   const source = parts.segments
-    .map((segment) => (segment === "**" ? "(?:/[^/]+)*" : `/${segment.split("*").map(escapeRegExp).join("[^/]*")}`))
+    .map((segment) => (segment === "**" ? "(?:/[^/]+)*" : `/${globSegmentSource(segment, "/")}`))
     .join("");
   const path = new RegExp(`^${source}(?:/.*)?$`);
   const literal = (value: string) => value.replace(/\*/g, "").length;
+  const matches = (target: NormalizedUrl): boolean => {
+    if (target.scheme !== parts.scheme) return false;
+    if (anySubdomain ? !(target.host === host || target.host.endsWith(`.${host}`)) : target.host !== host) return false;
+    return path.test(target.segments.map((segment) => `/${segment}`).join(""));
+  };
   return {
     key: `${parts.scheme}://${parts.host}${parts.segments.map((segment) => `/${segment}`).join("")}`,
     scheme: parts.scheme,
@@ -108,9 +114,8 @@ export function compileUrlPattern(pattern: string): UrlPattern {
     specificity: literal(host) + parts.segments.reduce((sum, segment) => sum + literal(segment), 0),
     test: (url) => {
       const target = normalizeUrl(url);
-      if (!target || target.scheme !== parts.scheme) return false;
-      if (anySubdomain ? !(target.host === host || target.host.endsWith(`.${host}`)) : target.host !== host) return false;
-      return path.test(target.segments.map((segment) => `/${segment}`).join(""));
-    }
+      return target !== null && matches(target);
+    },
+    matches
   };
 }

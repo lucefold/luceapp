@@ -1,5 +1,5 @@
 import { appIdKey, isAppId } from "./id.ts";
-import { exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, PROGRAM_FILE_PATTERN } from "./keys.ts";
+import { conditionKey, exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { compileUrlPattern, urlPatternProblems } from "./url-pattern.ts";
 import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
@@ -62,18 +62,21 @@ export interface ValidateOptions {
   today: string;
 }
 
-/** What a `windows-exe` entry matches on plus the conditions it names, as a comparable key. */
+/** What a `windows-exe` entry matches on plus the conditions it names, as a
+ *  comparable key (an absent condition differs from an empty `args`). */
 function exeConditionKey(entry: WindowsExeEntry): string {
+  const condition = (value: string | undefined) => (value === undefined ? null : conditionKey(value));
   return JSON.stringify([
     entry.path !== undefined ? `path:${compilePathPattern(entry.path).key}` : `exe:${entry.exe ?? ""}`,
-    entry.company?.trim().toLowerCase() ?? "",
-    entry.product?.trim().toLowerCase() ?? "",
-    entry.args?.trim().toLowerCase() ?? ""
+    condition(entry.company),
+    condition(entry.product),
+    condition(entry.args)
   ]);
 }
 
-function hasCondition(entry: WindowsExeEntry): boolean {
-  return entry.company !== undefined || entry.product !== undefined || entry.args !== undefined || entry.path !== undefined;
+/** Whether a `windows-exe` entry names a company, product, or args condition. */
+export function hasExeCondition(entry: WindowsExeEntry): boolean {
+  return entry.company !== undefined || entry.product !== undefined || entry.args !== undefined;
 }
 
 /**
@@ -128,7 +131,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     if ((entry.exe === undefined) === (entry.path === undefined)) problems.push(`${where}: needs exactly one of exe and path`);
     if (entry.exe !== undefined) {
       if (entry.exe !== exeNameKey(entry.exe) || !PROGRAM_FILE_PATTERN.test(entry.exe)) problems.push(`${where}: exe must be a lowercase program file name (.exe, .msc, .cpl)`);
-      if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or args condition, or a path`);
+      if (GENERIC_EXECUTABLES.has(entry.exe) && !hasExeCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or args condition, or a path`);
     }
     for (const [label, value] of [["company", entry.company], ["product", entry.product], ["args", entry.args]] as const) {
       if (value !== undefined && !(label === "args" && value === "") && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);

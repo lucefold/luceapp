@@ -257,9 +257,33 @@ describe("createAppCatalog", () => {
     expect(catalog.resolve({ exeNames: ["other.exe"], paths: paths.map((path) => path.replace("app.exe", "other.exe")) })).toMatchObject({
       id: "Vendor.Tool",
       rule: "path",
-      strength: "weak"
+      strength: "weak",
+      conditions: []
     });
     expect(catalog.resolve({ exeNames: ["services.msc"] })?.id).toBe("Os.Services");
+  });
+
+  it("breaks ties between sources in favor of the item's own declarations", () => {
+    const tie = createAppCatalog({
+      ids: [identity("Item.Declared"), identity("Program.Named")],
+      sources: {
+        url: [{ id: "Item.Declared", url: "https://example.com", ...provenance }],
+        "windows-exe": [{ id: "Program.Named", exe: "tool.exe", company: "Program", ...provenance }]
+      }
+    });
+    expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." } })?.id).toBe("Item.Declared");
+    expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." }, arguments: "x" })?.id).toBe("Item.Declared");
+  });
+
+  it("keeps an empty args condition apart from no args condition", () => {
+    const entries = [
+      { id: "A.One", exe: "host.exe", company: "Vendor", ...provenance },
+      { id: "B.Two", exe: "host.exe", company: "Vendor", args: "", ...provenance },
+      { id: "B.Two", exe: "host.exe", company: "VENDOR ", args: "", ...provenance }
+    ];
+    expect(validateDataset({ ids: [identity("A.One"), identity("B.Two")], sources: { "windows-exe": entries } }, { today: "2026-11-28" })).toEqual([
+      `windows-exe "host.exe" → "B.Two": duplicate entry`
+    ]);
   });
 
   it("recognizes programs by where they are installed", () => {

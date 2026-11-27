@@ -1,3 +1,4 @@
+import { globSegmentProblem, globSegmentSource } from "./glob.ts";
 import { pathKey, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { PATH_PLACEHOLDERS } from "./windows/paths.ts";
 
@@ -41,14 +42,6 @@ function segmentsOf(pattern: string): string[] {
   return pathKey(pattern).split("\\");
 }
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function segmentSource(segment: string): string {
-  return segment.split("*").map(escapeRegExp).join("[^\\\\]*");
-}
-
 /** Problems that make a path pattern unusable (empty when it is valid). */
 export function pathPatternProblems(pattern: string): string[] {
   const problems: string[] = [];
@@ -64,8 +57,9 @@ export function pathPatternProblems(pattern: string): string[] {
   if (body.length < 2) problems.push("path pattern needs a folder and the program");
   if (!PROGRAM_FILE_PATTERN.test(last) || last.includes("**")) problems.push("path pattern must end in the program's file name (.exe, .msc, .cpl)");
   for (const segment of body) {
+    const globProblem = globSegmentProblem(segment);
     if (segment === "" || segment === "." || segment === "..") problems.push("path pattern has an empty or relative segment");
-    else if (segment.includes("**") && segment !== "**") problems.push("** must be a whole segment");
+    else if (globProblem !== null) problems.push(globProblem);
     else if (segment.includes(":") || segment.includes("%")) problems.push(`segment "${segment}" cannot hold a drive or placeholder`);
   }
   if (!anchored && body[0] === "**") problems.push("a suffix pattern already matches under any folder; drop the leading **");
@@ -79,9 +73,9 @@ export function compilePathPattern(pattern: string): PathPattern {
   const anchored = DRIVE.test(segments[0] ?? "") || PLACEHOLDER.test(segments[0] ?? "");
   let source = "";
   segments.forEach((segment, index) => {
-    if (index === segments.length - 1) source += segmentSource(segment);
+    if (index === segments.length - 1) source += globSegmentSource(segment, "\\");
     else if (segment === "**") source += "(?:[^\\\\]+\\\\)*";
-    else source += `${segmentSource(segment)}\\\\`;
+    else source += `${globSegmentSource(segment, "\\")}\\\\`;
   });
   const expression = new RegExp(`${anchored ? "^" : "(?:^|\\\\)"}${source}$`);
   const last = segments.at(-1) ?? "";

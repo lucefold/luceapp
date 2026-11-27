@@ -82,8 +82,10 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
     await writeFile(join(root, "Calculator.lnk"), buildShellLink({ target: "C:\\Windows\\explorer.exe", args: "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" }));
     await writeFile(join(root, "Dota 2.url"), "[InternetShortcut]\r\nURL=steam://rungameid/570\r\n");
     await writeFile(join(root, "notes.txt"), "ignored");
+    await writeFile(join(root, "Notes.lnk"), buildShellLink({ target: "D:\\Docs\\notes.txt" }));
     const report = await scanFolders([root], { ProgramFiles: "C:\\Program Files" });
-    assert.equal(report.scanned, 4);
+    assert.equal(report.scanned, 5);
+    assert.equal(report.launchable, 4);
     assert.equal(report.resolved, 4);
     assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1, steam: 1 });
     assert.deepEqual(report.byLauncher, { "apps-folder": 1 });
@@ -93,6 +95,7 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
       "Calculator.lnk": "Microsoft.Calculator",
       "Chrome.lnk": "Google.Chrome",
       "Dota 2.url": "Valve.Dota2",
+      "Notes.lnk": null,
       "Weixin.lnk": "Tencent.WeChat"
     });
   } finally {

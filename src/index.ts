@@ -1,11 +1,10 @@
 /**
  * App identity: one stable id per software product (`Publisher.Product`) in
  * an identity registry, and parallel sources that recognize or map it —
- * Windows executables (by name or install path pattern) with their PE version
- * strings, AppUserModelIDs and package families, Steam app ids, shortcut URL
- * patterns, and Android,
- * iOS, macOS, and winget ids — plus a resolver
- * from evidence to product (ADR-0029 in Sapphire Neo; README here).
+ * Windows programs (by file name or install path pattern, with PE version
+ * strings and launch arguments), AppUserModelIDs and package families, Steam
+ * app ids, shortcut URL patterns, and Android, iOS, macOS, and winget ids —
+ * plus a resolver from one item's evidence to its product (README).
  *
  * The core carries no data: build a catalog from the registry and the
  * sources you use (`@sapphire/app-identity/data/*`). Windows evidence
@@ -13,6 +12,7 @@
  */
 export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
 export {
+  conditionKey,
   exeNameKey,
   identifierKey,
   isSteamAppId,
@@ -45,7 +45,7 @@ export {
   type WindowsExeEntry,
   type WingetEntry
 } from "./model.ts";
-export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, validateDataset, type ValidateOptions } from "./validate.ts";
+export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, hasExeCondition, validateDataset, type ValidateOptions } from "./validate.ts";
 export { compilePathPattern, pathPatternProblems, portablePathPattern, type PathPattern, type PortablePathPatternOptions } from "./path-pattern.ts";
 export { compileUrlPattern, normalizeUrl, urlPatternProblems, type NormalizedUrl, type UrlPattern } from "./url-pattern.ts";
 export {

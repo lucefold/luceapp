@@ -138,7 +138,7 @@ describe("shortcutEvidence", () => {
   it("names an MMC console first, keeps other arguments, and expands %comspec%", () => {
     const windows = { windir: "C:\\Windows", SystemRoot: "C:\\Windows", ComSpec: "C:\\Windows\\system32\\cmd.exe" };
     expect(shortcutEvidence({ targetPath: "%windir%\\System32\\mmc.exe", arguments: '"%windir%\\System32\\virtmgmt.msc"' }, windows)).toEqual({
-      target: "%windir%\\System32\\mmc.exe",
+      target: "C:\\Windows\\System32\\mmc.exe",
       launcher: "mmc",
       paths: ["C:\\Windows\\System32\\virtmgmt.msc", "%SystemRoot%\\System32\\virtmgmt.msc"],
       exeNames: ["virtmgmt.msc", "mmc.exe"],

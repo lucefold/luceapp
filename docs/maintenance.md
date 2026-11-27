@@ -16,8 +16,8 @@ and consumers of the built `dist` need nothing.
 
 | Entry | Owns |
 | --- | --- |
-| `@sapphire/app-identity` | `isAppId`, key normalizers, the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`); no data |
-| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `android`, `ios`, `macos`, `winget` |
+| `@sapphire/app-identity` | `isAppId`, key normalizers, the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`); no data |
+| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url`, `android`, `ios`, `macos`, `winget` |
 | `@sapphire/app-identity/data` | `APP_IDENTITY_DATASET`, every part at once |
 | `@sapphire/app-identity/windows` | byte readers: `.lnk` (`parseShellLink`), `.url` (`parseInternetShortcut`), PE version resource (`readPeVersionInfo`); `programPathForms`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `withProgramVersion` |
 | `@sapphire/app-identity/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
@@ -56,10 +56,10 @@ evidence, not a change of subject.
    URL — strong; store pages and 64-bit mod or non-Steam shortcut ids are
    not apps), `url` (the most specific URL pattern any of the item's URLs
    matches — strong for a launcher URI, medium for a web address), and
-   `windows-exe` (path pattern, else file name, else
-   OriginalFilename; the entry with the most matched conditions wins — none
-   weak, one medium, two or more strong). The strongest match wins; on a tie
-   `windows-app`, then `steam`, then `url`, then `windows-exe`.
+   `windows-exe` (path patterns and the file name, else the
+   OriginalFilename; the candidate with the most matched conditions wins —
+   none weak, one medium, two or more strong — so a conditioned name can beat
+   a bare path). The strongest match wins; tie order in the README.
 
 The `.lnk` reader is a bounds-checked [MS-SHLLINK] byte parser (LinkInfo,
 string data, ID-list long names, property-store AUMID), not `IShellLinkW`
@@ -249,7 +249,7 @@ rejections in the file (`failed`), so `accept` keeps them out.
   identities (PowerToys, Windows Terminal, WSL, PowerShell, NanaZip, …).
 - 2026-11-28, desktop review: the misses on the development machine's
   desktops. `Clash.Clash` had fused Clash Verge and Clash for Windows; it
-  became `ClashVergeRev.ClashVergeRev` (old id kept as an alias) and
+  was split into `ClashVergeRev.ClashVergeRev` and
   `Fndroid.ClashForWindows`, with Clash for Android a counterpart of both.
   19 products added by hand, three of them by install path (League of Legends
   via WeGame's generic `launcher.exe`, Baidu Infoflow's `iLauncher.exe`, Tuba
@@ -285,50 +285,32 @@ rejections in the file (`failed`), so `accept` keeps them out.
   Tools, Anaconda Navigator, Jupyter Notebook, Spyder, Anaconda Prompt, five
   K-Lite configuration applets, 16 Visual Studio and two Qt developer
   prompts, the DirectX SDK prompt, and four WSL apps (Clash Verge, Files,
-  Tilix, Edge). Still out: the plain Command Prompt (`cmd.exe` without
-  arguments; nothing tells it from the prompts above) and the Ubuntu
+  Tilix, Edge). The plain Command Prompt followed with the empty `args`
+  condition (`cmd.exe` launched without arguments). Still out: the Ubuntu
   installer.
 
 ## Real-machine coverage
 
-Coverage is measured on the desktops (the user's and Public): that is where
-a desktop shell shows software, and the Start Menu trees mostly add
-uninstallers, documentation, and developer prompts. `scan` counts launchable
-items only (a program file, an AUMID, or a URL); documents, folders, and
-media are skipped. On 2026-11-28, after the reviews below: **115 / 129
-launchable desktop items (89%)** — 80 by executable name, 3 by path, 12 by
-AUMID, 1 by package family, 17 Steam, 2 URL; the 14 left are personal
-builds, unpublished games, and programs whose product could not be
-confirmed. The table records the earlier desktop-and-Start-Menu runs.
+Coverage is measured on the desktops (the user's and Public), where a
+desktop shell shows software, over launchable items only: a program file, an
+AUMID, or a URL; documents, folders, and media are skipped (`node
+tools/app-identity.ts scan`). On the development machine, 2026-11-28, after
+the rounds above: **115 / 129 launchable desktop items (89%)** — 80 by
+executable name, 3 by path, 12 by AUMID, 1 by package family, 17 Steam, 2
+URL. The 14 left are personal builds, unpublished games, and programs whose
+product could not be confirmed.
 
-`node tools/app-identity.ts scan` on the development machine (499 items
-across both desktops and both Start Menu trees). The 2026-11-28 round used
-this machine's scan as one of its inputs, so its gain here is partly
-self-measured; the Scoop-listed programs are the broader part.
+Earlier rounds counted every item on the desktops and both Start Menu trees
+(`scan --start-menu`). The 2026-11-28 enrichment used this machine's scan as
+one input, so its gain there is partly self-measured.
 
-| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) | 2026-11-28 (machine review, url) | 2026-11-28 (args) |
-| --- | --- | --- | --- | --- | --- |
-| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) | | |
-| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) | | |
-| All items | | 247 / 499 | 273 / 499 | 348 / 499 (70%) | 382 / 499 (77%) |
-| `steam://` launch URLs | — | 0 / 26 | 26 / 26 | 26 / 26 |
-| Other URLs (product sites, Epic, docs, support) | — | — | 0 / 16 | 9 / 16 |
-| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 | | 3 / 3 |
-| Documents, uninstallers, helpers, no target | — | — | — | — |
-
-The paths/Steam column counts by rule: 211 `exe`, 29 `aumid`, 26 `steam`, 6
-`path`, 1 `msix`. Its desktops alone (97 program items, user and Public):
-63 → 83 resolved after the desktop review, then every Steam shortcut. The
-machine-review column: 261 `exe`, 31 `aumid`, 26 `steam`, 20 `path`, 9
-`url`, 1 `msix`. Of the 151 items left, 50 are uninstallers and helpers and
-about 60 are documents, command prompts, `.bat`/`rundll32` launchers, and
-WSL apps that are not products; the rest are personal builds, unconfirmed
-programs, and Anaconda's `python[w].exe` shortcuts.
-
-On 2026-11-28, 215 items resolved: 25 strong (`windows-app`, AUMID) and 190
-weak (`windows-exe` by name alone; conditions are only needed where names are
-shared). 93 program shortcuts carry a Win32 AUMID, which distinguishes apps
-sharing a host executable (three Anaconda apps all target `pythonw.exe`).
+| Round (2026) | Desktop and Start Menu items resolved |
+| --- | --- |
+| 11-27, before the dataset rounds | 67 of 351 program shortcuts |
+| 11-28, Windows programs | 247 / 499 |
+| 11-28, paths and Steam | 273 / 499 |
+| 11-28, whole-machine review and `url` | 348 / 499 |
+| 11-28, `args` conditions | 382 / 499 |
 
 ## Not done yet
 

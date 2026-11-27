@@ -20,8 +20,10 @@
  */
 import {
   appIdKey,
+  conditionKey,
   exeNameKey,
   GENERIC_EXECUTABLES,
+  hasExeCondition,
   identifierKey,
   isAppId,
   isSteamAppId,
@@ -160,7 +162,7 @@ export function applePrompt(identity: AppIdentity, dataset: AppIdentityDataset, 
       id: identity.id,
       name: identity.name,
       android: entriesOf(dataset, "android", identity.id).filter((entry) => entry.relation !== "counterpart").map((entry) => entry.package),
-      windowsExecutables: entriesOf(dataset, "windows-exe", identity.id).flatMap((entry) => entry.exe ?? entry.path ?? []),
+      windowsExecutables: entriesOf(dataset, "windows-exe", identity.id).flatMap((entry) => entry.exe ?? []),
       winget: entriesOf(dataset, "winget", identity.id).map((entry) => entry.packageId)
     },
     iosCandidates: appleCandidateView(ios),
@@ -637,8 +639,6 @@ export interface AcceptResult {
 
 type MutableSources = { [Kind in SourceKind]: SourceEntries[Kind][] };
 
-const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || entry.product !== undefined || entry.args !== undefined || entry.path !== undefined;
-
 /**
  * Merges every proposal that passed its gates with high confidence, in
  * order, into the registry and the sources; every added entry carries the
@@ -682,13 +682,14 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
     const exeEntries: WindowsExeEntry[] = [];
     for (const exe of proposal.fields.exe ?? []) {
       const current = sources["windows-exe"].filter((entry) => entry.exe === exe);
-      if (current.some((entry) => entry.id === id && !hasCondition(entry))) continue;
-      const taken = current.some((entry) => entry.id !== id && !hasCondition(entry));
+      if (current.some((entry) => entry.id === id && !hasExeCondition(entry))) continue;
+      const taken = current.some((entry) => entry.id !== id && !hasExeCondition(entry));
       if (GENERIC_EXECUTABLES.has(exe) || taken) {
         const generic = GENERIC_EXECUTABLES.has(exe);
         const company = proposal.fields.company?.trim() || undefined;
         const path = proposal.fields.path !== undefined && compilePathPattern(proposal.fields.path).exe === exe ? proposal.fields.path : undefined;
-        const companyTaken = company !== undefined && current.some((entry) => entry.company?.toLowerCase() === company.toLowerCase() && entry.product === undefined);
+        const companyTaken =
+          company !== undefined && current.some((entry) => entry.company !== undefined && conditionKey(entry.company) === conditionKey(company) && entry.product === undefined);
         const pathTaken =
           path !== undefined && sources["windows-exe"].some((entry) => entry.path !== undefined && compilePathPattern(entry.path).key === compilePathPattern(path).key);
         if (path !== undefined && !pathTaken && (generic || company === undefined || companyTaken)) {

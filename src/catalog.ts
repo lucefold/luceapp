@@ -1,5 +1,5 @@
 import { appIdKey, type AppId } from "./id.ts";
-import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
+import { conditionKey, exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
 import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
 import { compileUrlPattern, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
 import {
@@ -75,7 +75,9 @@ export interface AppResolution {
   readonly strength: AppMatchStrength;
   /** The normalized evidence key that matched. */
   readonly key: string;
-  /** The `windows-exe` conditions that held (more conditions, stronger). */
+  /** The `windows-exe` conditions that held; their number is the strength
+   *  (none weak, one medium, two or more strong). A path naming the exact
+   *  program is the `path` condition; a whole-folder path is none. */
   readonly conditions: readonly ExeCondition[];
 }
 
@@ -99,15 +101,9 @@ export interface AppCatalog {
   /** Identities a mapping source maps to this value. */
   byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
   /** The one product one item's evidence identifies, or null: the strongest
-   *  match over the loaded recognition sources; on a tie `windows-app`, then
-   *  `steam`, then `url` (the item's own declarations), then `windows-exe`
-   *  (its program, with argument conditions). Never more than one identity. */
+   *  match over the loaded recognition sources (tie order in the README,
+   *  "Resolution: one item, one identity"). Never more than one identity. */
   resolve(evidence: AppEvidence): AppResolution | null;
-}
-
-/** Case-insensitive containment key for PE version strings. */
-function textKey(value: string): string {
-  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
 function strengthOf(conditions: number): AppMatchStrength {
@@ -185,8 +181,9 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     }
     for (const key of keys) {
       const family = packageFamilyOfAumid(key);
-      const id = family === null ? undefined : families.get(family);
-      if (id && family !== null) return resolution(id, "windows-app", "msix", "strong", family);
+      if (family === null) continue;
+      const id = families.get(family);
+      if (id) return resolution(id, "windows-app", "msix", "strong", family);
     }
     return null;
   };
@@ -194,8 +191,9 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   const resolveSteam = (evidence: AppEvidence): AppResolution | null => {
     for (const url of evidence.urls ?? []) {
       const appId = steamAppIdOfUrl(url);
-      const id = appId === null ? undefined : steamApps.get(appId);
-      if (id && appId !== null) return resolution(id, "steam", "steam", "strong", appId);
+      if (appId === null) continue;
+      const id = steamApps.get(appId);
+      if (id) return resolution(id, "steam", "steam", "strong", appId);
     }
     return null;
   };
@@ -208,7 +206,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       const parts = normalizeUrl(url);
       if (!parts) continue;
       for (const candidate of [...(urlsByHost.get(`${parts.scheme}://${parts.host}`) ?? []), ...urlsBySubdomain]) {
-        if (candidate.pattern.test(url) && (!best || candidate.pattern.specificity > best.pattern.specificity)) best = candidate;
+        if (candidate.pattern.matches(parts) && (!best || candidate.pattern.specificity > best.pattern.specificity)) best = candidate;
       }
     }
     if (!best) return null;
@@ -216,69 +214,65 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   };
 
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
-    const company = evidence.version?.companyName ? textKey(evidence.version.companyName) : "";
-    const product = evidence.version?.productName ? textKey(evidence.version.productName) : "";
-    const args = evidence.arguments ? textKey(evidence.arguments) : "";
+    const company = evidence.version?.companyName ? conditionKey(evidence.version.companyName) : "";
+    const product = evidence.version?.productName ? conditionKey(evidence.version.productName) : "";
+    const args = evidence.arguments ? conditionKey(evidence.arguments) : "";
     /** The version and argument conditions of an entry that hold, or null when one fails. */
-    const versionConditions = (entry: WindowsExeEntry): ExeCondition[] | null => {
+    const conditionsOf = (entry: WindowsExeEntry): ExeCondition[] | null => {
       const conditions: ExeCondition[] = [];
       if (entry.company !== undefined) {
-        if (!company.includes(textKey(entry.company))) return null;
+        if (!company.includes(conditionKey(entry.company))) return null;
         conditions.push("company");
       }
       if (entry.product !== undefined) {
-        if (!product.includes(textKey(entry.product))) return null;
+        if (!product.includes(conditionKey(entry.product))) return null;
         conditions.push("product");
       }
       if (entry.args !== undefined) {
-        if (entry.args === "" ? args.length > 0 : !args.includes(textKey(entry.args))) return null;
+        if (entry.args === "" ? args.length > 0 : !args.includes(conditionKey(entry.args))) return null;
         conditions.push("args");
       }
       return conditions;
     };
-    type Candidate = { entry: WindowsExeEntry; conditions: ExeCondition[]; key: string };
-    const better = (best: Candidate | null, next: Candidate) => !best || next.conditions.length > best.conditions.length;
+    type Candidate = { entry: WindowsExeEntry; conditions: ExeCondition[]; key: string; rule: AppMatchRule; tie: number };
+    /** More matched conditions win; on a tie a path naming the exact program
+     *  (tie 2) beats a file name (1), which beats a whole-folder path (0). The
+     *  first candidate keeps a full tie. */
+    const outranks = (next: Candidate, best: Candidate | null) =>
+      !best || next.conditions.length > best.conditions.length || (next.conditions.length === best.conditions.length && next.tie > best.tie);
 
-    let byPath: (Candidate & { literal: boolean; weight: number }) | null = null;
+    let byPath: Candidate | null = null;
     for (const path of new Set((evidence.paths ?? []).map(pathKey))) {
       for (const { entry, pattern } of [...(pathsByProgram.get(exeNameKey(path)) ?? []), ...wildcardPaths]) {
         if (!pattern.test(path)) continue;
-        const conditions = versionConditions(entry);
+        const conditions = conditionsOf(entry);
         if (conditions === null) continue;
-        const literal = pattern.exe !== null;
-        const candidate = { entry, conditions: ["path", ...conditions] satisfies ExeCondition[], key: path, literal, weight: conditions.length + (literal ? 1 : 0) };
-        if (!byPath || candidate.weight > byPath.weight) byPath = candidate;
+        const exact = pattern.exe !== null;
+        const candidate: Candidate = { entry, conditions: exact ? ["path", ...conditions] : conditions, key: path, rule: "path", tie: exact ? 2 : 0 };
+        if (outranks(candidate, byPath)) byPath = candidate;
       }
     }
 
-    const byName = (name: string): Candidate | null => {
+    const byName = (name: string, rule: AppMatchRule): Candidate | null => {
       let best: Candidate | null = null;
       for (const entry of exes.get(name) ?? []) {
-        const conditions = versionConditions(entry);
-        if (conditions !== null && better(best, { entry, conditions, key: name })) best = { entry, conditions, key: name };
+        const conditions = conditionsOf(entry);
+        const candidate: Candidate | null = conditions === null ? null : { entry, conditions, key: name, rule, tie: 1 };
+        if (candidate && outranks(candidate, best)) best = candidate;
       }
       return best;
     };
-    let byExe: { candidate: Candidate; rule: AppMatchRule } | null = null;
+    // The first file name with any entry decides (a Squirrel shortcut names the started program before Update.exe).
+    let byExe: Candidate | null = null;
     for (const name of (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0)) {
-      const candidate = byName(name);
-      if (candidate) {
-        byExe = { candidate, rule: "exe" };
-        break;
-      }
+      byExe = byName(name, "exe");
+      if (byExe) break;
     }
     const original = evidence.version?.originalFilename ? exeNameKey(evidence.version.originalFilename) : "";
-    if (!byExe && original.length > 0) {
-      const candidate = byName(original);
-      if (candidate) byExe = { candidate, rule: "original-filename" };
-    }
+    if (!byExe && original.length > 0) byExe = byName(original, "original-filename");
 
-    const exeWeight = byExe?.candidate.conditions.length ?? -1;
-    const pathWins = byPath !== null && (byPath.weight > exeWeight || (byPath.weight === exeWeight && byPath.literal));
-    const chosen = pathWins && byPath ? { candidate: byPath, rule: "path" as const, weight: byPath.weight } : byExe && { ...byExe, weight: exeWeight };
-    if (!chosen) return null;
-    const { entry, conditions, key } = chosen.candidate;
-    return resolution(entry.id, "windows-exe", chosen.rule, strengthOf(chosen.weight), key, conditions);
+    const chosen = byPath && outranks(byPath, byExe) ? byPath : byExe;
+    return chosen ? resolution(chosen.entry.id, "windows-exe", chosen.rule, strengthOf(chosen.conditions.length), chosen.key, chosen.conditions) : null;
   };
 
   return {

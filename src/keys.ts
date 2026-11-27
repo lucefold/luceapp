@@ -1,4 +1,4 @@
-/** Comparison keys for the identifiers records and evidence carry. */
+/** Comparison keys for the identifiers source entries and evidence carry. */
 
 /** Executable key: the lowercase file name, any directory part dropped
  *  (`C:\Apps\Chrome.EXE` and `chrome.exe` agree). */
@@ -25,6 +25,12 @@ export function pathKey(value: string): string {
 
 /** Package family names: `<Publisher.Name>_<13-char publisher hash>`. */
 export const PACKAGE_FAMILY_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13}$/;
+
+/** Containment key of condition text and the evidence it is matched against
+ *  (PE version strings, launch arguments): NFKC, spacing collapsed, lowercase. */
+export function conditionKey(value: string): string {
+  return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
+}
 
 /** Steam app ids: positive 32-bit integers in decimal. */
 export const STEAM_APP_ID_PATTERN = /^[1-9]\d{0,9}$/;

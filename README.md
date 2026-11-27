@@ -142,14 +142,16 @@ and a Visual Studio developer prompt, and a Steam shortcut is its game. The
 item's evidence has two layers, read in this order:
 
 1. **The item's own facts** (`ItemFacts`): the AUMID it declares, the URL it
-   opens, the arguments it passes, the launcher it goes through.
+   opens, the arguments it passes. A launcher the item goes through (Squirrel,
+   `explorer.exe shell:AppsFolder`, `steam.exe`, `mmc.exe`) is unwrapped while
+   reading them.
 2. **The program it launches** (`ProgramFacts`): the target after launcher
    unwrapping, or the program file itself — its paths, file names, and PE
    version strings.
 
 `resolve` weighs both and returns the strongest match; on a tie the item's
-own declarations (`windows-app`, `steam`, `url`) win over its program
-(`windows-exe`, whose `args` conditions read layer 1). Evidence of two items
+own declarations win over its program, in the order `windows-app`, `steam`,
+`url`, then `windows-exe` (whose `args` conditions read layer 1). Evidence of two items
 is never merged, and a consumer that shows a shortcut resolves that
 shortcut, not the file it points at.
 
@@ -188,8 +190,7 @@ catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] w
 
 `@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
 once. `resolve` picks the strongest match over the loaded recognition
-sources (on a tie `windows-app`, then `steam`, then `url`, then `windows-exe`); `validateDataset`
-checks a dataset's invariants.
+sources (tie order above); `validateDataset` checks a dataset's invariants.
 
 ### Windows evidence
 

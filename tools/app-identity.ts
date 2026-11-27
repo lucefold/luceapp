@@ -11,7 +11,8 @@ import {
   SOURCE_KINDS,
   validateDataset,
   type AppCatalog,
-  type AppIdentityDataset
+  type AppIdentityDataset,
+  type AppResolution
 } from "../src/index.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
@@ -43,7 +44,7 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  * docs/maintenance.md).
  *
  *   node tools/app-identity.ts check [--appfilter <file>...]
- *     Validates the dataset; with appfilters, also lists records whose
+ *     Validates the dataset; with appfilters, also lists identities whose
  *     Android packages none of the given packs cover (informational).
  *
  *   node tools/app-identity.ts candidates --scoop <bucket-dir>...
@@ -53,11 +54,11 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     and Arcticons carry them).
  *
  *   node tools/app-identity.ts winget --index <index.db> [--out <file>]
- *     Cross-references records with the winget source index (`Public/index.db`
- *     inside https://cdn.winget.microsoft.com/cache/source.msix): `xref.winget`
- *     ids missing from the index, and winget packages matching a record by
- *     package family name, command (portable executable), or normalized name
- *     that the record does not list yet.
+ *     Cross-references identities with the winget source index (`Public/index.db`
+ *     inside https://cdn.winget.microsoft.com/cache/source.msix): `winget`
+ *     source entries missing from the index, and winget packages matching an
+ *     identity by package family name, command (portable executable), or
+ *     normalized name that its `winget` entries do not list yet.
  *
  *   node tools/app-identity.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
  *     Resolves every shortcut, internet shortcut, and program on this
@@ -70,10 +71,10 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *   node tools/app-identity.ts enrich msix --index <index.db> --out <file>
  *   node tools/app-identity.ts enrich fill [--limit <n>] --out <file>
  *   node tools/app-identity.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--limit <n>] --out <file>
- *     Proposals (tools/enrich.ts): records for programs no record covers
+ *     Proposals (tools/enrich.ts): identities for programs no entry covers
  *     (seen by scan or listed by Scoop shortcuts; DeepSeek, needs
  *     DEEPSEEK_API_KEY), package family names from the winget index (no
- *     model), App Store ids for existing records (DeepSeek + iTunes), and
+ *     model), App Store ids for existing identities (DeepSeek + iTunes), and
  *     identities for Steam apps that scanned shortcuts launch, Steam's most
  *     played chart lists (--top), or that are given (Steam store + DeepSeek).
  *     The model only chooses among identifiers that the scan, Scoop, the
@@ -428,7 +429,7 @@ export interface ScanItem {
   file: string;
   /** The item's evidence, with its program's PE version strings. */
   evidence: WindowsItemEvidence;
-  identity: { id: string; source: string; rule: string; strength: string; conditions: readonly string[] } | null;
+  identity: Pick<AppResolution, "id" | "source" | "rule" | "strength" | "conditions"> | null;
 }
 
 export interface ScanReport {

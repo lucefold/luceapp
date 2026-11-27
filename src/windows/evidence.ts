@@ -1,5 +1,5 @@
 import type { AppEvidence } from "../catalog.ts";
-import { exeNameKey, steamAppIdOfUrl } from "../keys.ts";
+import { exeNameKey, PROGRAM_FILE_PATTERN, steamAppIdOfUrl } from "../keys.ts";
 import { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
 import { expandEnvironmentPath, programPathForms, type WindowsEnvironment } from "./paths.ts";
 import { readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
@@ -10,7 +10,8 @@ export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app" | "steam" |
 
 /** App evidence of one desktop item plus what it points at. */
 export interface WindowsItemEvidence extends AppEvidence {
-  /** The shortcut target, a `file:` URL's path, or the program itself. */
+  /** The shortcut target (environment variables expanded), a `file:` URL's
+   *  path, or the program itself. */
   readonly target?: string;
   /** The launcher that was unwrapped to reach the evidence. */
   readonly launcher?: WindowsLauncher;
@@ -70,10 +71,10 @@ function isWebAppHost(exe: string): boolean {
  * target (`%comspec%`) are expanded before its file name is taken.
  */
 export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnvironment): WindowsItemEvidence {
-  const target = link.targetPath;
+  const target = link.targetPath === undefined ? undefined : expandEnvironmentPath(link.targetPath, environment);
   const args = link.arguments ?? "";
   const aumids = link.appUserModelId !== undefined && link.appUserModelId.length > 0 ? [link.appUserModelId] : [];
-  const exe = target === undefined ? "" : exeNameKey(expandEnvironmentPath(target, environment));
+  const exe = target === undefined ? "" : exeNameKey(target);
 
   const appsFolder = exe === "explorer.exe" ? APPS_FOLDER_ARGUMENT.exec(args) : null;
   if (appsFolder?.[1]) {
@@ -108,7 +109,7 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
 /** Evidence of a program file itself. */
 export function programEvidence(path: string, environment: WindowsEnvironment): WindowsItemEvidence {
   const exe = exeNameKey(path);
-  return evidence({ target: path, paths: programPathForms(path, environment), exeNames: exe.endsWith(".exe") ? [exe] : [] });
+  return evidence({ target: path, paths: programPathForms(path, environment), exeNames: PROGRAM_FILE_PATTERN.test(exe) ? [exe] : [] });
 }
 
 /** Evidence of an internet shortcut: a `file:` URL is a program path, any
@@ -120,8 +121,8 @@ export function internetShortcutEvidence(info: InternetShortcutInfo, environment
 }
 
 /**
- * Evidence of a launchable item by its extension: a program (`.exe`), or a
- * shortcut (`.lnk`, `.url`) whose bytes `readFile` returns. Null when the
+ * Evidence of a launchable item by its extension: a program file (`.exe`,
+ * `.msc`, `.cpl`), or a shortcut (`.lnk`, `.url`) whose bytes `readFile` returns. Null when the
  * item carries no app evidence — another file type, or a shortcut that cannot
  * be read or parsed. Never throws.
  */
@@ -131,7 +132,7 @@ export async function readItemEvidence(
   environment: WindowsEnvironment
 ): Promise<WindowsItemEvidence | null> {
   const extension = /\.([^.\\/]+)$/.exec(path)?.[1]?.toLowerCase();
-  if (extension === "exe") return programEvidence(path, environment);
+  if (PROGRAM_FILE_PATTERN.test(path)) return programEvidence(path, environment);
   if (extension !== "lnk" && extension !== "url") return null;
   try {
     const bytes = await readFile(path);
@@ -151,15 +152,17 @@ export async function readItemEvidence(
  * OriginalFilename) of the program it targets, which `windows-exe`
  * conditions match and which recognize a renamed executable. `open` returns
  * random access to a program file, or null when it cannot be read; the
- * evidence comes back unchanged when the target is not an `.exe`, cannot be
- * opened, or has no version resource. Never throws.
+ * evidence comes back unchanged when the target is not an `.exe`, the item
+ * goes through a launcher (the target would be the launcher, whose strings
+ * describe the launcher, not the program), the file cannot be opened, or it
+ * has no version resource. Never throws.
  */
 export async function withProgramVersion(
   evidence: WindowsItemEvidence,
   open: (path: string) => Promise<RandomAccessFile | null>
 ): Promise<WindowsItemEvidence> {
   const target = evidence.target;
-  if (target === undefined || !/\.exe$/i.test(target)) return evidence;
+  if (target === undefined || evidence.launcher !== undefined || !/\.exe$/i.test(target)) return evidence;
   try {
     const file = await open(target);
     const info = file ? await readPeVersionInfo(file) : null;
