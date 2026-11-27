@@ -1,0 +1,192 @@
+import { describe, expect, it } from "vitest";
+import { buildShellLink } from "../src/testing/index.ts";
+import {
+  fileUrlPath,
+  internetShortcutEvidence,
+  isShellLink,
+  parseInternetShortcut,
+  parseShellLink,
+  programEvidence,
+  programPathForms,
+  readItemEvidence,
+  shortcutEvidence
+} from "../src/windows/index.ts";
+
+const environment = {
+  ProgramFiles: "C:\\Program Files",
+  "ProgramFiles(x86)": "C:\\Program Files (x86)",
+  USERPROFILE: "C:\\Users\\me",
+  LOCALAPPDATA: "C:\\Users\\me\\AppData\\Local\\"
+};
+
+describe("parseShellLink", () => {
+  it("reads the Unicode LinkInfo target, arguments, and AppUserModelID", () => {
+    const bytes = buildShellLink({
+      target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      args: "--source-shortcut-location=desktop",
+      appId: "Chrome"
+    });
+    expect(isShellLink(bytes)).toBe(true);
+    expect(parseShellLink(bytes)).toEqual({
+      targetPath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      arguments: "--source-shortcut-location=desktop",
+      appUserModelId: "Chrome"
+    });
+  });
+
+  it("prefers a Unicode source over a non-ASCII ANSI LinkInfo path", () => {
+    const bytes = buildShellLink({ target: "D:\\图吧\\图吧.exe", ansiTarget: true, relativePath: "..\\..\\图吧\\图吧.exe" });
+    expect(parseShellLink(bytes)?.targetPath).toBe("..\\..\\图吧\\图吧.exe");
+  });
+
+  it("rebuilds the target from the shell item ID list when LinkInfo is absent", () => {
+    const bytes = buildShellLink({ idList: { drive: "D:\\", names: ["Program Files (x86)", "Battle.net", "Battle.net Launcher.exe"] } });
+    expect(parseShellLink(bytes)?.targetPath).toBe("D:\\Program Files (x86)\\Battle.net\\Battle.net Launcher.exe");
+  });
+
+  it("rejects non-links and survives truncation", () => {
+    expect(parseShellLink(new Uint8Array([1, 2, 3]))).toBeNull();
+    const bytes = buildShellLink({ target: "C:\\x\\app.exe", args: "--flag", appId: "App" });
+    for (const length of [0x4c, 0x60, 0x90, bytes.length - 8]) {
+      expect(() => parseShellLink(bytes.slice(0, length))).not.toThrow();
+    }
+  });
+});
+
+describe("programPathForms", () => {
+  it("adds the longest known folder as a portable placeholder", () => {
+    expect(programPathForms("C:\\Program Files (x86)\\Steam\\steam.exe", environment)).toEqual([
+      "C:\\Program Files (x86)\\Steam\\steam.exe",
+      "%ProgramFiles(x86)%\\Steam\\steam.exe"
+    ]);
+    expect(programPathForms("c:/users/me/AppData/Local/Programs/app/app.exe", environment)).toEqual([
+      "c:\\users\\me\\AppData\\Local\\Programs\\app\\app.exe",
+      "%LOCALAPPDATA%\\Programs\\app\\app.exe"
+    ]);
+  });
+
+  it("expands %Var% input, keeps unknown paths expanded only, and ignores relative paths", () => {
+    expect(programPathForms("%programfiles%\\App\\app.exe", environment)).toEqual([
+      "C:\\Program Files\\App\\app.exe",
+      "%ProgramFiles%\\App\\app.exe"
+    ]);
+    expect(programPathForms("D:\\Tools\\x.exe", environment)).toEqual(["D:\\Tools\\x.exe"]);
+    expect(programPathForms("app.exe", environment)).toEqual([]);
+    expect(programPathForms(undefined, environment)).toEqual([]);
+  });
+});
+
+describe("shortcutEvidence", () => {
+  it("names the target program", () => {
+    expect(shortcutEvidence({ targetPath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", appUserModelId: "Chrome" }, environment)).toEqual({
+      target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+      aumids: ["Chrome"],
+      paths: ["C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "%ProgramFiles%\\Google\\Chrome\\Application\\chrome.exe"],
+      exeNames: ["chrome.exe"]
+    });
+  });
+
+  it("unwraps Squirrel Update.exe --processStart shortcuts", () => {
+    expect(
+      shortcutEvidence({ targetPath: "C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe", arguments: '--processStart "Discord.exe"' }, environment)
+    ).toEqual({
+      target: "C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe",
+      launcher: "squirrel",
+      paths: ["C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe", "%LOCALAPPDATA%\\Discord\\Update.exe"],
+      exeNames: ["discord.exe", "update.exe"]
+    });
+    expect(shortcutEvidence({ targetPath: "C:\\x\\Update.exe", arguments: "--processStart=Slack.exe --flag" }, {}).exeNames).toEqual([
+      "slack.exe",
+      "update.exe"
+    ]);
+  });
+
+  it("reads the app of an explorer.exe AppsFolder shortcut instead of File Explorer", () => {
+    expect(
+      shortcutEvidence({ targetPath: "C:\\Windows\\explorer.exe", arguments: "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify" }, environment)
+    ).toEqual({ target: "C:\\Windows\\explorer.exe", launcher: "apps-folder", aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
+    expect(
+      shortcutEvidence(
+        { targetPath: "C:\\Windows\\explorer.exe", arguments: 'shell:::{4234D49B-0245-4DF3-B780-3893943456E1}\\"Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"' },
+        environment
+      ).aumids
+    ).toEqual(["Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"]);
+    expect(shortcutEvidence({ targetPath: "C:\\Windows\\explorer.exe" }, environment).exeNames).toEqual(["explorer.exe"]);
+  });
+
+  it("gives web-app shortcuts no browser identity", () => {
+    expect(
+      shortcutEvidence(
+        {
+          targetPath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome_proxy.exe",
+          arguments: "--profile-directory=Default --app-id=agimnkijcaahngcdmfeangaknmldooml",
+          appUserModelId: "Chrome._crx_agimnkijcaahngcdmfeangaknmldooml"
+        },
+        environment
+      )
+    ).toEqual({
+      target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome_proxy.exe",
+      launcher: "web-app",
+      aumids: ["Chrome._crx_agimnkijcaahngcdmfeangaknmldooml"]
+    });
+  });
+
+  it("returns empty evidence for an empty link", () => {
+    expect(shortcutEvidence({}, environment)).toEqual({});
+  });
+
+  it("treats --app-id as a web app only on Chromium-family hosts, and unwraps --processStartAndWait", () => {
+    expect(shortcutEvidence({ targetPath: "D:\\Tools\\sync.exe", arguments: "--app-id=backup" }, {}).exeNames).toEqual(["sync.exe"]);
+    expect(shortcutEvidence({ targetPath: "C:\\x\\msedge_proxy.exe", arguments: "--app-id=abc" }, {}).launcher).toBe("web-app");
+    expect(shortcutEvidence({ targetPath: "C:\\x\\Update.exe", arguments: '--processStartAndWait "Slack.exe"' }, {}).exeNames).toEqual([
+      "slack.exe",
+      "update.exe"
+    ]);
+  });
+});
+
+describe("readItemEvidence", () => {
+  const files: Record<string, Uint8Array> = {
+    "C:\\d\\Chrome.lnk": buildShellLink({ target: "C:\\Apps\\chrome.exe" }),
+    "C:\\d\\Dota.url": new TextEncoder().encode("[InternetShortcut]\nURL=steam://rungameid/570\n"),
+    "C:\\d\\broken.lnk": new Uint8Array([1, 2, 3])
+  };
+  const readFile = (path: string) => (files[path] ? Promise.resolve(files[path]) : Promise.reject(new Error("ENOENT")));
+
+  it("dispatches by extension and never throws", async () => {
+    expect((await readItemEvidence("C:\\d\\Chrome.lnk", readFile, {}))?.exeNames).toEqual(["chrome.exe"]);
+    expect(await readItemEvidence("C:\\d\\Dota.url", readFile, {})).toEqual({ url: "steam://rungameid/570" });
+    expect((await readItemEvidence("C:\\Apps\\Code.EXE", readFile, {}))?.exeNames).toEqual(["code.exe"]);
+    expect(await readItemEvidence("C:\\d\\broken.lnk", readFile, {})).toBeNull();
+    expect(await readItemEvidence("C:\\d\\missing.url", readFile, {})).toBeNull();
+    expect(await readItemEvidence("C:\\d\\notes.txt", readFile, {})).toBeNull();
+  });
+});
+
+describe("internet shortcuts", () => {
+  it("reads the URL of the [InternetShortcut] section", () => {
+    const text = "[{000214A0-0000-0000-C000-000000000046}]\r\nProp3=19,0\r\n[InternetShortcut]\r\nIDList=\r\nURL=steam://rungameid/570\r\nIconFile=C:\\Steam\\dota.ico\r\n";
+    expect(parseInternetShortcut(new TextEncoder().encode(text))).toEqual({ url: "steam://rungameid/570" });
+    expect(parseInternetShortcut(new TextEncoder().encode("[Other]\nURL=x"))).toBeNull();
+    const utf16 = new Uint8Array([0xff, 0xfe, ...new Uint8Array(Buffer.from("[InternetShortcut]\nURL=https://example.com/\n", "utf16le"))]);
+    expect(parseInternetShortcut(utf16)).toEqual({ url: "https://example.com/" });
+  });
+
+  it("turns file: URLs into program evidence and keeps other URLs", () => {
+    expect(fileUrlPath("file:///C:/Program%20Files/App/app.exe")).toBe("C:\\Program Files\\App\\app.exe");
+    expect(fileUrlPath("file://server/share/app.exe")).toBe("\\\\server\\share\\app.exe");
+    expect(fileUrlPath("https://example.com")).toBeNull();
+    expect(internetShortcutEvidence({ url: "file:///C:/Program%20Files/App/app.exe" }, environment)).toEqual(
+      programEvidence("C:\\Program Files\\App\\app.exe", environment)
+    );
+    expect(internetShortcutEvidence({ url: "steam://rungameid/570" }, environment)).toEqual({ url: "steam://rungameid/570" });
+    expect(internetShortcutEvidence({}, environment)).toEqual({});
+  });
+});
+
+describe("programEvidence", () => {
+  it("names the program and its path forms", () => {
+    expect(programEvidence("C:\\Tools\\Code.exe", {})).toEqual({ target: "C:\\Tools\\Code.exe", paths: ["C:\\Tools\\Code.exe"], exeNames: ["code.exe"] });
+    expect(programEvidence("C:\\Docs\\a.pdf", {})).toEqual({ target: "C:\\Docs\\a.pdf", paths: ["C:\\Docs\\a.pdf"] });
+  });
+});

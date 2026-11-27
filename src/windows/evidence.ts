@@ -1,0 +1,124 @@
+import type { AppEvidence } from "../catalog.ts";
+import { exeNameKey } from "../keys.ts";
+import { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
+import { programPathForms, type WindowsEnvironment } from "./paths.ts";
+import { parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
+
+/** How an item reaches the program it opens, when not directly. */
+export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app";
+
+/** App evidence of one desktop item plus what it points at. */
+export interface WindowsItemEvidence extends AppEvidence {
+  /** The shortcut target, a `file:` URL's path, or the program itself. */
+  readonly target?: string;
+  /** The non-file URL an internet shortcut opens (`steam://…`, `https://…`). */
+  readonly url?: string;
+  /** The launcher that was unwrapped to reach the evidence. */
+  readonly launcher?: WindowsLauncher;
+}
+
+interface EvidenceParts {
+  target?: string | undefined;
+  url?: string | undefined;
+  launcher?: WindowsLauncher | undefined;
+  aumids?: readonly string[];
+  paths?: readonly string[];
+  exeNames?: readonly string[];
+}
+
+function evidence(parts: EvidenceParts): WindowsItemEvidence {
+  const result: { -readonly [Key in keyof WindowsItemEvidence]: WindowsItemEvidence[Key] } = {};
+  if (parts.target !== undefined && parts.target.length > 0) result.target = parts.target;
+  if (parts.url !== undefined && parts.url.length > 0) result.url = parts.url;
+  if (parts.launcher !== undefined) result.launcher = parts.launcher;
+  if (parts.aumids && parts.aumids.length > 0) result.aumids = parts.aumids;
+  if (parts.paths && parts.paths.length > 0) result.paths = parts.paths;
+  if (parts.exeNames && parts.exeNames.length > 0) result.exeNames = parts.exeNames;
+  return result;
+}
+
+/** `explorer.exe shell:AppsFolder\<AUMID>` (by name or by the AppsFolder CLSID). */
+const APPS_FOLDER_ARGUMENT = /shell:(?:AppsFolder|::\{4234D49B-0245-4DF3-B780-3893943456E1\})\\("[^"]+"|[^\s"]+)/i;
+/** Squirrel `Update.exe --processStart[AndWait] "<App>.exe"`. */
+const SQUIRREL_PROCESS_START = /--processStart(?:AndWait)?(?:=|\s+)(?:"([^"]+)"|(\S+))/i;
+/** Chromium-family web-app shortcuts (`chrome_proxy.exe --app-id=…`). */
+const WEB_APP_ARGUMENT = /(?:^|\s)--app-id[=\s]/i;
+/** Browsers whose shortcuts open installed web apps (besides `*_proxy.exe`). */
+const WEB_APP_HOSTS: ReadonlySet<string> = new Set(["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "opera.exe", "thorium.exe"]);
+
+function isWebAppHost(exe: string): boolean {
+  return WEB_APP_HOSTS.has(exe) || exe.endsWith("_proxy.exe");
+}
+
+/**
+ * Evidence of a shortcut. Launchers are unwrapped so the evidence names the
+ * program the user means: Squirrel shortcuts name the started executable
+ * first (then `Update.exe`); AppsFolder shortcuts through `explorer.exe`
+ * carry the app's AUMID and no File Explorer identity; Chromium-family
+ * web-app shortcuts (`--app-id=`) carry no browser identity, so a web app
+ * never resolves to its browser.
+ */
+export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnvironment): WindowsItemEvidence {
+  const target = link.targetPath;
+  const args = link.arguments ?? "";
+  const aumids = link.appUserModelId !== undefined && link.appUserModelId.length > 0 ? [link.appUserModelId] : [];
+  const exe = target === undefined ? "" : exeNameKey(target);
+
+  const appsFolder = exe === "explorer.exe" ? APPS_FOLDER_ARGUMENT.exec(args) : null;
+  if (appsFolder?.[1]) {
+    const aumid = appsFolder[1].replace(/^"|"$/g, "");
+    return evidence({ target, launcher: "apps-folder", aumids: [...aumids, aumid] });
+  }
+  if (isWebAppHost(exe) && WEB_APP_ARGUMENT.test(args)) return evidence({ target, launcher: "web-app", aumids });
+
+  const paths = programPathForms(target, environment);
+  const processStart = SQUIRREL_PROCESS_START.exec(args);
+  const started = processStart?.[1] ?? processStart?.[2];
+  if (started) {
+    const startedExe = exeNameKey(started);
+    const exeNames = exe.length > 0 && exe !== startedExe ? [startedExe, exe] : [startedExe];
+    return evidence({ target, launcher: "squirrel", aumids, paths, exeNames });
+  }
+  return evidence({ target, aumids, paths, exeNames: exe.length > 0 ? [exe] : [] });
+}
+
+/** Evidence of a program file itself. */
+export function programEvidence(path: string, environment: WindowsEnvironment): WindowsItemEvidence {
+  const exe = exeNameKey(path);
+  return evidence({ target: path, paths: programPathForms(path, environment), exeNames: exe.endsWith(".exe") ? [exe] : [] });
+}
+
+/** Evidence of an internet shortcut: a `file:` URL is a program path, any
+ *  other URL is kept as is. */
+export function internetShortcutEvidence(info: InternetShortcutInfo, environment: WindowsEnvironment): WindowsItemEvidence {
+  if (info.url === undefined) return {};
+  const path = fileUrlPath(info.url);
+  return path === null ? evidence({ url: info.url }) : programEvidence(path, environment);
+}
+
+/**
+ * Evidence of a launchable item by its extension: a program (`.exe`), or a
+ * shortcut (`.lnk`, `.url`) whose bytes `readFile` returns. Null when the
+ * item carries no app evidence — another file type, or a shortcut that cannot
+ * be read or parsed. Never throws.
+ */
+export async function readItemEvidence(
+  path: string,
+  readFile: (path: string) => Promise<Uint8Array>,
+  environment: WindowsEnvironment
+): Promise<WindowsItemEvidence | null> {
+  const extension = /\.([^.\\/]+)$/.exec(path)?.[1]?.toLowerCase();
+  if (extension === "exe") return programEvidence(path, environment);
+  if (extension !== "lnk" && extension !== "url") return null;
+  try {
+    const bytes = await readFile(path);
+    if (extension === "lnk") {
+      const info = parseShellLink(bytes);
+      return info ? shortcutEvidence(info, environment) : null;
+    }
+    const info = parseInternetShortcut(bytes);
+    return info ? internetShortcutEvidence(info, environment) : null;
+  } catch {
+    return null;
+  }
+}

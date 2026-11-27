@@ -1,0 +1,39 @@
+{
+  "name": "@sapphire/app-identity",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Software identity protocol: Publisher.Product app ids, reviewed cross-platform records, and resolution of what a real machine shows.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./windows": {
+      "source": "./src/windows/index.ts",
+      "development": "./src/windows/index.ts",
+      "types": "./dist/windows/index.d.ts",
+      "default": "./dist/windows/index.js"
+    },
+    "./testing": {
+      "source": "./src/testing/index.ts",
+      "development": "./src/testing/index.ts",
+      "types": "./dist/testing/index.d.ts",
+      "default": "./dist/testing/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "lint": "eslint ."
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.10"
+  }
+}
