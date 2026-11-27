@@ -1,5 +1,5 @@
 import { readdirSync, readFileSync, writeFileSync, mkdirSync, type Dirent } from "node:fs";
-import { open, readdir, readFile, type FileHandle } from "node:fs/promises";
+import { open, readdir, readFile, stat, type FileHandle } from "node:fs/promises";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
@@ -7,15 +7,17 @@ import {
   appIdKey,
   createAppCatalog,
   GENERIC_EXECUTABLES,
-  PROGRAM_FILE_PATTERN,
   SOURCE_KINDS,
   validateDataset,
   type AppCatalog,
   type AppIdentityDataset,
-  type AppResolution
+  type AppResolution,
+  type ItemType
 } from "../src/index.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
+  classifyItem,
+  itemTypeOfPath,
   readItemEvidence,
   withProgramVersion,
   type RandomAccessFile,
@@ -61,10 +63,12 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     normalized name that its `winget` entries do not list yet.
  *
  *   node tools/app-identity.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
- *     Resolves every shortcut, internet shortcut, and program on this
- *     machine's desktops (with --start-menu also both Start Menu trees, or
- *     the given folders) and prints the coverage of launchable items; the report (evidence, resolution, and the version strings of
- *     unresolved programs) holds local paths, so write it under tmp/.
+ *     Resolves and classifies every item on this machine's desktops (or in
+ *     the given folders, each entry one item; with --start-menu also every
+ *     shortcut in both Start Menu trees) and prints the coverage of
+ *     launchable items and the items per type; the report (evidence, type,
+ *     resolution, and the version strings of unresolved programs) holds
+ *     local paths, so write it under tmp/.
  *
  *   node tools/app-identity.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
  *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
@@ -427,6 +431,8 @@ function readWingetIndex(db: DatabaseSync): WingetIndex {
 
 export interface ScanItem {
   file: string;
+  /** The item's type (`classifyItem`), null when nothing it opens is known. */
+  type: ItemType | null;
   /** The item's evidence, with its program's PE version strings. */
   evidence: WindowsItemEvidence;
   identity: Pick<AppResolution, "id" | "source" | "rule" | "strength" | "conditions"> | null;
@@ -434,10 +440,11 @@ export interface ScanItem {
 
 export interface ScanReport {
   scanned: number;
-  /** Items that launch something: a program file, an AUMID, or a URL
-   *  (documents, folders, and media are not software). */
+  /** Items that launch software or a site: type `program` or `web`. */
   launchable: number;
   resolved: number;
+  /** Items per type (`none` when the type is unknown). */
+  byType: Record<string, number>;
   byRule: Record<string, number>;
   byLauncher: Record<string, number>;
   urls: number;
@@ -446,44 +453,55 @@ export interface ScanReport {
   items: ScanItem[];
 }
 
-const SCANNED_EXTENSIONS = new Set([".lnk", ".url", ".exe"]);
-
-/** Whether an item launches software: a program file, an AUMID, or a URL. */
-function isLaunchable(evidence: WindowsItemEvidence): boolean {
-  return (evidence.aumids?.length ?? 0) > 0 || (evidence.urls?.length ?? 0) > 0 || (evidence.exeNames ?? []).some((name) => PROGRAM_FILE_PATTERN.test(name));
+/** A folder to scan: a desktop shows each entry as one item (`items`); a
+ *  Start Menu tree holds shortcuts at any depth (`shortcuts`). */
+export interface ScanFolder {
+  path: string;
+  layout: "items" | "shortcuts";
 }
+
+const SHORTCUT_TREE_EXTENSIONS = new Set([".lnk", ".url", ".exe"]);
+/** Hidden folder metadata Windows never shows as desktop items. */
+const HIDDEN_ENTRIES = new Set(["desktop.ini", "thumbs.db"]);
 
 /** The folders a Windows user launches programs from: the desktops, and
  *  with `startMenu` both Start Menu trees. */
-export function defaultScanFolders(environment: WindowsEnvironment, options: { startMenu?: boolean } = {}): string[] {
-  const folders: string[] = [];
-  const add = (base: string | undefined, ...parts: string[]) => {
-    if (base) folders.push(join(base, ...parts));
+export function defaultScanFolders(environment: WindowsEnvironment, options: { startMenu?: boolean } = {}): ScanFolder[] {
+  const folders: ScanFolder[] = [];
+  const add = (layout: ScanFolder["layout"], base: string | undefined, ...parts: string[]) => {
+    if (base) folders.push({ path: join(base, ...parts), layout });
   };
-  add(environment.USERPROFILE, "Desktop");
-  add(environment.OneDrive, "Desktop");
-  add(environment.PUBLIC, "Desktop");
+  add("items", environment.USERPROFILE, "Desktop");
+  add("items", environment.OneDrive, "Desktop");
+  add("items", environment.PUBLIC, "Desktop");
   if (options.startMenu === true) {
-    add(environment.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
-    add(environment.ProgramData, "Microsoft", "Windows", "Start Menu", "Programs");
+    add("shortcuts", environment.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
+    add("shortcuts", environment.ProgramData, "Microsoft", "Windows", "Start Menu", "Programs");
   }
   return folders;
 }
 
-async function listFiles(folder: string, depth = 0): Promise<string[]> {
+interface ScanEntry {
+  path: string;
+  directory: boolean;
+}
+
+async function listEntries(folder: ScanFolder, path = folder.path, depth = 0): Promise<ScanEntry[]> {
   let entries: Dirent[];
   try {
-    entries = await readdir(folder, { withFileTypes: true });
+    entries = await readdir(path, { withFileTypes: true });
   } catch {
     return [];
   }
-  const files: string[] = [];
+  const found: ScanEntry[] = [];
   for (const entry of entries) {
-    const path = join(folder, entry.name);
-    if (entry.isDirectory() && depth < 6) files.push(...(await listFiles(path, depth + 1)));
-    else if (entry.isFile() && SCANNED_EXTENSIONS.has(extname(entry.name).toLowerCase())) files.push(path);
+    const child = join(path, entry.name);
+    if (folder.layout === "items") {
+      if (!HIDDEN_ENTRIES.has(entry.name.toLowerCase())) found.push({ path: child, directory: entry.isDirectory() });
+    } else if (entry.isDirectory() && depth < 6) found.push(...(await listEntries(folder, child, depth + 1)));
+    else if (entry.isFile() && SHORTCUT_TREE_EXTENSIONS.has(extname(entry.name).toLowerCase())) found.push({ path: child, directory: false });
   }
-  return files;
+  return found;
 }
 
 /** Evidence of a file with its program's version strings (local programs only). */
@@ -510,19 +528,37 @@ async function scanEvidence(file: string, environment: WindowsEnvironment): Prom
   }
 }
 
-/** Resolves every program a user can launch from the given folders. */
+/** Whether a local path is a directory; null when it cannot be checked. */
+async function isDirectory(path: string | undefined): Promise<boolean | null> {
+  if (path === undefined || !/^[a-z]:\\/i.test(path)) return null;
+  return stat(path).then(
+    (info) => info.isDirectory(),
+    () => null
+  );
+}
+
+/** The type of one entry: what a shortcut opens, else the entry itself. */
+async function scanItemType(entry: ScanEntry, evidence: WindowsItemEvidence, environment: WindowsEnvironment): Promise<ItemType | null> {
+  if (entry.directory || !/\.(?:lnk|url)$/i.test(entry.path)) return itemTypeOfPath(entry.path, { environment, directory: entry.directory });
+  return classifyItem(evidence, { environment, directory: await isDirectory(evidence.target) });
+}
+
+/** Resolves and classifies every item in the given folders. */
 export async function scanFolders(
-  folders: readonly string[],
+  folders: readonly ScanFolder[],
   environment: WindowsEnvironment,
   catalog: AppCatalog = createAppCatalog(APP_IDENTITY_DATASET)
 ): Promise<ScanReport> {
-  const files = [...new Set((await Promise.all(folders.map((folder) => listFiles(folder)))).flat())].sort();
+  const byPath = new Map<string, ScanEntry>();
+  for (const entry of (await Promise.all(folders.map((folder) => listEntries(folder)))).flat()) byPath.set(entry.path, entry);
+  const entries = [...byPath.values()].sort((left, right) => left.path.localeCompare(right.path));
   const items: ScanItem[] = [];
-  for (const file of files) {
-    const evidence = await scanEvidence(file, environment);
+  for (const entry of entries) {
+    const evidence = entry.directory ? {} : await scanEvidence(entry.path, environment);
     const resolution = catalog.resolve(evidence);
     items.push({
-      file,
+      file: entry.path,
+      type: await scanItemType(entry, evidence, environment),
       evidence,
       identity: resolution
         ? { id: resolution.id, source: resolution.source, rule: resolution.rule, strength: resolution.strength, conditions: resolution.conditions }
@@ -538,15 +574,16 @@ export async function scanFolders(
   for (const item of items) {
     const exe = item.evidence.exeNames?.[0];
     const path = item.evidence.paths?.[0];
-    if (exe === undefined || path === undefined) continue;
+    if (item.type !== "program" || exe === undefined || path === undefined) continue;
     const paths = pathsByExe.get(exe) ?? new Set<string>();
     paths.add(path.toLowerCase());
     pathsByExe.set(exe, paths);
   }
   return {
     scanned: items.length,
-    launchable: items.filter((item) => isLaunchable(item.evidence)).length,
+    launchable: items.filter((item) => item.type === "program" || item.type === "web").length,
     resolved: items.filter((item) => item.identity !== null).length,
+    byType: count(items.map((item) => item.type ?? "none")),
     byRule: count(items.map((item) => item.identity?.rule)),
     byLauncher: count(items.map((item) => item.evidence.launcher)),
     urls: items.filter((item) => (item.evidence.urls?.length ?? 0) > 0).length,
@@ -592,12 +629,13 @@ async function main(): Promise<number> {
     return 0;
   }
   if (args.command === "scan") {
-    const folders = args.dir.length > 0 ? args.dir : defaultScanFolders(process.env, { startMenu: args.startMenu });
+    const folders = args.dir.length > 0 ? args.dir.map((path) => ({ path, layout: "items" as const })) : defaultScanFolders(process.env, { startMenu: args.startMenu });
     const report = await scanFolders(folders, process.env);
     const percent = report.launchable === 0 ? 0 : Math.round((report.resolved / report.launchable) * 100);
     console.log(
-      `${report.resolved}/${report.launchable} launchable items resolved (${percent}%) in ${folders.length} folder(s); ${report.scanned - report.launchable} other item(s) skipped.`
+      `${report.resolved}/${report.launchable} launchable items resolved (${percent}%) in ${folders.length} folder(s); ${report.scanned - report.launchable} other item(s).`
     );
+    console.log(`  by type: ${JSON.stringify(report.byType)}`);
     console.log(`  by rule: ${JSON.stringify(report.byRule)}; launchers: ${JSON.stringify(report.byLauncher)}; URLs: ${report.urls}`);
     console.log(`  executables shared by several programs: ${report.sharedExecutables.map((entry) => entry.exe).join(", ") || "none"}`);
     if (args.out) writeReview(report, args.out, report.items.length, "scanned item(s)");

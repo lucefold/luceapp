@@ -150,7 +150,7 @@ only `accept` writes the dataset.
 | `check [--appfilter <file>...]` | validates the dataset; with appfilters, lists identities whose Android ids no pack covers |
 | `candidates --scoop <bucket>... --appfilter <file>... --out tmp/…` | pairs Scoop shortcut names with appfilter `name` attributes (Lawnicons, Arcticons) |
 | `winget --index <index.db> --out tmp/…` | checks the `winget` source against the winget source index and lists unlisted matches by package family, command, or name |
-| `scan [--dir <folder>...] [--start-menu] --out tmp/…` | resolves everything on this machine's desktops (and Start Menu with `--start-menu`), with every program's version strings; coverage counts launchable items only |
+| `scan [--dir <folder>...] [--start-menu] --out tmp/…` | resolves and classifies everything on this machine's desktops (and Start Menu shortcuts with `--start-menu`), with every program's version strings; coverage counts launchable items only |
 | `enrich new [--scan <scan.json>] [--scoop <bucket>...] [--index <index.db>] [--apple] [--concurrency <n>] --out tmp/…` | DeepSeek-assisted identities for programs no `windows-exe` entry covers |
 | `enrich msix --index <index.db> --out tmp/…` | package family names the winget index lists for an identity's winget packages (no model) |
 | `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids (secondary) |
@@ -292,14 +292,18 @@ rejections in the file (`failed`), so `accept` keeps them out.
 
 ## Real-machine coverage
 
-Coverage is measured on the desktops (the user's and Public), where a
-desktop shell shows software, over launchable items only: a program file, an
-AUMID, or a URL; documents, folders, and media are skipped (`node
-tools/app-identity.ts scan`). On the development machine, 2026-11-28, after
-the rounds above: **115 / 129 launchable desktop items (89%)** — 80 by
+Coverage is measured on the desktops (the user's and Public), each entry one
+item as the shell shows it, over launchable items only: type `program` or
+`web` (`node tools/app-identity.ts scan`, which also counts the items per
+type). On the development machine, 2026-11-28, after the rounds above:
+**115 / 129 launchable desktop items (89%)** — 80 by
 executable name, 3 by path, 12 by AUMID, 1 by package family, 17 Steam, 2
 URL. The 14 left are personal builds, unpublished games, and programs whose
-product could not be confirmed.
+product could not be confirmed. That count also walked into desktop
+subfolders; since the item types (same day) only the desktop's own entries
+are items: **103 / 115 launchable (90%)**, and all 144 entries have a type
+(113 `program`, 2 `web`, 7 `folder`, 21 files by category, 1 plain `file`: a
+shortcut to an internet shortcut).
 
 Earlier rounds counted every item on the desktops and both Start Menu trees
 (`scan --start-menu`). The 2026-11-28 enrichment used this machine's scan as

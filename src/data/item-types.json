@@ -1,0 +1,295 @@
+[
+  { "type": "program", "name": "Program", "freedesktop": "application-x-executable" },
+  { "type": "web", "name": "Web address", "freedesktop": "text-html" },
+
+  { "type": "place", "name": "Shell location" },
+  {
+    "type": "place/computer",
+    "name": "This PC",
+    "freedesktop": "computer",
+    "windows": {
+      "knownFolders": ["{0AC0837C-BBF8-452A-850D-79D08E667CA7}"],
+      "clsids": ["{20D04FE0-3AEA-1069-A2D8-08002B30309D}"],
+      "shellNames": ["MyComputerFolder"]
+    }
+  },
+  {
+    "type": "place/recycle-bin",
+    "name": "Recycle Bin",
+    "freedesktop": "user-trash",
+    "windows": {
+      "knownFolders": ["{B7534046-3ECB-4C18-BE4E-64CD4CB7D6AC}"],
+      "clsids": ["{645FF040-5081-101B-9F08-00AA002F954E}"],
+      "shellNames": ["RecycleBinFolder"]
+    }
+  },
+  {
+    "type": "place/network",
+    "name": "Network",
+    "freedesktop": "network-workgroup",
+    "windows": {
+      "knownFolders": ["{D20BEEC4-5CA8-4905-AE3B-BF251EA09B53}"],
+      "clsids": ["{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}", "{208D2C60-3AEA-1069-A2D7-08002B30309D}"],
+      "shellNames": ["NetworkPlacesFolder"]
+    }
+  },
+  {
+    "type": "place/control-panel",
+    "name": "Control Panel",
+    "freedesktop": "preferences-system",
+    "windows": {
+      "knownFolders": ["{82A74AEB-AEB4-465C-A014-D097EE346D63}"],
+      "clsids": ["{26EE0668-A00A-44D7-9371-BEB064C98683}", "{21EC2020-3AEA-1069-A2DD-08002B30309D}"],
+      "shellNames": ["ControlPanelFolder"]
+    }
+  },
+  {
+    "type": "place/libraries",
+    "name": "Libraries",
+    "windows": {
+      "knownFolders": ["{1B3EA5DC-B587-4786-B4EF-BD1DC332AEAE}"],
+      "clsids": ["{031E4825-7B94-4DC3-B131-E946B44C8DD5}"],
+      "shellNames": ["Libraries"]
+    }
+  },
+  {
+    "type": "place/quick-access",
+    "name": "Quick access",
+    "windows": { "clsids": ["{679F85CB-0220-4080-B29B-5540CC05AAB6}", "{F874310E-B6B7-47DC-BC84-B9E6B38F5903}"] }
+  },
+
+  { "type": "drive", "name": "Drive", "freedesktop": "drive-harddisk" },
+  { "type": "drive/system", "name": "System drive", "freedesktop": "drive-harddisk" },
+  { "type": "drive/network", "name": "Network share", "freedesktop": "folder-remote" },
+
+  { "type": "folder", "name": "Folder", "freedesktop": "folder" },
+  {
+    "type": "folder/desktop",
+    "name": "Desktop",
+    "freedesktop": "user-desktop",
+    "windows": {
+      "knownFolders": ["{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}", "{C4AA340D-F20F-4863-AFEF-F87EF2E6BA25}"],
+      "shellNames": ["Desktop", "Common Desktop"],
+      "paths": ["%USERPROFILE%\\Desktop", "%PUBLIC%\\Desktop"]
+    }
+  },
+  {
+    "type": "folder/documents",
+    "name": "Documents",
+    "freedesktop": "folder-documents",
+    "windows": {
+      "knownFolders": ["{FDD39AD0-238F-46AF-ADB4-6C85480369C7}"],
+      "clsids": ["{D3162B92-9365-467A-956B-92703ACA08AF}"],
+      "shellNames": ["Personal"],
+      "paths": ["%USERPROFILE%\\Documents"]
+    }
+  },
+  {
+    "type": "folder/downloads",
+    "name": "Downloads",
+    "freedesktop": "folder-download",
+    "windows": {
+      "knownFolders": ["{374DE290-123F-4565-9164-39C4925E467B}"],
+      "clsids": ["{088E3905-0323-4B02-9826-5D99428E115F}"],
+      "shellNames": ["Downloads"],
+      "paths": ["%USERPROFILE%\\Downloads"]
+    }
+  },
+  {
+    "type": "folder/music",
+    "name": "Music",
+    "freedesktop": "folder-music",
+    "windows": {
+      "knownFolders": ["{4BD8D571-6D19-48D3-BE97-422220080E43}"],
+      "clsids": ["{3DFDF296-DBEC-4FB4-81D1-6A3438BCF4DE}"],
+      "shellNames": ["My Music"],
+      "paths": ["%USERPROFILE%\\Music"]
+    }
+  },
+  {
+    "type": "folder/pictures",
+    "name": "Pictures",
+    "freedesktop": "folder-pictures",
+    "windows": {
+      "knownFolders": ["{33E28130-4E1E-4676-835A-98395C3BC3BB}"],
+      "clsids": ["{24AD3AD4-A569-4530-98E1-AB02F9417AA8}"],
+      "shellNames": ["My Pictures"],
+      "paths": ["%USERPROFILE%\\Pictures"]
+    }
+  },
+  {
+    "type": "folder/videos",
+    "name": "Videos",
+    "freedesktop": "folder-videos",
+    "windows": {
+      "knownFolders": ["{18989B1D-99B5-455B-841C-AB7C74E4DDFC}"],
+      "clsids": ["{F86FA3AB-70D2-4FC7-9C99-FCBF05467F3A}"],
+      "shellNames": ["My Video"],
+      "paths": ["%USERPROFILE%\\Videos"]
+    }
+  },
+  {
+    "type": "folder/home",
+    "name": "User folder",
+    "freedesktop": "user-home",
+    "windows": {
+      "knownFolders": ["{5E6C858F-0E22-4760-9AFE-EA3317B67173}"],
+      "clsids": ["{59031A47-3F72-44A7-89C5-5595FE6B30EE}"],
+      "shellNames": ["Profile", "UsersFilesFolder"],
+      "paths": ["%USERPROFILE%"]
+    }
+  },
+  {
+    "type": "folder/onedrive",
+    "name": "OneDrive",
+    "windows": {
+      "knownFolders": ["{A52BBA46-E9E1-435F-B3D9-28DAA648C0F6}"],
+      "clsids": ["{018D5C66-4533-4307-9B53-224DE2ED1FE6}"],
+      "shellNames": ["OneDrive"],
+      "paths": ["%OneDrive%"]
+    }
+  },
+  {
+    "type": "folder/start-menu",
+    "name": "Start Menu",
+    "windows": {
+      "knownFolders": [
+        "{625B53C3-AB48-4EC1-BA1F-A1EF4146FC19}",
+        "{A4115719-D62E-491D-AA7C-E74B8BE3B067}",
+        "{A77F5D77-2E2B-44C3-A6A2-ABA601054A51}",
+        "{0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8}"
+      ],
+      "shellNames": ["Start Menu", "Common Start Menu", "Programs", "Common Programs"],
+      "paths": [
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu",
+        "%ProgramData%\\Microsoft\\Windows\\Start Menu",
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs",
+        "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs"
+      ]
+    }
+  },
+  {
+    "type": "folder/startup",
+    "name": "Startup",
+    "windows": {
+      "knownFolders": ["{B97D20BB-F46A-4C97-BA10-5E3608430854}", "{82A5EA35-D9CD-47C5-9629-E15D2F714E6E}"],
+      "shellNames": ["Startup", "Common Startup"],
+      "paths": [
+        "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+        "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp"
+      ]
+    }
+  },
+  {
+    "type": "folder/app-data",
+    "name": "App data",
+    "windows": {
+      "knownFolders": ["{3EB685DB-65F9-4CF6-A03A-E3EF65729F3D}", "{F1B32785-6FBA-4FCF-9D55-7B8E7F157091}"],
+      "shellNames": ["AppData", "Local AppData"],
+      "paths": ["%APPDATA%", "%LOCALAPPDATA%"]
+    }
+  },
+  {
+    "type": "folder/program-files",
+    "name": "Program Files",
+    "windows": {
+      "knownFolders": ["{905E63B6-C1BF-494E-B29C-65B732D3D21A}", "{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}"],
+      "shellNames": ["ProgramFiles", "ProgramFilesX86"],
+      "paths": ["%ProgramFiles%", "%ProgramFiles(x86)%"]
+    }
+  },
+  {
+    "type": "folder/windows",
+    "name": "Windows",
+    "windows": {
+      "knownFolders": ["{F38BF404-1D43-42F2-9305-67DE0B28FC23}"],
+      "shellNames": ["Windows"],
+      "paths": ["%SystemRoot%"]
+    }
+  },
+
+  { "type": "file", "name": "File" },
+  {
+    "type": "file/text",
+    "name": "Text",
+    "freedesktop": "text-x-generic",
+    "extensions": ["txt", "md", "markdown", "log", "ini", "cfg", "conf", "nfo", "rst", "srt", "ass", "lrc"]
+  },
+  {
+    "type": "file/document",
+    "name": "Document",
+    "freedesktop": "x-office-document",
+    "extensions": ["doc", "docx", "docm", "dot", "dotx", "odt", "rtf", "wps", "pages", "pdf", "xps", "oxps", "epub", "mobi", "azw3", "djvu", "chm"]
+  },
+  {
+    "type": "file/spreadsheet",
+    "name": "Spreadsheet",
+    "freedesktop": "x-office-spreadsheet",
+    "extensions": ["xls", "xlsx", "xlsm", "xlsb", "xlt", "xltx", "ods", "csv", "tsv", "et", "numbers"]
+  },
+  {
+    "type": "file/presentation",
+    "name": "Presentation",
+    "freedesktop": "x-office-presentation",
+    "extensions": ["ppt", "pptx", "pptm", "pps", "ppsx", "pot", "potx", "odp", "key", "dps"]
+  },
+  {
+    "type": "file/image",
+    "name": "Image",
+    "freedesktop": "image-x-generic",
+    "extensions": [
+      "png", "jpg", "jpeg", "jfif", "gif", "bmp", "webp", "tif", "tiff", "ico", "svg", "heic", "heif", "avif", "jxl",
+      "psd", "ai", "eps", "xcf", "kra", "raw", "cr2", "cr3", "nef", "arw", "dng"
+    ]
+  },
+  {
+    "type": "file/video",
+    "name": "Video",
+    "freedesktop": "video-x-generic",
+    "extensions": ["mp4", "m4v", "mkv", "mov", "avi", "wmv", "flv", "webm", "mpg", "mpeg", "m2ts", "mts", "3gp", "rm", "rmvb", "vob", "ogv"]
+  },
+  {
+    "type": "file/audio",
+    "name": "Audio",
+    "freedesktop": "audio-x-generic",
+    "extensions": ["mp3", "flac", "wav", "aac", "m4a", "ogg", "oga", "opus", "wma", "ape", "aif", "aiff", "mid", "midi", "amr", "dsf", "dff"]
+  },
+  {
+    "type": "file/archive",
+    "name": "Archive",
+    "freedesktop": "package-x-generic",
+    "extensions": ["zip", "rar", "7z", "tar", "gz", "tgz", "bz2", "xz", "zst", "lz", "lzma", "cab", "arj"]
+  },
+  {
+    "type": "file/disk-image",
+    "name": "Disk image",
+    "extensions": ["iso", "img", "vhd", "vhdx", "vmdk", "wim", "esd", "dmg"]
+  },
+  {
+    "type": "file/installer",
+    "name": "Installer package",
+    "extensions": ["msi", "msp", "msix", "msixbundle", "appx", "appxbundle", "appinstaller", "apk"]
+  },
+  {
+    "type": "file/script",
+    "name": "Script",
+    "freedesktop": "text-x-script",
+    "extensions": ["bat", "cmd", "ps1", "psm1", "vbs", "vbe", "wsf", "ahk", "sh", "reg"]
+  },
+  {
+    "type": "file/code",
+    "name": "Source code",
+    "freedesktop": "text-x-script",
+    "extensions": [
+      "c", "h", "cpp", "cc", "cxx", "hpp", "cs", "java", "kt", "go", "rs", "py", "pyw", "rb", "php", "js", "mjs", "cjs", "ts", "tsx",
+      "jsx", "vue", "svelte", "swift", "lua", "dart", "scala", "r", "sql", "html", "htm", "css", "scss", "less", "json", "jsonc",
+      "xml", "yaml", "yml", "toml", "ipynb", "sln", "csproj", "vcxproj", "qml"
+    ]
+  },
+  {
+    "type": "file/font",
+    "name": "Font",
+    "freedesktop": "font-x-generic",
+    "extensions": ["ttf", "otf", "ttc", "otc", "woff", "woff2", "fon", "fnt"]
+  }
+]

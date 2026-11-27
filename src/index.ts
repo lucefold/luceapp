@@ -4,13 +4,17 @@
  * Windows programs (by file name or install path pattern, with PE version
  * strings and launch arguments), AppUserModelIDs and package families, Steam
  * app ids, shortcut URL patterns, and Android, iOS, macOS, and winget ids —
- * plus a resolver from one item's evidence to its product (README).
+ * plus a resolver from one item's evidence to its product (README), and the
+ * item type vocabulary that names what an item is when it is not a product
+ * (`folder/downloads`, `place/recycle-bin`, `file/image`).
  *
- * The core carries no data: build a catalog from the registry and the
- * sources you use (`@sapphire/app-identity/data/*`). Windows evidence
- * readers live in `@sapphire/app-identity/windows`.
+ * The core carries no app data: build a catalog from the registry and the
+ * sources you use (`@sapphire/app-identity/data/*`). The item type
+ * vocabulary is part of the protocol and built in. Windows evidence readers
+ * and the item classifier live in `@sapphire/app-identity/windows`.
  */
 export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
+export { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord, type ItemType, type ItemTypeRecord } from "./item-type.ts";
 export {
   conditionKey,
   exeNameKey,

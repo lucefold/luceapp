@@ -1,7 +1,9 @@
 # app-identity
 
 One stable id per software product, and parallel sources that recognize it on
-a real machine or map it to other platforms.
+a real machine or map it to other platforms — plus one type per item for
+everything on a desktop that is not a product (folders, known folders, shell
+locations, drives, files by category, web links).
 
 `Google.Chrome` is Chrome whether a machine shows `chrome.exe`, a shortcut
 with AppUserModelID `Chrome`, or the Android app `com.android.chrome`. The id
@@ -155,6 +157,54 @@ own declarations win over its program, in the order `windows-app`, `steam`,
 is never merged, and a consumer that shows a shortcut resolves that
 shortcut, not the file it points at.
 
+## Item types
+
+Most of a desktop is not a product: folders, Downloads, the Recycle Bin, a
+drive, documents, pictures, a web link. Every item also gets exactly one
+**type** from a closed vocabulary (`src/data/item-types.json`), so a consumer
+— an icon pack, a launcher, a file grouping — can address all of it:
+
+| Type | What | Recognized by |
+| --- | --- | --- |
+| `program` | software: a program file (`.exe`, `.msc`, `.cpl`), an AUMID, a non-web URI (`steam://…`, `ms-settings:`) | the evidence above |
+| `web` | a web address (`http`, `https`, `ftp`) | the URL |
+| `place`, `place/computer`, `place/recycle-bin`, `place/network`, `place/control-panel`, `place/libraries`, `place/quick-access` | a shell location with no file-system path | shell CLSID (shortcut ID list, `::{…}`), `shell:` canonical name |
+| `drive`, `drive/system`, `drive/network` | a volume root, the Windows drive, a `\\server\share` root | the path |
+| `folder`, `folder/desktop`, `folder/documents`, `folder/downloads`, `folder/music`, `folder/pictures`, `folder/videos`, `folder/home`, `folder/onedrive`, `folder/start-menu`, `folder/startup`, `folder/app-data`, `folder/program-files`, `folder/windows` | a folder, or a known folder | KNOWNFOLDERID path, shell CLSID, `shell:` name |
+| `file`, `file/text`, `file/document`, `file/spreadsheet`, `file/presentation`, `file/image`, `file/video`, `file/audio`, `file/archive`, `file/disk-image`, `file/installer`, `file/script`, `file/code`, `file/font` | a file, by category | file extension |
+
+- A type id is lowercase segments joined by `/`; it never looks like an app
+  id, so the two can share a key space. A type's parent is its prefix
+  (`folder/downloads` → `folder`): consumers fall back along
+  `itemTypeLineage`. Types are never removed or renamed.
+- The type is a fallback name, never an identity: two items of the same type
+  are not the same thing, and a consumer uses an item's app id first, then a
+  specific key it owns (a file extension), then the type lineage.
+- The type describes the same one item `resolve` takes: what the shortcut,
+  internet shortcut, or file opens, as the user sees it.
+- Each record carries the standard identifiers that recognize it — file
+  extensions, Windows KNOWNFOLDERIDs, shell CLSIDs, `shell:` canonical names,
+  default paths — and the freedesktop Icon Naming Specification name that
+  draws it (`folder-download`, `user-trash`), so a Linux icon theme maps onto
+  the same vocabulary.
+
+```ts
+import { itemTypeLineage } from "@sapphire/app-identity";
+import { classifyItem, itemTypeOfPath, knownFolderPaths } from "@sapphire/app-identity/windows";
+
+classifyItem(evidence, { environment: process.env, directory: await isDirectory(evidence.target) });
+// → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null
+itemTypeOfPath("D:\\Media\\clip.mov", { environment: process.env });   // → "file/video"
+itemTypeLineage("folder/downloads");                                     // → ["folder/downloads", "folder"]
+```
+
+`knownFolderPaths(environment, resolve)` builds the machine's known folder
+paths once: `resolve` maps a KNOWNFOLDERID to its real path
+(`SHGetKnownFolderPath`) in hosts that can ask Windows; types it has no
+answer for use their default paths (`%USERPROFILE%\Downloads`), which miss
+moved folders. `directory` is the caller's check of the target; without it a
+path with no extension counts as a folder.
+
 ## Usage
 
 Build a catalog from the registry and the sources you use:
@@ -203,9 +253,12 @@ const identity = withVersion && catalog.resolve(withVersion);
 ```
 
 `@sapphire/app-identity/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
-target, arguments, AUMID), `.url` internet shortcuts, and PE version resources
+target, arguments, AUMID, the shell folder of a target without a path),
+`.url` internet shortcuts, and PE version resources
 (`readPeVersionInfo` over a random-access source), and unwraps launchers:
 Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
+any other `explorer.exe <location>` (the shell CLSID, `shell:` name, URI, or
+path it opens — never File Explorer itself),
 Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
 their browser, `mmc.exe <console>.msc` (the console first), and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
 `steam://` argument), which carry the game's launch URL instead of Steam.

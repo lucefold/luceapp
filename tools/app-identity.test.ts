@@ -83,10 +83,11 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
     await writeFile(join(root, "Dota 2.url"), "[InternetShortcut]\r\nURL=steam://rungameid/570\r\n");
     await writeFile(join(root, "notes.txt"), "ignored");
     await writeFile(join(root, "Notes.lnk"), buildShellLink({ target: "D:\\Docs\\notes.txt" }));
-    const report = await scanFolders([root], { ProgramFiles: "C:\\Program Files" });
+    const report = await scanFolders([{ path: root, layout: "shortcuts" }], { ProgramFiles: "C:\\Program Files" });
     assert.equal(report.scanned, 5);
     assert.equal(report.launchable, 4);
     assert.equal(report.resolved, 4);
+    assert.deepEqual(report.byType, { program: 4, "file/text": 1 });
     assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1, steam: 1 });
     assert.deepEqual(report.byLauncher, { "apps-folder": 1 });
     assert.equal(report.urls, 1);
@@ -98,6 +99,31 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
       "Notes.lnk": null,
       "Weixin.lnk": "Tencent.WeChat"
     });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+void test("scan of a desktop takes every entry as one item and classifies what it is", async () => {
+  const root = await mkdtemp(join(tmpdir(), "app-identity-desktop-"));
+  try {
+    await mkdir(join(root, "Projects", "Inner"), { recursive: true });
+    await writeFile(join(root, "Projects", "Inner", "Tool.lnk"), buildShellLink({ target: "D:\\Tools\\tool.exe" }));
+    await writeFile(join(root, "desktop.ini"), "[.ShellClassInfo]");
+    await writeFile(join(root, "Roadmap.pdf"), "%PDF");
+    await writeFile(join(root, "This PC.lnk"), buildShellLink({ shellFolder: "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" }));
+    await writeFile(join(root, "Downloads.lnk"), buildShellLink({ target: "C:\\Windows\\explorer.exe", args: "shell:Downloads" }));
+    await writeFile(join(root, "Site.url"), "[InternetShortcut]\r\nURL=https://example.com/\r\n");
+    const report = await scanFolders([{ path: root, layout: "items" }], { USERPROFILE: "C:\\Users\\me", SystemRoot: "C:\\Windows" });
+    const types = Object.fromEntries(report.items.map((item) => [basename(item.file), item.type]));
+    assert.deepEqual(types, {
+      "Downloads.lnk": "folder/downloads",
+      Projects: "folder",
+      "Roadmap.pdf": "file/document",
+      "Site.url": "web",
+      "This PC.lnk": "place/computer"
+    });
+    assert.equal(report.launchable, 1);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

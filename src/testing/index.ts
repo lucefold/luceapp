@@ -1,8 +1,8 @@
 /**
  * Test support: writes synthetic [MS-SHLLINK] shortcut bytes with exactly the
  * structures `parseShellLink` reads (Unicode or ANSI LinkInfo, shell item ID
- * list with long names, relative path, arguments, AppUserModelID property
- * store).
+ * list with long names or a root shell folder, relative path, arguments,
+ * AppUserModelID property store).
  */
 
 const LINK_CLSID = [0x01, 0x14, 0x02, 0x00, 0x00, 0x00, 0x00, 0x00, 0xc0, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x46];
@@ -86,6 +86,14 @@ function volumeItem(drive: string): Uint8Array {
   return concat(u16(data.length + 2), data);
 }
 
+/** A root folder item (type 0x1F) naming a shell folder by CLSID (`{…}`). */
+function rootFolderItem(clsid: string): Uint8Array {
+  const bytes = Uint8Array.from(clsid.replace(/[{}-]/g, "").match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
+  const guid = concat(bytes.slice(0, 4).reverse(), bytes.slice(4, 6).reverse(), bytes.slice(6, 8).reverse(), bytes.slice(8));
+  const data = concat(Uint8Array.of(0x1f, 0x50), guid);
+  return concat(u16(data.length + 2), data);
+}
+
 function propertyStore(appId: string): Uint8Array {
   const rawValue = concat(u32(0), u32(5), new Uint8Array(1), u16(0x1f), u16(0), u32(appId.length + 1), utf16z(appId));
   const value = concat(rawValue, new Uint8Array((4 - (rawValue.length % 4)) % 4));
@@ -103,12 +111,14 @@ export interface ShellLinkFixture {
   args?: string;
   appId?: string;
   idList?: { drive: string; names: string[] };
+  /** An ID list that is a single root shell folder (`{…}` CLSID). */
+  shellFolder?: string;
 }
 
 /** The bytes of a `.lnk` file with the given parts. */
 export function buildShellLink(options: ShellLinkFixture): Uint8Array {
   let flags = 0x80;
-  if (options.idList) flags |= 0x1;
+  if (options.idList || options.shellFolder) flags |= 0x1;
   if (options.target) flags |= 0x2;
   if (options.relativePath) flags |= 0x8;
   if (options.args) flags |= 0x20;
@@ -119,6 +129,9 @@ export function buildShellLink(options: ShellLinkFixture): Uint8Array {
   const parts: Uint8Array[] = [header];
   if (options.idList) {
     const items = concat(volumeItem(options.idList.drive), ...options.idList.names.map(fileEntryItem), u16(0));
+    parts.push(u16(items.length), items);
+  } else if (options.shellFolder) {
+    const items = concat(rootFolderItem(options.shellFolder), u16(0));
     parts.push(u16(items.length), items);
   }
   if (options.target) parts.push(linkInfo(options.target, { unicode: options.ansiTarget !== true }));

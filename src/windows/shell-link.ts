@@ -17,6 +17,9 @@ export interface ShellLinkInfo {
   arguments?: string | undefined;
   /** AppUserModelID from the property store, or the AppsFolder item. */
   appUserModelId?: string | undefined;
+  /** CLSID (`{…}`, uppercase) of the shell folder a target without a
+   *  file-system path starts at: This PC, the Recycle Bin, Control Panel. */
+  shellFolderClsid?: string | undefined;
 }
 
 const HEADER_SIZE = 0x4c;
@@ -111,6 +114,7 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
 
   let idListAppId: string | undefined;
   let idListPath: string | undefined;
+  let rootClsid: string | undefined;
   if (flags & HAS_LINK_TARGET_ID_LIST) {
     const idListSize = reader.u16(offset);
     if (idListSize === null) return {};
@@ -120,6 +124,7 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
       idListAppId = findPackagedAppId(reader, offset + 2, idListSize);
     }
     idListPath = readIdListPath(reader, offset + 2, idListSize) ?? undefined;
+    rootClsid = readRootFolderClsid(reader, offset + 2, idListSize) ?? undefined;
     offset += 2 + idListSize;
   }
 
@@ -181,8 +186,31 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
     relativePath ??
     linkInfo?.path;
   if (targetPath !== undefined && targetPath.length > 0) info.targetPath = targetPath;
+  else if (rootClsid !== undefined && rootClsid !== APPS_FOLDER_CLSID_TEXT) info.shellFolderClsid = rootClsid;
   if (args !== undefined && args.length > 0) info.arguments = args;
   return finish(info, propertyAppId ?? idListAppId);
+}
+
+const APPS_FOLDER_CLSID_TEXT = "{4234D49B-0245-4DF3-B780-3893943456E1}";
+/** Shell item type of a root folder item: size(2) type(1) sort index(1) CLSID(16). */
+const ROOT_FOLDER_ITEM = 0x1f;
+
+/** The CLSID of the ID list's first item when it is a root folder item. */
+function readRootFolderClsid(reader: Reader, start: number, size: number): string | null {
+  const itemSize = reader.u16(start);
+  if (itemSize === null || itemSize < 20 || itemSize > size || reader.bytes[start + 2] !== ROOT_FOLDER_ITEM) return null;
+  return readGuid(reader, start + 4);
+}
+
+/** A little-endian GUID as `{XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX}`. */
+function readGuid(reader: Reader, offset: number): string | null {
+  const data1 = reader.u32(offset);
+  const data2 = reader.u16(offset + 4);
+  const data3 = reader.u16(offset + 6);
+  if (data1 === null || data2 === null || data3 === null || !reader.has(offset + 8, 8)) return null;
+  const hex = (value: number, digits: number): string => value.toString(16).padStart(digits, "0");
+  const tail = [...reader.bytes.subarray(offset + 8, offset + 16)].map((byte) => hex(byte, 2)).join("");
+  return `{${hex(data1, 8)}-${hex(data2, 4)}-${hex(data3, 4)}-${tail.slice(0, 4)}-${tail.slice(4)}}`.toUpperCase();
 }
 
 function finish(info: ShellLinkInfo, appUserModelId: string | undefined): ShellLinkInfo {

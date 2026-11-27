@@ -6,15 +6,22 @@ import { readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
 import { parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
 
 /** How an item reaches the program it opens, when not directly. */
-export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app" | "steam" | "mmc";
+export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app" | "steam" | "mmc" | "explorer";
 
 /** App evidence of one desktop item plus what it points at. */
 export interface WindowsItemEvidence extends AppEvidence {
   /** The shortcut target (environment variables expanded), a `file:` URL's
-   *  path, or the program itself. */
+   *  path, the program itself, or the path `explorer.exe` is asked to open. */
   readonly target?: string;
   /** The launcher that was unwrapped to reach the evidence. */
   readonly launcher?: WindowsLauncher;
+  /** The shell location the item opens by CLSID (`{…}`, uppercase): a
+   *  shortcut whose ID list starts at This PC, the Recycle Bin, …, or
+   *  `explorer.exe shell:::{…}`. */
+  readonly shellClsid?: string;
+  /** The known folder the item opens by canonical name (`explorer.exe
+   *  shell:Downloads`). */
+  readonly shellName?: string;
 }
 
 interface EvidenceParts {
@@ -25,6 +32,8 @@ interface EvidenceParts {
   aumids?: readonly string[];
   paths?: readonly string[];
   exeNames?: readonly string[];
+  shellClsid?: string | undefined;
+  shellName?: string | undefined;
 }
 
 function evidence(parts: EvidenceParts): WindowsItemEvidence {
@@ -36,6 +45,8 @@ function evidence(parts: EvidenceParts): WindowsItemEvidence {
   if (parts.exeNames && parts.exeNames.length > 0) result.exeNames = parts.exeNames;
   if (parts.urls && parts.urls.length > 0) result.urls = parts.urls;
   if (parts.arguments !== undefined && parts.arguments.trim().length > 0) result.arguments = parts.arguments.trim();
+  if (parts.shellClsid !== undefined) result.shellClsid = parts.shellClsid;
+  if (parts.shellName !== undefined) result.shellName = parts.shellName;
   return result;
 }
 
@@ -52,23 +63,59 @@ const STEAM_APPLAUNCH = /(?:^|\s)-applaunch\s+(\d+)/i;
 const STEAM_URL_ARGUMENT = /steam:\/\/[^\s"]+/i;
 /** Browsers whose shortcuts open installed web apps (besides `*_proxy.exe`). */
 const WEB_APP_HOSTS: ReadonlySet<string> = new Set(["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "opera.exe", "thorium.exe"]);
+/** A leading `explorer.exe` switch (`/e,`, `/n,`, `/root,`, `/select,`). */
+const EXPLORER_SWITCH = /^\/[a-z]+(?:,|\s+|$)/i;
+/** `::{CLSID}` or `shell:::{CLSID}`, possibly nested (`::{A}\::{B}`: the last one). */
+const SHELL_CLSID_LOCATION = /^(?:shell:)?::\{[^}]*\}(?:\\::\{[^}]*\})*$/i;
+const LAST_CLSID = /\{([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\}$/i;
+/** `shell:<Known folder canonical name>`, with no sub-path. */
+const SHELL_NAME_LOCATION = /^shell:([^\\/:]+)$/i;
+/** A URI with a scheme of two or more characters (a drive letter is one). */
+const URI_LOCATION = /^[a-z][a-z0-9+.-]+:/i;
 
 function isWebAppHost(exe: string): boolean {
   return WEB_APP_HOSTS.has(exe) || exe.endsWith("_proxy.exe");
+}
+
+/** What `explorer.exe <arguments>` is asked to open, without its switches;
+ *  null when it opens File Explorer itself. */
+function explorerLocation(args: string): string | null {
+  let rest = args.trim();
+  for (let match = EXPLORER_SWITCH.exec(rest); match; match = EXPLORER_SWITCH.exec(rest)) rest = rest.slice(match[0].length).trimStart();
+  rest = rest.replace(/^"([^"]*)"$/, "$1").trim();
+  return rest.length > 0 ? rest : null;
+}
+
+/** Evidence of `explorer.exe <location>`: the location, never File Explorer. */
+function explorerEvidence(location: string, aumids: readonly string[], environment: WindowsEnvironment): WindowsItemEvidence {
+  const launcher = "explorer";
+  if (SHELL_CLSID_LOCATION.test(location)) {
+    const clsid = LAST_CLSID.exec(location)?.[1];
+    return evidence({ launcher, aumids, shellClsid: clsid === undefined ? undefined : `{${clsid.toUpperCase()}}` });
+  }
+  const shellName = SHELL_NAME_LOCATION.exec(location)?.[1];
+  if (shellName !== undefined) return evidence({ launcher, aumids, shellName });
+  if (URI_LOCATION.test(location) && !/^shell:/i.test(location)) return evidence({ launcher, aumids, urls: [location] });
+  const opened = expandEnvironmentPath(location, environment);
+  return evidence({ target: opened, launcher, aumids, paths: programPathForms(opened, environment), exeNames: [exeNameKey(opened)] });
 }
 
 /**
  * Evidence of a shortcut. Launchers are unwrapped so the evidence names the
  * program the user means: Squirrel shortcuts name the started executable
  * first (then `Update.exe`); AppsFolder shortcuts through `explorer.exe`
- * carry the app's AUMID and no File Explorer identity; Chromium-family
+ * carry the app's AUMID and no File Explorer identity, and so does any other
+ * `explorer.exe <location>` shortcut, which carries the location it opens (a
+ * shell CLSID, a `shell:` known folder name, a URI, or a path); Chromium-family
  * web-app shortcuts (`--app-id=`) carry no browser identity, so a web app
  * never resolves to its browser; Steam shortcuts that launch a game through
  * `steam.exe` carry the game's `steam://rungameid/` URL and no Steam identity;
  * `mmc.exe <console>.msc` names the console first. Other shortcuts keep their
  * arguments, which `windows-exe` `args` conditions match (what a generic host
  * such as `pythonw.exe` or `cmd.exe` runs). Environment variables in the
- * target (`%comspec%`) are expanded before its file name is taken.
+ * target (`%comspec%`) are expanded before its file name is taken. A
+ * shortcut without a file-system target keeps the shell folder its ID list
+ * starts at (`shellClsid`).
  */
 export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnvironment): WindowsItemEvidence {
   const target = link.targetPath === undefined ? undefined : expandEnvironmentPath(link.targetPath, environment);
@@ -81,6 +128,8 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
     const aumid = appsFolder[1].replace(/^"|"$/g, "");
     return evidence({ target, launcher: "apps-folder", aumids: [...aumids, aumid] });
   }
+  const explorerOpens = exe === "explorer.exe" ? explorerLocation(args) : null;
+  if (explorerOpens !== null) return explorerEvidence(explorerOpens, aumids, environment);
   if (isWebAppHost(exe) && WEB_APP_ARGUMENT.test(args)) return evidence({ target, launcher: "web-app", aumids });
   if (exe === "steam.exe") {
     const appLaunch = STEAM_APPLAUNCH.exec(args)?.[1];
@@ -103,7 +152,7 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
     const exeNames = exe.length > 0 && exe !== startedExe ? [startedExe, exe] : [startedExe];
     return evidence({ target, launcher: "squirrel", aumids, paths, exeNames });
   }
-  return evidence({ target, aumids, paths, exeNames: exe.length > 0 ? [exe] : [], arguments: args });
+  return evidence({ target, aumids, paths, exeNames: exe.length > 0 ? [exe] : [], arguments: args, shellClsid: link.shellFolderClsid });
 }
 
 /** Evidence of a program file itself. */
