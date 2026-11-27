@@ -50,9 +50,11 @@ describe("keys", () => {
 
 describe("validateAppRecords", () => {
   const today = "2026-11-27";
+  const now = new Date();
+  const actualToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
   it("accepts the bundled dataset", () => {
-    expect(validateAppRecords(APP_RECORDS, { today })).toEqual([]);
+    expect(validateAppRecords(APP_RECORDS, { today: actualToday })).toEqual([]);
   });
 
   it("reports duplicate ids and aliases, bad variants, and provenance problems", () => {

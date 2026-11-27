@@ -13,13 +13,16 @@
     "android": [
       "com.android.chrome"
     ],
+    "ios": [
+      "535886823"
+    ],
     "xref": {
       "winget": [
         "Google.Chrome"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Edge",
@@ -38,13 +41,16 @@
       "com.microsoft.emmx.beta",
       "com.microsoft.emmx.canary"
     ],
+    "ios": [
+      "1288723196"
+    ],
     "xref": {
       "winget": [
         "Microsoft.Edge"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Mozilla.Firefox",
@@ -52,10 +58,17 @@
     "windows": {
       "exe": [
         "firefox.exe"
+      ],
+      "msix": [
+        "mozilla.mozillafirefox_gmpnhwe7bv608",
+        "mozilla.mozillafirefox_jag0gd4e3s9p2"
       ]
     },
     "android": [
       "org.mozilla.firefox"
+    ],
+    "ios": [
+      "989804926"
     ],
     "xref": {
       "winget": [
@@ -63,7 +76,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Brave.Brave",
@@ -76,13 +89,16 @@
     "android": [
       "com.brave.browser"
     ],
+    "ios": [
+      "1052879175"
+    ],
     "xref": {
       "winget": [
         "Brave.Brave"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Opera.Opera",
@@ -95,13 +111,16 @@
     "android": [
       "com.opera.browser"
     ],
+    "ios": [
+      "1411869974"
+    ],
     "xref": {
       "winget": [
         "Opera.Opera"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Opera.OperaGX",
@@ -114,13 +133,16 @@
     "android": [
       "com.opera.gx"
     ],
+    "ios": [
+      "1559740799"
+    ],
     "xref": {
       "winget": [
         "Opera.OperaGX"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Vivaldi.Vivaldi",
@@ -133,13 +155,16 @@
     "android": [
       "com.vivaldi.browser"
     ],
+    "ios": [
+      "1633234600"
+    ],
     "xref": {
       "winget": [
         "Vivaldi.Vivaldi"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "TheBrowserCompany.Arc",
@@ -155,13 +180,16 @@
     "android": [
       "company.thebrowser.arc"
     ],
+    "ios": [
+      "6472513080"
+    ],
     "xref": {
       "winget": [
         "TheBrowserCompany.Arc"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.QQBrowser",
@@ -174,13 +202,16 @@
     "android": [
       "com.tencent.mtt"
     ],
+    "ios": [
+      "370139302"
+    ],
     "xref": {
       "winget": [
         "Tencent.QQBrowser"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Alibaba.Quark",
@@ -213,6 +244,12 @@
     "android": [
       "com.tencent.mm"
     ],
+    "ios": [
+      "414478124"
+    ],
+    "macos": [
+      "com.tencent.xinWeChat"
+    ],
     "xref": {
       "winget": [
         "Tencent.WeChat",
@@ -220,7 +257,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.QQ",
@@ -236,13 +273,19 @@
     "android": [
       "com.tencent.mobileqq"
     ],
+    "ios": [
+      "444934666"
+    ],
+    "macos": [
+      "com.tencent.qq"
+    ],
     "xref": {
       "winget": [
         "Tencent.QQ.NT"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.TIM",
@@ -255,13 +298,16 @@
     "android": [
       "com.tencent.tim"
     ],
+    "ios": [
+      "1175213887"
+    ],
     "xref": {
       "winget": [
         "Tencent.TIM"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.WeCom",
@@ -274,13 +320,19 @@
     "android": [
       "com.tencent.wework"
     ],
+    "ios": [
+      "1087897068"
+    ],
+    "macos": [
+      "com.tencent.WeWorkMac"
+    ],
     "xref": {
       "winget": [
         "Tencent.WeCom"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Alibaba.DingTalk",
@@ -294,6 +346,12 @@
     "android": [
       "com.alibaba.android.rimet"
     ],
+    "ios": [
+      "930368978"
+    ],
+    "macos": [
+      "5ZSL2CJU2T.com.dingtalk.mac"
+    ],
     "xref": {
       "winget": [
         "Alibaba.DingTalk.Mainland",
@@ -301,7 +359,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ByteDance.Feishu",
@@ -318,6 +376,12 @@
     "android": [
       "com.ss.android.lark"
     ],
+    "ios": [
+      "1401729613"
+    ],
+    "macos": [
+      "com.bytedance.macos.feishu"
+    ],
     "xref": {
       "winget": [
         "ByteDance.Feishu",
@@ -325,7 +389,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.TencentMeeting",
@@ -338,13 +402,19 @@
     "android": [
       "com.tencent.wemeet.app"
     ],
+    "ios": [
+      "1484048379"
+    ],
+    "macos": [
+      "com.tencent.meeting"
+    ],
     "xref": {
       "winget": [
         "Tencent.TencentMeeting"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Zoom.Zoom",
@@ -357,13 +427,16 @@
     "android": [
       "us.zoom.videomeetings"
     ],
+    "ios": [
+      "546505307"
+    ],
     "xref": {
       "winget": [
         "Zoom.Zoom"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Teams",
@@ -380,13 +453,16 @@
     "android": [
       "com.microsoft.teams"
     ],
+    "ios": [
+      "1113153706"
+    ],
     "xref": {
       "winget": [
         "Microsoft.Teams"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Skype",
@@ -413,13 +489,19 @@
     "android": [
       "org.telegram.messenger"
     ],
+    "ios": [
+      "686449807"
+    ],
+    "macos": [
+      "ru.keepcoder.Telegram"
+    ],
     "xref": {
       "winget": [
         "Telegram.TelegramDesktop"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Discord.Discord",
@@ -432,13 +514,16 @@
     "android": [
       "com.discord"
     ],
+    "ios": [
+      "985746746"
+    ],
     "xref": {
       "winget": [
         "Discord.Discord"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "SlackTechnologies.Slack",
@@ -446,10 +531,19 @@
     "windows": {
       "exe": [
         "slack.exe"
+      ],
+      "msix": [
+        "com.tinyspeck.slackdesktop_8yrtsj140pw4g"
       ]
     },
     "android": [
       "com.Slack"
+    ],
+    "ios": [
+      "618783545"
+    ],
+    "macos": [
+      "com.tinyspeck.slackmacgap"
     ],
     "xref": {
       "winget": [
@@ -457,7 +551,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "WhatsApp.WhatsApp",
@@ -473,8 +567,14 @@
     "android": [
       "com.whatsapp"
     ],
+    "ios": [
+      "310633997"
+    ],
+    "macos": [
+      "net.whatsapp.WhatsApp"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "OpenWhisperSystems.Signal",
@@ -487,13 +587,16 @@
     "android": [
       "org.thoughtcrime.securesms"
     ],
+    "ios": [
+      "874139669"
+    ],
     "xref": {
       "winget": [
         "OpenWhisperSystems.Signal"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "LINE.LINE",
@@ -506,8 +609,11 @@
     "android": [
       "jp.naver.line.android"
     ],
+    "macos": [
+      "jp.naver.line.mac"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Kakao.KakaoTalk",
@@ -520,13 +626,19 @@
     "android": [
       "com.kakao.talk"
     ],
+    "ios": [
+      "362057947"
+    ],
+    "macos": [
+      "com.kakao.KakaoTalkMac"
+    ],
     "xref": {
       "winget": [
         "Kakao.KakaoTalk"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "NetEase.MailMaster",
@@ -542,13 +654,19 @@
     "android": [
       "com.netease.mail"
     ],
+    "ios": [
+      "897003024"
+    ],
+    "macos": [
+      "com.netease.macmail"
+    ],
     "xref": {
       "winget": [
         "NetEase.MailMaster"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Outlook",
@@ -565,13 +683,19 @@
     "android": [
       "com.microsoft.office.outlook"
     ],
+    "ios": [
+      "951937596"
+    ],
+    "macos": [
+      "com.microsoft.Outlook"
+    ],
     "xref": {
       "winget": [
         "Microsoft.Outlook"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Mozilla.Thunderbird",
@@ -607,13 +731,16 @@
     "android": [
       "com.spotify.music"
     ],
+    "ios": [
+      "324684580"
+    ],
     "xref": {
       "winget": [
         "Spotify.Spotify"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "NetEase.CloudMusic",
@@ -626,13 +753,19 @@
     "android": [
       "com.netease.cloudmusic"
     ],
+    "ios": [
+      "590338362"
+    ],
+    "macos": [
+      "com.netease.163music"
+    ],
     "xref": {
       "winget": [
         "NetEase.CloudMusic"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.QQMusic",
@@ -645,13 +778,16 @@
     "android": [
       "com.tencent.qqmusic"
     ],
+    "macos": [
+      "com.tencent.QQMusicMac"
+    ],
     "xref": {
       "winget": [
         "Tencent.QQMusic"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KuGou.KuGouMusic",
@@ -664,8 +800,14 @@
     "android": [
       "com.kugou.android"
     ],
+    "ios": [
+      "472208016"
+    ],
+    "macos": [
+      "com.kugou.mac.Music"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Kuwo.KuwoMusic",
@@ -678,8 +820,14 @@
     "android": [
       "cn.kuwo.player"
     ],
+    "ios": [
+      "588673713"
+    ],
+    "macos": [
+      "com.wenyu.kwplayermac"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Apple.iTunes",
@@ -692,13 +840,16 @@
     "android": [
       "com.apple.android.music"
     ],
+    "ios": [
+      "1108187390"
+    ],
     "xref": {
       "winget": [
         "Apple.iTunes"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "PeterPawlowski.foobar2000",
@@ -711,13 +862,16 @@
     "android": [
       "com.foobar2000.foobar2000"
     ],
+    "ios": [
+      "1072807669"
+    ],
     "xref": {
       "winget": [
         "PeterPawlowski.foobar2000"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "VideoLAN.VLC",
@@ -730,13 +884,16 @@
     "android": [
       "org.videolan.vlc"
     ],
+    "ios": [
+      "650377962"
+    ],
     "xref": {
       "winget": [
         "VideoLAN.VLC"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Bilibili.Bilibili",
@@ -773,13 +930,19 @@
     "android": [
       "com.qiyi.video"
     ],
+    "ios": [
+      "1461999674"
+    ],
+    "macos": [
+      "com.iqiyi.player"
+    ],
     "xref": {
       "winget": [
         "iQIYI.iQIYI"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Tencent.TencentVideo",
@@ -792,13 +955,19 @@
     "android": [
       "com.tencent.qqlive"
     ],
+    "ios": [
+      "458318329"
+    ],
+    "macos": [
+      "com.tencent.tenvideo"
+    ],
     "xref": {
       "winget": [
         "Tencent.TencentVideo"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Netflix.Netflix",
@@ -814,8 +983,11 @@
     "android": [
       "com.netflix.mediaclient"
     ],
+    "ios": [
+      "363590051"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ByteDance.CapCut",
@@ -833,13 +1005,19 @@
       "com.lemon.lvoverseas",
       "com.lemon.lv"
     ],
+    "ios": [
+      "1500855883"
+    ],
+    "macos": [
+      "com.lemon.lvoverseas"
+    ],
     "xref": {
       "winget": [
         "ByteDance.CapCut"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ByteDance.Douyin",
@@ -852,13 +1030,19 @@
     "android": [
       "com.ss.android.ugc.aweme"
     ],
+    "ios": [
+      "1142110895"
+    ],
+    "macos": [
+      "com.bytedance.douyin.desktop"
+    ],
     "xref": {
       "winget": [
         "ByteDance.Douyin"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Valve.Steam",
@@ -871,13 +1055,16 @@
     "android": [
       "com.valvesoftware.android.steam.community"
     ],
+    "ios": [
+      "495369748"
+    ],
     "xref": {
       "winget": [
         "Valve.Steam"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "EpicGames.EpicGamesLauncher",
@@ -890,13 +1077,16 @@
     "android": [
       "com.epicgames.portal"
     ],
+    "ios": [
+      "6480077263"
+    ],
     "xref": {
       "winget": [
         "EpicGames.EpicGamesLauncher"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Blizzard.BattleNet",
@@ -910,13 +1100,16 @@
     "android": [
       "com.blizzard.messenger"
     ],
+    "ios": [
+      "1241040030"
+    ],
     "xref": {
       "winget": [
         "Blizzard.BattleNet"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Xbox",
@@ -929,8 +1122,11 @@
     "android": [
       "com.microsoft.xboxone.smartglass"
     ],
+    "ios": [
+      "736179781"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Mojang.MinecraftLauncher",
@@ -943,13 +1139,16 @@
     "android": [
       "com.mojang.minecraftpe"
     ],
+    "ios": [
+      "479516143"
+    ],
     "xref": {
       "winget": [
         "Mojang.MinecraftLauncher"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Roblox.Roblox",
@@ -963,13 +1162,16 @@
     "android": [
       "com.roblox.client"
     ],
+    "ios": [
+      "431946152"
+    ],
     "xref": {
       "winget": [
         "Roblox.Roblox"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "HoYoverse.GenshinImpact",
@@ -984,8 +1186,11 @@
       "com.miHoYo.GenshinImpact",
       "com.miHoYo.Yuanshen"
     ],
+    "ios": [
+      "1517783697"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "HoYoverse.StarRail",
@@ -999,8 +1204,11 @@
       "com.HoYoverse.hkrpgoversea",
       "com.miHoYo.hkrpg"
     ],
+    "ios": [
+      "1599719154"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "NetEase.UU",
@@ -1026,10 +1234,16 @@
       ],
       "aumid": [
         "com.electron.notion"
+      ],
+      "msix": [
+        "com.notion.app.desktop.notion_87smfmv0eebam"
       ]
     },
     "android": [
       "notion.id"
+    ],
+    "ios": [
+      "1232780281"
     ],
     "xref": {
       "winget": [
@@ -1037,7 +1251,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Obsidian.Obsidian",
@@ -1053,13 +1267,16 @@
     "android": [
       "md.obsidian"
     ],
+    "ios": [
+      "1557175442"
+    ],
     "xref": {
       "winget": [
         "Obsidian.Obsidian"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Evernote.Evernote",
@@ -1072,13 +1289,19 @@
     "android": [
       "com.evernote"
     ],
+    "ios": [
+      "281796108"
+    ],
+    "macos": [
+      "com.evernote.Evernote"
+    ],
     "xref": {
       "winget": [
         "Evernote.Evernote"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.OneNote",
@@ -1094,8 +1317,14 @@
     "android": [
       "com.microsoft.office.onenote"
     ],
+    "ios": [
+      "410395246"
+    ],
+    "macos": [
+      "com.microsoft.onenote.mac"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Word",
@@ -1111,8 +1340,14 @@
     "android": [
       "com.microsoft.office.word"
     ],
+    "ios": [
+      "586447913"
+    ],
+    "macos": [
+      "com.microsoft.Word"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Excel",
@@ -1128,8 +1363,14 @@
     "android": [
       "com.microsoft.office.excel"
     ],
+    "ios": [
+      "586683407"
+    ],
+    "macos": [
+      "com.microsoft.Excel"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.PowerPoint",
@@ -1145,8 +1386,14 @@
     "android": [
       "com.microsoft.office.powerpoint"
     ],
+    "ios": [
+      "586449534"
+    ],
+    "macos": [
+      "com.microsoft.Powerpoint"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.OneDrive",
@@ -1162,13 +1409,19 @@
     "android": [
       "com.microsoft.skydrive"
     ],
+    "ios": [
+      "477537958"
+    ],
+    "macos": [
+      "com.microsoft.OneDrive-mac"
+    ],
     "xref": {
       "winget": [
         "Microsoft.OneDrive"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.ToDo",
@@ -1181,8 +1434,14 @@
     "android": [
       "com.microsoft.todos"
     ],
+    "ios": [
+      "1212616790"
+    ],
+    "macos": [
+      "com.microsoft.to-do-mac"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Kingsoft.WPSOffice",
@@ -1198,6 +1457,12 @@
       "cn.wps.moffice_eng",
       "cn.wps.moffice_i18n"
     ],
+    "ios": [
+      "1491101673"
+    ],
+    "macos": [
+      "com.kingsoft.wpsoffice.mac.global"
+    ],
     "xref": {
       "winget": [
         "Kingsoft.WPSOffice",
@@ -1205,7 +1470,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Doist.Todoist",
@@ -1221,13 +1486,19 @@
     "android": [
       "com.todoist"
     ],
+    "ios": [
+      "572688855"
+    ],
+    "macos": [
+      "com.todoist.mac.Todoist"
+    ],
     "xref": {
       "winget": [
         "Doist.Todoist"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-27"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Appest.TickTick",
@@ -1240,13 +1511,19 @@
     "android": [
       "com.ticktick.task"
     ],
+    "ios": [
+      "626144601"
+    ],
+    "macos": [
+      "com.TickTick.task.mac"
+    ],
     "xref": {
       "winget": [
         "Appest.TickTick"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Joplin.Joplin",
@@ -1259,13 +1536,16 @@
     "android": [
       "net.cozic.joplin"
     ],
+    "ios": [
+      "1315599797"
+    ],
     "xref": {
       "winget": [
         "Joplin.Joplin"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Logseq.Logseq",
@@ -1278,13 +1558,16 @@
     "android": [
       "com.logseq.app"
     ],
+    "ios": [
+      "1601013908"
+    ],
     "xref": {
       "winget": [
         "Logseq.Logseq"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Xmind.Xmind",
@@ -1297,13 +1580,19 @@
     "android": [
       "net.xmind.doughnut"
     ],
+    "ios": [
+      "1286983622"
+    ],
+    "macos": [
+      "net.xmind.vana.app"
+    ],
     "xref": {
       "winget": [
         "Xmind.Xmind"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Anki.Anki",
@@ -1316,13 +1605,16 @@
     "android": [
       "com.ichi2.anki"
     ],
+    "ios": [
+      "373493387"
+    ],
     "xref": {
       "winget": [
         "Anki.Anki"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "DigitalScholar.Zotero",
@@ -1335,13 +1627,16 @@
     "android": [
       "org.zotero.android"
     ],
+    "ios": [
+      "1513554812"
+    ],
     "xref": {
       "winget": [
         "DigitalScholar.Zotero"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Atlassian.Trello",
@@ -1354,8 +1649,14 @@
     "android": [
       "com.trello"
     ],
+    "ios": [
+      "461504587"
+    ],
+    "macos": [
+      "com.atlassian.trello"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Adobe.Acrobat",
@@ -1370,6 +1671,9 @@
     "android": [
       "com.adobe.reader"
     ],
+    "ios": [
+      "469337564"
+    ],
     "xref": {
       "winget": [
         "Adobe.Acrobat.Pro",
@@ -1377,7 +1681,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Adobe.Photoshop",
@@ -1391,8 +1695,11 @@
       "com.adobe.photoshop.retail",
       "com.adobe.psmobile"
     ],
+    "ios": [
+      "1457771281"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Adobe.Lightroom",
@@ -1405,8 +1712,14 @@
     "android": [
       "com.adobe.lrmobile"
     ],
+    "ios": [
+      "878783582"
+    ],
+    "macos": [
+      "com.adobe.mas.lightroomCC"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Figma.Figma",
@@ -1419,13 +1732,16 @@
     "android": [
       "com.figma.mirror"
     ],
+    "ios": [
+      "1152747299"
+    ],
     "xref": {
       "winget": [
         "Figma.Figma"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Canva.Canva",
@@ -1438,13 +1754,19 @@
     "android": [
       "com.canva.editor"
     ],
+    "ios": [
+      "897446215"
+    ],
+    "macos": [
+      "com.canva.canvaeditor"
+    ],
     "xref": {
       "winget": [
         "Canva.Canva"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KDE.Krita",
@@ -1476,13 +1798,19 @@
     "android": [
       "com.youdao.dict"
     ],
+    "ios": [
+      "353115739"
+    ],
+    "macos": [
+      "com.youdao.YoudaoDict"
+    ],
     "xref": {
       "winget": [
         "Youdao.YoudaoTranslate"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "DeepL.DeepL",
@@ -1495,13 +1823,16 @@
     "android": [
       "com.deepl.mobiletranslator"
     ],
+    "ios": [
+      "1552407475"
+    ],
     "xref": {
       "winget": [
         "DeepL.DeepL"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "MathWorks.MATLAB",
@@ -1514,8 +1845,11 @@
     "android": [
       "com.mathworks.matlabmobile"
     ],
+    "ios": [
+      "370976661"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "OpenAI.ChatGPT",
@@ -1531,13 +1865,16 @@
     "android": [
       "com.openai.chatgpt"
     ],
+    "ios": [
+      "6448311069"
+    ],
     "xref": {
       "winget": [
         "OpenAI.ChatGPT"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Anthropic.Claude",
@@ -1545,10 +1882,16 @@
     "windows": {
       "exe": [
         "claude.exe"
+      ],
+      "msix": [
+        "claude_pzs8sxrjxfjjc"
       ]
     },
     "android": [
       "com.anthropic.claude"
+    ],
+    "ios": [
+      "6473753684"
     ],
     "xref": {
       "winget": [
@@ -1556,7 +1899,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "MoonshotAI.Kimi",
@@ -1569,13 +1912,16 @@
     "android": [
       "com.moonshot.kimichat"
     ],
+    "ios": [
+      "6474233312"
+    ],
     "xref": {
       "winget": [
         "MoonshotAI.Kimi"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ByteDance.Doubao",
@@ -1588,13 +1934,19 @@
     "android": [
       "com.larus.nova"
     ],
+    "ios": [
+      "6459478672"
+    ],
+    "macos": [
+      "com.bot.neotix.doubao"
+    ],
     "xref": {
       "winget": [
         "ByteDance.Doubao"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Copilot",
@@ -1626,13 +1978,19 @@
     "android": [
       "com.baidu.netdisk"
     ],
+    "ios": [
+      "547166701"
+    ],
+    "macos": [
+      "com.baidu.netdisk"
+    ],
     "xref": {
       "winget": [
         "Baidu.BaiduNetdisk"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Alibaba.AliyunDrive",
@@ -1660,13 +2018,16 @@
     "android": [
       "com.google.android.apps.docs"
     ],
+    "ios": [
+      "507874739"
+    ],
     "xref": {
       "winget": [
         "Google.GoogleDrive"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Dropbox.Dropbox",
@@ -1679,13 +2040,16 @@
     "android": [
       "com.dropbox.android"
     ],
+    "ios": [
+      "327630330"
+    ],
     "xref": {
       "winget": [
         "Dropbox.Dropbox"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Thunder.Thunder",
@@ -1713,10 +2077,20 @@
       "exe": [
         "localsend_app.exe",
         "localsend.exe"
+      ],
+      "msix": [
+        "11157tiendonam.localsend_g71aj367vb7ze",
+        "11157tiendonam.localsend_cymqhak3908kp"
       ]
     },
     "android": [
       "org.localsend.localsend_app"
+    ],
+    "ios": [
+      "1661733229"
+    ],
+    "macos": [
+      "org.localsend.localsendApp"
     ],
     "xref": {
       "winget": [
@@ -1724,7 +2098,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Youqu.ToDesk",
@@ -1737,13 +2111,16 @@
     "android": [
       "youqu.android.todesk"
     ],
+    "ios": [
+      "1519407428"
+    ],
     "xref": {
       "winget": [
         "Youqu.ToDesk"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "TeamViewer.TeamViewer",
@@ -1756,13 +2133,16 @@
     "android": [
       "com.teamviewer.teamviewer.market.mobile"
     ],
+    "ios": [
+      "692035811"
+    ],
     "xref": {
       "winget": [
         "TeamViewer.TeamViewer"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "AnyDesk.AnyDesk",
@@ -1775,13 +2155,16 @@
     "android": [
       "com.anydesk.anydeskandroid"
     ],
+    "ios": [
+      "1176131273"
+    ],
     "xref": {
       "winget": [
         "AnyDesk.AnyDesk"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Oray.SunLogin",
@@ -1794,8 +2177,11 @@
     "android": [
       "com.oray.sunlogin"
     ],
+    "ios": [
+      "551941458"
+    ],
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Termius.Termius",
@@ -1808,13 +2194,19 @@
     "android": [
       "com.server.auditor.ssh.client"
     ],
+    "ios": [
+      "549039908"
+    ],
+    "macos": [
+      "com.termius.mac"
+    ],
     "xref": {
       "winget": [
         "Termius.Termius"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Clash.Clash",
@@ -1862,10 +2254,19 @@
     "windows": {
       "exe": [
         "bitwarden.exe"
+      ],
+      "msix": [
+        "8bitsolutionsllc.bitwardendesktop_jhp7wx9v9pf64"
       ]
     },
     "android": [
       "com.x8bit.bitwarden"
+    ],
+    "ios": [
+      "1137397744"
+    ],
+    "macos": [
+      "com.bitwarden.desktop"
     ],
     "xref": {
       "winget": [
@@ -1873,7 +2274,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "AgileBits.1Password",
@@ -1881,11 +2282,20 @@
     "windows": {
       "exe": [
         "1password.exe"
+      ],
+      "msix": [
+        "agilebits.1password_amwd9z03whsfe"
       ]
     },
     "android": [
       "com.onepassword.android",
       "com.agilebits.onepassword"
+    ],
+    "ios": [
+      "1511601750"
+    ],
+    "macos": [
+      "com.agilebits.onepassword7"
     ],
     "xref": {
       "winget": [
@@ -1893,7 +2303,7 @@
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KeePassXCTeam.KeePassXC",
@@ -1926,13 +2336,16 @@
     "android": [
       "ch.protonvpn.android"
     ],
+    "ios": [
+      "1437005085"
+    ],
     "xref": {
       "winget": [
         "Proton.ProtonVPN"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Google.Earth",
@@ -1945,13 +2358,16 @@
     "android": [
       "com.google.earth"
     ],
+    "ios": [
+      "293622097"
+    ],
     "xref": {
       "winget": [
         "Google.EarthPro"
       ]
     },
     "source": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Calculator",
@@ -2071,13 +2487,19 @@
     "android": [
       "com.amazon.kindle"
     ],
+    "ios": [
+      "302584613"
+    ],
+    "macos": [
+      "com.amazon.Lassen"
+    ],
     "xref": {
       "winget": [
         "Amazon.Kindle"
       ]
     },
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "UCWeb.UCBrowser",
@@ -2091,8 +2513,11 @@
       "com.UCMobile.intl",
       "com.uc.browser"
     ],
+    "ios": [
+      "1048518592"
+    ],
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Instagram.Instagram",
@@ -2105,8 +2530,11 @@
     "android": [
       "com.instagram.android"
     ],
+    "ios": [
+      "389801252"
+    ],
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "XCorp.X",
@@ -2119,8 +2547,11 @@
     "android": [
       "com.twitter.android"
     ],
+    "ios": [
+      "333903271"
+    ],
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.Microsoft365",
@@ -2148,8 +2579,11 @@
     "android": [
       "com.hulu.plus"
     ],
+    "ios": [
+      "376510438"
+    ],
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Bandcamp.Bandcamp",
@@ -2162,8 +2596,11 @@
     "android": [
       "com.bandcamp.android"
     ],
+    "ios": [
+      "706408639"
+    ],
     "source": "legacy-sapphire",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "amir1376.ABDownloadManager",
@@ -2195,13 +2632,16 @@
     "android": [
       "app.affine.pro"
     ],
+    "ios": [
+      "6736937980"
+    ],
     "xref": {
       "winget": [
         "ToEverything.AFFiNE"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "FinalWire.AIDA64",
@@ -2214,6 +2654,9 @@
     "android": [
       "com.finalwire.aida64"
     ],
+    "ios": [
+      "979579523"
+    ],
     "xref": {
       "winget": [
         "FinalWire.AIDA64.Extreme",
@@ -2222,7 +2665,7 @@
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "AIMP.AIMP",
@@ -2254,13 +2697,16 @@
     "android": [
       "com.sand.airdroid"
     ],
+    "ios": [
+      "1194539178"
+    ],
     "xref": {
       "winget": [
         "AirDroid.AirDroid"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Anxcye.AnxReader",
@@ -2273,13 +2719,19 @@
     "android": [
       "com.anxcye.anx_reader"
     ],
+    "ios": [
+      "6743196413"
+    ],
+    "macos": [
+      "com.anxcye.anxReader"
+    ],
     "xref": {
       "winget": [
         "Anxcye.AnxReader"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "MintplexLabs.AnythingLLM",
@@ -2306,13 +2758,16 @@
     "android": [
       "io.anytype.app"
     ],
+    "ios": [
+      "6449487029"
+    ],
     "xref": {
       "winget": [
         "AnyAssociation.Anytype"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "RadolynLabs.AyuGram",
@@ -2344,13 +2799,16 @@
     "android": [
       "com.basecamp.bc3"
     ],
+    "ios": [
+      "1015603248"
+    ],
     "xref": {
       "winget": [
         "37signals.Basecamp"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Beeper.Beeper",
@@ -2363,13 +2821,16 @@
     "android": [
       "com.beeper.android"
     ],
+    "ios": [
+      "6499013100"
+    ],
     "xref": {
       "winget": [
         "Beeper.Beeper"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "BinanceTech.Binance",
@@ -2402,13 +2863,19 @@
     "android": [
       "com.cakewallet.cake_wallet"
     ],
+    "ios": [
+      "1334702542"
+    ],
+    "macos": [
+      "com.fotolockr.cakewallet"
+    ],
     "xref": {
       "winget": [
         "CakeWallet.CakeWallet"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Celestia.Celestia",
@@ -2421,13 +2888,19 @@
     "android": [
       "space.celestia.mobilecelestia"
     ],
+    "ios": [
+      "1500434829"
+    ],
+    "macos": [
+      "space.celestia.MobileCelestia"
+    ],
     "xref": {
       "winget": [
         "Celestia.Celestia"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Cemu.Cemu",
@@ -2459,13 +2932,16 @@
     "android": [
       "com.cisco.wx2.android"
     ],
+    "ios": [
+      "833967564"
+    ],
     "xref": {
       "winget": [
         "Cisco.Webex"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "CPUID.CPU-Z",
@@ -2500,13 +2976,16 @@
       "org.cryptomator",
       "org.cryptomator.lite"
     ],
+    "ios": [
+      "1560822163"
+    ],
     "xref": {
       "winget": [
         "Cryptomator.Cryptomator"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "DeltaChat.DeltaChat",
@@ -2520,13 +2999,19 @@
       "chat.delta",
       "com.b44t.messenger"
     ],
+    "ios": [
+      "1459523234"
+    ],
+    "macos": [
+      "chat.delta.desktop.electron"
+    ],
     "xref": {
       "winget": [
         "DeltaChat.DeltaChat"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "dev47apps.DroidCam",
@@ -2539,13 +3024,16 @@
     "android": [
       "com.dev47apps.droidcam"
     ],
+    "ios": [
+      "1510258102"
+    ],
     "xref": {
       "winget": [
         "dev47apps.DroidCam"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ElectronCash.ElectronCash",
@@ -2558,13 +3046,16 @@
     "android": [
       "org.electroncash.wallet"
     ],
+    "ios": [
+      "1359700089"
+    ],
     "xref": {
       "winget": [
         "ElectronCash.ElectronCash"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Electrum.Electrum",
@@ -2596,13 +3087,16 @@
     "android": [
       "im.vector.app"
     ],
+    "ios": [
+      "1083446067"
+    ],
     "xref": {
       "winget": [
         "Element.Element"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "GNU.Emacs",
@@ -2634,13 +3128,19 @@
     "android": [
       "io.enpass.app"
     ],
+    "ios": [
+      "455566716"
+    ],
+    "macos": [
+      "in.sinew.Enpass-Desktop"
+    ],
     "xref": {
       "winget": [
         "Sinew.Enpass"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Ente.Photos",
@@ -2653,8 +3153,11 @@
     "android": [
       "io.ente.photos"
     ],
+    "ios": [
+      "1542026904"
+    ],
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "SoftDeluxe.FreeDownloadManager",
@@ -2738,13 +3241,19 @@
     "android": [
       "is.follow"
     ],
+    "ios": [
+      "6739802604"
+    ],
+    "macos": [
+      "is.follow"
+    ],
     "xref": {
       "winget": [
         "RSSNext.Folo"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "FrostWire.FrostWire",
@@ -2796,6 +3305,12 @@
     "android": [
       "org.geogebra.android.calculator.suite"
     ],
+    "ios": [
+      "1504416652"
+    ],
+    "macos": [
+      "org.geogebra.calculator.suite"
+    ],
     "xref": {
       "winget": [
         "GeoGebra.Classic",
@@ -2803,7 +3318,7 @@
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "GodotEngine.GodotEngine",
@@ -2855,8 +3370,11 @@
     "android": [
       "com.alexmercerind.harmonoid"
     ],
+    "ios": [
+      "6787241125"
+    ],
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Hiddify.Hiddify",
@@ -2869,13 +3387,19 @@
     "android": [
       "app.hiddify.com"
     ],
+    "ios": [
+      "6596777532"
+    ],
+    "macos": [
+      "apple.hiddify.com"
+    ],
     "xref": {
       "winget": [
         "Hiddify.Next"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "HTTPToolKit.HTTPToolKit",
@@ -2945,13 +3469,19 @@
     "android": [
       "cx.ring"
     ],
+    "ios": [
+      "1306951055"
+    ],
+    "macos": [
+      "com.savoirfairelinux.ring.macos"
+    ],
     "xref": {
       "winget": [
         "SFLinux.Jami"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Jitsi.Meet",
@@ -2964,13 +3494,16 @@
     "android": [
       "org.jitsi.meet"
     ],
+    "ios": [
+      "1165103905"
+    ],
     "xref": {
       "winget": [
         "Jitsi.Meet"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KDE.KDEConnect",
@@ -2983,13 +3516,19 @@
     "android": [
       "org.kde.kdeconnect_tp"
     ],
+    "ios": [
+      "1580245991"
+    ],
+    "macos": [
+      "org.kde.kdeconnect"
+    ],
     "xref": {
       "winget": [
         "KDE.KDEConnect"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KDE.Kid3",
@@ -3016,8 +3555,14 @@
     "android": [
       "org.kiwix.kiwixmobile"
     ],
+    "ios": [
+      "997079563"
+    ],
+    "macos": [
+      "self.Kiwix"
+    ],
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "XBMCFoundation.Kodi",
@@ -3049,13 +3594,16 @@
     "android": [
       "fi.skyjake.lagrange"
     ],
+    "ios": [
+      "1554714615"
+    ],
     "xref": {
       "winget": [
         "skyjake.Lagrange"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "SkyArc.LANDrop",
@@ -3068,13 +3616,16 @@
     "android": [
       "app.landrop.landrop_flutter"
     ],
+    "ios": [
+      "1568444438"
+    ],
     "xref": {
       "winget": [
         "SkyArc.LANDrop"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "LBRY.LBRY",
@@ -3106,13 +3657,16 @@
     "android": [
       "org.linphone"
     ],
+    "ios": [
+      "360065638"
+    ],
     "xref": {
       "winget": [
         "BelledonneCommunications.Linphone"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Mattermost.Mattermost",
@@ -3125,13 +3679,19 @@
     "android": [
       "com.mattermost.rn"
     ],
+    "ios": [
+      "1257222717"
+    ],
+    "macos": [
+      "Mattermost.Desktop"
+    ],
     "xref": {
       "winget": [
         "Mattermost.MattermostDesktop"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "MediaArea.MediaInfo",
@@ -3144,13 +3704,19 @@
     "android": [
       "net.mediaarea.mediainfo"
     ],
+    "ios": [
+      "1448983823"
+    ],
+    "macos": [
+      "net.mediaarea.mediainfo.mac"
+    ],
     "xref": {
       "winget": [
         "MediaArea.MediaInfo.GUI"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "dongdongbh.Mindwtr",
@@ -3163,13 +3729,19 @@
     "android": [
       "tech.dongdongbh.mindwtr"
     ],
+    "ios": [
+      "6758597144"
+    ],
+    "macos": [
+      "tech.dongdongbh.mindwtr"
+    ],
     "xref": {
       "winget": [
         "dongdongbh.Mindwtr"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "MoonlightGameStreamingProject.Moonlight",
@@ -3182,13 +3754,16 @@
     "android": [
       "com.limelight"
     ],
+    "ios": [
+      "1000551566"
+    ],
     "xref": {
       "winget": [
         "MoonlightGameStreamingProject.Moonlight"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Artifex.MuPDF",
@@ -3235,13 +3810,16 @@
     "android": [
       "io.netbird.client"
     ],
+    "ios": [
+      "6469329339"
+    ],
     "xref": {
       "winget": [
         "Netbird.Netbird"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Nextcloud.Nextcloud",
@@ -3254,13 +3832,16 @@
     "android": [
       "com.nextcloud.client"
     ],
+    "ios": [
+      "1125420102"
+    ],
     "xref": {
       "winget": [
         "Nextcloud.NextcloudDesktop"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "NordSecurity.NordPass",
@@ -3273,13 +3854,16 @@
     "android": [
       "com.nordpass.android.app.password.manager"
     ],
+    "ios": [
+      "1486322860"
+    ],
     "xref": {
       "winget": [
         "NordSecurity.NordPass"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Streetwriters.Notesnook",
@@ -3292,13 +3876,16 @@
     "android": [
       "com.streetwriters.notesnook"
     ],
+    "ios": [
+      "1544027013"
+    ],
     "xref": {
       "winget": [
         "Streetwriters.Notesnook"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "OnionShare.OnionShare",
@@ -3311,13 +3898,16 @@
     "android": [
       "org.onionshare.android"
     ],
+    "ios": [
+      "1601890129"
+    ],
     "xref": {
       "winget": [
         "OnionShare.OnionShare"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "ownCloud.ownCloud",
@@ -3330,13 +3920,16 @@
     "android": [
       "com.owncloud.android"
     ],
+    "ios": [
+      "1359583808"
+    ],
     "xref": {
       "winget": [
         "ownCloud.ownCloudDesktop"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Proton.ProtonMail",
@@ -3349,13 +3942,16 @@
     "android": [
       "ch.protonmail.android"
     ],
+    "ios": [
+      "979659905"
+    ],
     "xref": {
       "winget": [
         "Proton.ProtonMail"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Proton.ProtonAuthenticator",
@@ -3368,13 +3964,16 @@
     "android": [
       "proton.android.authenticator"
     ],
+    "ios": [
+      "6741758667"
+    ],
     "xref": {
       "winget": [
         "Proton.ProtonAuthenticator"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Proton.ProtonDrive",
@@ -3387,13 +3986,16 @@
     "android": [
       "me.proton.android.drive"
     ],
+    "ios": [
+      "1509667851"
+    ],
     "xref": {
       "winget": [
         "Proton.ProtonDrive"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Proton.ProtonPass",
@@ -3401,10 +4003,19 @@
     "windows": {
       "exe": [
         "protonpass.exe"
+      ],
+      "msix": [
+        "protonpass_158qdr94jw63p"
       ]
     },
     "android": [
       "proton.android.pass"
+    ],
+    "ios": [
+      "6443490629"
+    ],
+    "macos": [
+      "me.proton.pass.catalyst"
     ],
     "xref": {
       "winget": [
@@ -3412,7 +4023,7 @@
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "wanghongenpin.ProxyPin",
@@ -3444,13 +4055,16 @@
     "android": [
       "com.reqable.android"
     ],
+    "ios": [
+      "6473166828"
+    ],
     "xref": {
       "winget": [
         "Reqable.Reqable"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Libretro.RetroArch",
@@ -3464,13 +4078,19 @@
       "com.retroarch",
       "com.retroarch.ra32"
     ],
+    "ios": [
+      "6499539433"
+    ],
+    "macos": [
+      "com.libretro.dist.RetroArch"
+    ],
     "xref": {
       "winget": [
         "Libretro.RetroArch"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "RocketChat.RocketChat",
@@ -3483,13 +4103,19 @@
     "android": [
       "chat.rocket.android"
     ],
+    "ios": [
+      "1148741252"
+    ],
+    "macos": [
+      "chat.rocket"
+    ],
     "xref": {
       "winget": [
         "RocketChat.RocketChat"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "RustDesk.RustDesk",
@@ -3502,8 +4128,11 @@
     "android": [
       "com.carriez.flutter_hbb"
     ],
+    "ios": [
+      "1581225015"
+    ],
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "adil192.Saber",
@@ -3516,8 +4145,14 @@
     "android": [
       "com.adilhanney.saber"
     ],
+    "ios": [
+      "1671523739"
+    ],
+    "macos": [
+      "com.adilhanney.saber"
+    ],
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "lollipopkit.serverbox",
@@ -3530,13 +4165,16 @@
     "android": [
       "tech.lolli.toolbox"
     ],
+    "ios": [
+      "1586449703"
+    ],
     "xref": {
       "winget": [
         "lollipopkit.serverbox"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Shadowsocks.Shadowsocks",
@@ -3563,10 +4201,19 @@
     "windows": {
       "exe": [
         "simplenote.exe"
+      ],
+      "msix": [
+        "simplenote_cdagv53c87npa"
       ]
     },
     "android": [
       "com.automattic.simplenote"
+    ],
+    "ios": [
+      "289429962"
+    ],
+    "macos": [
+      "com.automattic.SimplenoteMac"
     ],
     "xref": {
       "winget": [
@@ -3574,7 +4221,7 @@
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "KRTirtho.Spotube",
@@ -3606,13 +4253,16 @@
     "android": [
       "com.standardnotes"
     ],
+    "ios": [
+      "1285392450"
+    ],
     "xref": {
       "winget": [
         "StandardNotes.StandardNotes"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Stellarium.Stellarium",
@@ -3625,13 +4275,16 @@
     "android": [
       "com.noctuasoftware.stellarium_free"
     ],
+    "ios": [
+      "1458716890"
+    ],
     "xref": {
       "winget": [
         "Stellarium.Stellarium"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Elgato.StreamDeck",
@@ -3644,13 +4297,16 @@
     "android": [
       "com.corsair.android.streamdeck"
     ],
+    "ios": [
+      "1440014184"
+    ],
     "xref": {
       "winget": [
         "Elgato.StreamDeck"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Stremio.Stremio",
@@ -3682,13 +4338,19 @@
     "android": [
       "com.superproductivity.superproductivity"
     ],
+    "ios": [
+      "1482572463"
+    ],
+    "macos": [
+      "com.super-productivity.app"
+    ],
     "xref": {
       "winget": [
         "JohannesMillan.superProductivity"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Martchus.syncthingtray",
@@ -3720,13 +4382,19 @@
     "android": [
       "com.tailscale.ipn"
     ],
+    "ios": [
+      "1470499037"
+    ],
+    "macos": [
+      "io.tailscale.ipn.macos"
+    ],
     "xref": {
       "winget": [
         "Tailscale.Tailscale"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "TeamViewer.TeamViewer.QuickSupport",
@@ -3740,13 +4408,16 @@
     "android": [
       "com.teamviewer.quicksupport.market"
     ],
+    "ios": [
+      "661649585"
+    ],
     "xref": {
       "winget": [
         "TeamViewer.TeamViewer.QuickSupport"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Alex313031.Thorium",
@@ -3778,13 +4449,16 @@
     "android": [
       "ch.threema.app"
     ],
+    "ios": [
+      "578665578"
+    ],
     "xref": {
       "winget": [
         "Threema.Threema"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "TIDALMusicAS.TIDAL",
@@ -3797,13 +4471,16 @@
     "android": [
       "com.aspiro.tidal"
     ],
+    "ios": [
+      "913943275"
+    ],
     "xref": {
       "winget": [
         "TIDALMusicAS.TIDAL"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Ghisler.TotalCommander",
@@ -3836,13 +4513,16 @@
     "android": [
       "com.koushikdutta.vysor"
     ],
+    "ios": [
+      "1577813680"
+    ],
     "xref": {
       "winget": [
         "Vysor.Vysor"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Waterfox.Waterfox",
@@ -3874,13 +4554,19 @@
     "android": [
       "com.wire"
     ],
+    "ios": [
+      "930944768"
+    ],
+    "macos": [
+      "com.wearezeta.zclient.mac"
+    ],
     "xref": {
       "winget": [
         "wire.wire"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Zulip.Zulip",
@@ -3893,12 +4579,15 @@
     "android": [
       "com.zulipmobile"
     ],
+    "ios": [
+      "1203036395"
+    ],
     "xref": {
       "winget": [
         "Zulip.Zulip"
       ]
     },
     "source": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   }
 ]
