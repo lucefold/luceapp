@@ -62,6 +62,16 @@ export interface SteamEntry extends Provenance {
   readonly appId: string;
 }
 
+/** A product recognized by the address a shortcut opens: a launcher URI
+ *  (`com.epicgames.launcher://apps/…`, `uplay://launch/<id>`) or a web
+ *  address (`https://music.youtube.com`). The pattern grammar is in
+ *  `url-pattern.ts`; Steam launch URLs belong in the `steam` source. */
+export interface UrlEntry extends Provenance {
+  readonly id: AppId;
+  /** URL pattern: `scheme://host/segment`, prefix match, `*` and `**`. */
+  readonly url: string;
+}
+
 /** How a mapped platform id relates to the product. */
 export type MappingRelation = "same-product" | "counterpart";
 
@@ -97,6 +107,7 @@ export interface SourceEntries {
   "windows-exe": WindowsExeEntry;
   "windows-app": WindowsAppEntry;
   steam: SteamEntry;
+  url: UrlEntry;
   android: AndroidEntry;
   ios: IosEntry;
   macos: MacosEntry;
@@ -105,10 +116,10 @@ export interface SourceEntries {
 
 export type SourceKind = keyof SourceEntries;
 
-export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "steam", "android", "ios", "macos", "winget"];
+export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "steam", "url", "android", "ios", "macos", "winget"];
 
 /** Sources that recognize what a Windows machine shows. */
-export const RECOGNITION_SOURCES = ["windows-exe", "windows-app", "steam"] as const;
+export const RECOGNITION_SOURCES = ["windows-exe", "windows-app", "steam", "url"] as const;
 export type RecognitionSource = (typeof RECOGNITION_SOURCES)[number];
 
 /** Sources that map a product to another platform's or catalog's id. */

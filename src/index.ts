@@ -2,7 +2,8 @@
  * App identity: one stable id per software product (`Publisher.Product`) in
  * an identity registry, and parallel sources that recognize or map it —
  * Windows executables (by name or install path pattern) with their PE version
- * strings, AppUserModelIDs and package families, Steam app ids, and Android,
+ * strings, AppUserModelIDs and package families, Steam app ids, shortcut URL
+ * patterns, and Android,
  * iOS, macOS, and winget ids — plus a resolver
  * from evidence to product (ADR-0029 in Sapphire Neo; README here).
  *
@@ -38,12 +39,14 @@ export {
   type SourceEntries,
   type SourceKind,
   type SteamEntry,
+  type UrlEntry,
   type WindowsAppEntry,
   type WindowsExeEntry,
   type WingetEntry
 } from "./model.ts";
 export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, validateDataset, type ValidateOptions } from "./validate.ts";
 export { compilePathPattern, pathPatternProblems, portablePathPattern, type PathPattern, type PortablePathPatternOptions } from "./path-pattern.ts";
+export { compileUrlPattern, normalizeUrl, urlPatternProblems, type NormalizedUrl, type UrlPattern } from "./url-pattern.ts";
 export {
   createAppCatalog,
   type AppCatalog,

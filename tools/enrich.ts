@@ -657,6 +657,7 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
     "windows-exe": [...(dataset.sources["windows-exe"] ?? [])],
     "windows-app": [...(dataset.sources["windows-app"] ?? [])],
     steam: [...(dataset.sources.steam ?? [])],
+    url: [...(dataset.sources.url ?? [])],
     android: [...(dataset.sources.android ?? [])],
     ios: [...(dataset.sources.ios ?? [])],
     macos: [...(dataset.sources.macos ?? [])],

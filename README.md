@@ -57,6 +57,7 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 | `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product` conditions | recognize a Windows program |
 | `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
 | `steam` | `appId` (Steam app id) | recognize a Steam game or app from its `steam://rungameid/<appId>` launch URL |
+| `url` | `url` pattern | recognize a product from a launcher URI (`com.epicgames.launcher://…`, `uplay://…`) or web address a shortcut opens |
 | `android` | `package` | map to Android |
 | `ios` | `appStoreId` | map to the App Store |
 | `macos` | `bundleId` | map to the Mac App Store |
@@ -100,6 +101,26 @@ real program path into a pattern that survives other drives and install roots
 folders into `*`); `pathPatternProblems` and `compilePathPattern` check and
 match patterns.
 
+### `url` entries
+
+```json
+{ "id": "Ubisoft.Connect", "url": "uplay://launch", "origin": "curated", "reviewed": "2026-11-28" }
+{ "id": "Google.YouTubeMusic", "url": "https://music.youtube.com", "origin": "curated", "reviewed": "2026-11-28" }
+```
+
+A pattern is `scheme://host/segment/…`. Scheme and host compare
+case-insensitively, `http` equals `https`, and a leading `www.`, user info,
+ports, the query, and the fragment are ignored. The host is literal or `*.`
+plus a domain of two or more labels (every subdomain and the domain itself).
+Path segments are percent-decoded and match the URL's first segments (a
+prefix), with `*` inside a segment and a whole `**` segment for any number of
+segments, so `com.epicgames.launcher://apps/*:*:<appName>` matches Epic's
+launch shortcuts for one game. The most specific matching pattern wins; a
+launcher URI is a strong match, a web address medium (a site, not an
+installed program). Steam launch URLs belong in `steam`, and `file:` URLs
+are programs (`windows-exe`). `urlPatternProblems`, `compileUrlPattern`, and
+`normalizeUrl` check and match patterns.
+
 ## Usage
 
 Build a catalog from the registry and the sources you use:
@@ -135,7 +156,7 @@ catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] w
 
 `@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
 once. `resolve` picks the strongest match over the loaded recognition
-sources (on a tie `windows-app`, then `steam`, then `windows-exe`); `validateDataset`
+sources (on a tie `windows-app`, then `steam`, then `url`, then `windows-exe`); `validateDataset`
 checks a dataset's invariants.
 
 ### Windows evidence

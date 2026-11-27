@@ -1,6 +1,7 @@
 import { appIdKey, type AppId } from "./id.ts";
 import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
 import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
+import { compileUrlPattern, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
 import {
   mappedValue,
   type AppIdentity,
@@ -35,7 +36,7 @@ export interface AppEvidence {
 }
 
 /** How a resolution matched. */
-export type AppMatchRule = "aumid" | "msix" | "steam" | "path" | "exe" | "original-filename";
+export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" | "original-filename";
 
 /** Conditions of a `windows-exe` entry that held (`path`: its path pattern). */
 export type ExeCondition = "path" | "company" | "product";
@@ -77,7 +78,7 @@ export interface AppCatalog {
   byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
   /** The product the evidence identifies through the loaded recognition
    *  sources: the strongest match; on a tie `windows-app`, then `steam`, then
-   *  `windows-exe`. */
+   *  `url`, then `windows-exe`. */
   resolve(evidence: AppEvidence): AppResolution | null;
 }
 
@@ -110,6 +111,13 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   }
   const steamApps = new Map<string, AppId>();
   for (const entry of dataset.sources.steam ?? []) if (!steamApps.has(entry.appId)) steamApps.set(entry.appId, entry.id);
+  const urlsByHost = new Map<string, { id: AppId; pattern: UrlPattern }[]>();
+  const urlsBySubdomain: { id: AppId; pattern: UrlPattern }[] = [];
+  for (const entry of dataset.sources.url ?? []) {
+    const pattern = compileUrlPattern(entry.url);
+    if (pattern.anySubdomain) urlsBySubdomain.push({ id: entry.id, pattern });
+    else urlsByHost.set(`${pattern.scheme}://${pattern.host}`, [...(urlsByHost.get(`${pattern.scheme}://${pattern.host}`) ?? []), { id: entry.id, pattern }]);
+  }
   const exes = new Map<string, WindowsExeEntry[]>();
   const pathsByProgram = new Map<string, { entry: WindowsExeEntry; pattern: PathPattern }[]>();
   const wildcardPaths: { entry: WindowsExeEntry; pattern: PathPattern }[] = [];
@@ -167,6 +175,21 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       if (id && appId !== null) return resolution(id, "steam", "steam", "strong", appId);
     }
     return null;
+  };
+
+  /** The most specific URL pattern any of the URLs matches: strong for a
+   *  launcher URI, medium for a web address (a site, not an installed program). */
+  const resolveUrl = (evidence: AppEvidence): AppResolution | null => {
+    let best: { id: AppId; pattern: UrlPattern } | null = null;
+    for (const url of evidence.urls ?? []) {
+      const parts = normalizeUrl(url);
+      if (!parts) continue;
+      for (const candidate of [...(urlsByHost.get(`${parts.scheme}://${parts.host}`) ?? []), ...urlsBySubdomain]) {
+        if (candidate.pattern.test(url) && (!best || candidate.pattern.specificity > best.pattern.specificity)) best = candidate;
+      }
+    }
+    if (!best) return null;
+    return resolution(best.id, "url", "url", best.pattern.scheme === "https" ? "medium" : "strong", best.pattern.key);
   };
 
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
@@ -250,7 +273,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       (mappingIndex(kind).byValue.get(identifierKey(value)) ?? []).map((id) => get(id)).filter((identity): identity is AppIdentity => identity !== undefined),
     resolve: (evidence) => {
       let best: AppResolution | null = null;
-      for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveExe(evidence)]) {
+      for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveUrl(evidence), resolveExe(evidence)]) {
         if (found && (!best || STRENGTH_RANK[found.strength] > STRENGTH_RANK[best.strength])) best = found;
       }
       return best;

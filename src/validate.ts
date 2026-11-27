@@ -1,6 +1,7 @@
 import { appIdKey, isAppId } from "./id.ts";
 import { exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
+import { compileUrlPattern, urlPatternProblems } from "./url-pattern.ts";
 import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
 
 /**
@@ -183,6 +184,22 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     if (owner === entry.id) problems.push(`${where}: duplicate entry`);
     else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
     else steamOwner.set(entry.appId, entry.id);
+  }
+
+  // url
+  const urlOwner = new Map<string, string>();
+  for (const entry of dataset.sources.url ?? []) {
+    const where = `url "${entry.url}" → "${entry.id}"`;
+    reference(where, entry.id);
+    checkProvenance(where, entry);
+    const urlProblems = urlPatternProblems(entry.url);
+    for (const problem of urlProblems) problems.push(`${where}: ${problem}`);
+    if (urlProblems.length > 0) continue;
+    const key = compileUrlPattern(entry.url).key;
+    const owner = urlOwner.get(key);
+    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
+    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
+    else urlOwner.set(key, entry.id);
   }
 
   // Mapping sources

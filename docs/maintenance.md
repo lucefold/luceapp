@@ -47,10 +47,12 @@ placement.
    `windows-app` (exact AUMID, or the package family of a packaged AUMID —
    strong), `steam` (the app id of a `steam://rungameid|run|launch/<appId>`
    URL — strong; store pages and 64-bit mod or non-Steam shortcut ids are
-   not apps), and `windows-exe` (path pattern, else file name, else
+   not apps), `url` (the most specific URL pattern any of the item's URLs
+   matches — strong for a launcher URI, medium for a web address), and
+   `windows-exe` (path pattern, else file name, else
    OriginalFilename; the entry with the most matched conditions wins — none
    weak, one medium, two or more strong). The strongest match wins; on a tie
-   `windows-app`, then `steam`, then `windows-exe`.
+   `windows-app`, then `steam`, then `url`, then `windows-exe`.
 
 The `.lnk` reader is a bounds-checked [MS-SHLLINK] byte parser (LinkInfo,
 string data, ID-list long names, property-store AUMID), not `IShellLinkW`
@@ -100,6 +102,14 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   under the same app id is the product (`Disco Elysium - The Final Cut` →
   `ZAUM.DiscoElysium`). Publisher is the brand owner: the developer studio,
   or the publisher when it owns the franchise.
+- **`url`**: one product per normalized pattern. A launcher URI keys the
+  platform's stable app id, not a per-install value (Epic: the third,
+  `appName` part of `apps/<namespace>:<catalogItem>:<appName>`, with `*` for
+  the other two; Ubisoft: `uplay://launch/<gameId>`). A web address names
+  the product's own site or web app at the narrowest path that is still
+  the product (`https://music.youtube.com`, not `https://google.com`); never
+  a support, download, donation, or documentation page — those are links
+  about a product, not the product. Steam launch URLs belong in `steam`.
 - **Mapping sources** (`android`, `ios`, `macos`, `winget`): the product's own
   ids, primary first — never a lookalike, a client of a related service, or a
   third-party port. Another vendor's equivalent is allowed only marked
@@ -275,9 +285,7 @@ sharing a host executable (three Anaconda apps all target `pythonw.exe`).
 - MSI advertised shortcuts (Darwin descriptor, block `0xA0000006`) and ARP
   uninstall keys as sources: ProductCode → product needs registry reads in a
   utility process and UpgradeCode data.
-- Other game platforms' launch URIs (Epic `com.epicgames.launcher://apps/…`,
-  Ubisoft `uplay://launch/<id>`, Battle.net `battlenet://`) as sources, and
-  Steam game executables under `steamapps\common\<installdir>` (the app id
+- Steam game executables under `steamapps\common\<installdir>` (the app id
   is in that library's `appmanifest_<appId>.acf`, which needs directory reads
   the byte readers do not do).
 - Non-ASCII `file:` URLs in `.url` files: the reader decodes UTF-16 (BOM) or
