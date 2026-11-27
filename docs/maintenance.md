@@ -144,7 +144,7 @@ only `accept` writes the dataset.
 | `check [--appfilter <file>...]` | validates the dataset; with appfilters, lists identities whose Android ids no pack covers |
 | `candidates --scoop <bucket>... --appfilter <file>... --out tmp/…` | pairs Scoop shortcut names with appfilter `name` attributes (Lawnicons, Arcticons) |
 | `winget --index <index.db> --out tmp/…` | checks the `winget` source against the winget source index and lists unlisted matches by package family, command, or name |
-| `scan [--dir <folder>...] --out tmp/…` | resolves everything on this machine's desktops and Start Menu, with every program's version strings |
+| `scan [--dir <folder>...] [--start-menu] --out tmp/…` | resolves everything on this machine's desktops (and Start Menu with `--start-menu`), with every program's version strings; coverage counts launchable items only |
 | `enrich new [--scan <scan.json>] [--scoop <bucket>...] [--index <index.db>] [--apple] [--concurrency <n>] --out tmp/…` | DeepSeek-assisted identities for programs no `windows-exe` entry covers |
 | `enrich msix --index <index.db> --out tmp/…` | package family names the winget index lists for an identity's winget packages (no model) |
 | `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids (secondary) |
@@ -285,6 +285,16 @@ rejections in the file (`failed`), so `accept` keeps them out.
   installer.
 
 ## Real-machine coverage
+
+Coverage is measured on the desktops (the user's and Public): that is where
+a desktop shell shows software, and the Start Menu trees mostly add
+uninstallers, documentation, and developer prompts. `scan` counts launchable
+items only (a program file, an AUMID, or a URL); documents, folders, and
+media are skipped. On 2026-11-28, after the reviews below: **115 / 129
+launchable desktop items (89%)** — 80 by executable name, 3 by path, 12 by
+AUMID, 1 by package family, 17 Steam, 2 URL; the 14 left are personal
+builds, unpublished games, and programs whose product could not be
+confirmed. The table records the earlier desktop-and-Start-Menu runs.
 
 `node tools/app-identity.ts scan` on the development machine (499 items
 across both desktops and both Start Menu trees). The 2026-11-28 round used

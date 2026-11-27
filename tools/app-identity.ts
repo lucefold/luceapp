@@ -7,6 +7,7 @@ import {
   appIdKey,
   createAppCatalog,
   GENERIC_EXECUTABLES,
+  PROGRAM_FILE_PATTERN,
   SOURCE_KINDS,
   validateDataset,
   type AppCatalog,
@@ -58,10 +59,10 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     package family name, command (portable executable), or normalized name
  *     that the record does not list yet.
  *
- *   node tools/app-identity.ts scan [--dir <folder>...] [--out <file>]
+ *   node tools/app-identity.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
  *     Resolves every shortcut, internet shortcut, and program on this
- *     machine's desktops and Start Menu (or the given folders) and prints the
- *     coverage; the report (evidence, resolution, and the version strings of
+ *     machine's desktops (with --start-menu also both Start Menu trees, or
+ *     the given folders) and prints the coverage of launchable items; the report (evidence, resolution, and the version strings of
  *     unresolved programs) holds local paths, so write it under tmp/.
  *
  *   node tools/app-identity.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
@@ -104,6 +105,7 @@ interface Arguments {
   concurrency: string | undefined;
   apple: boolean;
   top: boolean;
+  startMenu: boolean;
   out: string | undefined;
 }
 
@@ -126,6 +128,7 @@ function parseArguments(argv: readonly string[]): Arguments {
     concurrency: undefined,
     apple: false,
     top: false,
+    startMenu: false,
     out: undefined
   };
   let flag: ListFlag | ValueFlag | null = null;
@@ -133,6 +136,9 @@ function parseArguments(argv: readonly string[]): Arguments {
     const name = value.startsWith("--") ? value.slice(2) : null;
     if (name === "apple" || name === "top") {
       parsed[name] = true;
+      flag = null;
+    } else if (name === "start-menu") {
+      parsed.startMenu = true;
       flag = null;
     } else if (name !== null && ((LIST_FLAGS as readonly string[]).includes(name) || (VALUE_FLAGS as readonly string[]).includes(name))) {
       flag = name as ListFlag | ValueFlag;
@@ -427,6 +433,9 @@ export interface ScanItem {
 
 export interface ScanReport {
   scanned: number;
+  /** Items that launch something: a program file, an AUMID, or a URL
+   *  (documents, folders, and media are not software). */
+  launchable: number;
   resolved: number;
   byRule: Record<string, number>;
   byLauncher: Record<string, number>;
@@ -438,8 +447,14 @@ export interface ScanReport {
 
 const SCANNED_EXTENSIONS = new Set([".lnk", ".url", ".exe"]);
 
-/** The folders a Windows user launches programs from. */
-export function defaultScanFolders(environment: WindowsEnvironment): string[] {
+/** Whether an item launches software: a program file, an AUMID, or a URL. */
+function isLaunchable(evidence: WindowsItemEvidence): boolean {
+  return (evidence.aumids?.length ?? 0) > 0 || (evidence.urls?.length ?? 0) > 0 || (evidence.exeNames ?? []).some((name) => PROGRAM_FILE_PATTERN.test(name));
+}
+
+/** The folders a Windows user launches programs from: the desktops, and
+ *  with `startMenu` both Start Menu trees. */
+export function defaultScanFolders(environment: WindowsEnvironment, options: { startMenu?: boolean } = {}): string[] {
   const folders: string[] = [];
   const add = (base: string | undefined, ...parts: string[]) => {
     if (base) folders.push(join(base, ...parts));
@@ -447,8 +462,10 @@ export function defaultScanFolders(environment: WindowsEnvironment): string[] {
   add(environment.USERPROFILE, "Desktop");
   add(environment.OneDrive, "Desktop");
   add(environment.PUBLIC, "Desktop");
-  add(environment.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
-  add(environment.ProgramData, "Microsoft", "Windows", "Start Menu", "Programs");
+  if (options.startMenu === true) {
+    add(environment.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
+    add(environment.ProgramData, "Microsoft", "Windows", "Start Menu", "Programs");
+  }
   return folders;
 }
 
@@ -527,6 +544,7 @@ export async function scanFolders(
   }
   return {
     scanned: items.length,
+    launchable: items.filter((item) => isLaunchable(item.evidence)).length,
     resolved: items.filter((item) => item.identity !== null).length,
     byRule: count(items.map((item) => item.identity?.rule)),
     byLauncher: count(items.map((item) => item.evidence.launcher)),
@@ -573,10 +591,12 @@ async function main(): Promise<number> {
     return 0;
   }
   if (args.command === "scan") {
-    const folders = args.dir.length > 0 ? args.dir : defaultScanFolders(process.env);
+    const folders = args.dir.length > 0 ? args.dir : defaultScanFolders(process.env, { startMenu: args.startMenu });
     const report = await scanFolders(folders, process.env);
-    const percent = report.scanned === 0 ? 0 : Math.round((report.resolved / report.scanned) * 100);
-    console.log(`${report.resolved}/${report.scanned} items resolved (${percent}%) in ${folders.length} folder(s).`);
+    const percent = report.launchable === 0 ? 0 : Math.round((report.resolved / report.launchable) * 100);
+    console.log(
+      `${report.resolved}/${report.launchable} launchable items resolved (${percent}%) in ${folders.length} folder(s); ${report.scanned - report.launchable} other item(s) skipped.`
+    );
     console.log(`  by rule: ${JSON.stringify(report.byRule)}; launchers: ${JSON.stringify(report.byLauncher)}; URLs: ${report.urls}`);
     console.log(`  executables shared by several programs: ${report.sharedExecutables.map((entry) => entry.exe).join(", ") || "none"}`);
     if (args.out) writeReview(report, args.out, report.items.length, "scanned item(s)");
@@ -642,7 +662,7 @@ async function main(): Promise<number> {
     return 0;
   }
   console.error(
-    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--out <file>] | enrich fill|new|steam [--scan <scan.json>] [--top] [--appid <id>...] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
+    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--start-menu] [--out <file>] | enrich fill|new|steam [--scan <scan.json>] [--top] [--appid <id>...] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
   );
   return 2;
 }
