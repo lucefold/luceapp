@@ -48,8 +48,9 @@ evidence, not a change of subject.
 3. **Path forms**: each program path is offered expanded and with its longest
    known folder collapsed to a placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`,
    …), so entries key portable paths.
-4. **Version strings** (`withProgramVersion`): the target program's PE
-   CompanyName, ProductName, and OriginalFilename.
+4. **Version strings** (`withProgramVersion`, `programVersionTarget`): the
+   target program's PE CompanyName, ProductName, and OriginalFilename — none
+   for an item reached through a launcher, whose target would be the launcher.
 5. **Resolve** over the loaded recognition sources, in parallel:
    `windows-app` (exact AUMID, or the package family of a packaged AUMID —
    strong), `steam` (the app id of a `steam://rungameid|run|launch/<appId>`

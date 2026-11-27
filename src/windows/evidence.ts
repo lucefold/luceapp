@@ -148,6 +148,17 @@ export async function readItemEvidence(
 }
 
 /**
+ * The program file whose PE version strings belong to an item's evidence:
+ * its `.exe` target, unless the item goes through a launcher (the target
+ * would be the launcher, whose strings describe the launcher, not the
+ * program). Null when there is none.
+ */
+export function programVersionTarget(evidence: WindowsItemEvidence): string | null {
+  const target = evidence.target;
+  return target !== undefined && evidence.launcher === undefined && /\.exe$/i.test(target) ? target : null;
+}
+
+/**
  * The evidence with the PE version strings (CompanyName, ProductName,
  * OriginalFilename) of the program it targets, which `windows-exe`
  * conditions match and which recognize a renamed executable. `open` returns
@@ -161,8 +172,8 @@ export async function withProgramVersion(
   evidence: WindowsItemEvidence,
   open: (path: string) => Promise<RandomAccessFile | null>
 ): Promise<WindowsItemEvidence> {
-  const target = evidence.target;
-  if (target === undefined || evidence.launcher !== undefined || !/\.exe$/i.test(target)) return evidence;
+  const target = programVersionTarget(evidence);
+  if (target === null) return evidence;
   try {
     const file = await open(target);
     const info = file ? await readPeVersionInfo(file) : null;

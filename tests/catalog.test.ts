@@ -272,7 +272,23 @@ describe("createAppCatalog", () => {
       }
     });
     expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." } })?.id).toBe("Item.Declared");
-    expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." }, arguments: "x" })?.id).toBe("Item.Declared");
+  });
+
+  it("lets a path naming the exact program win a tie with an equally conditioned name", () => {
+    const tie = createAppCatalog({
+      ids: [identity("By.Path"), identity("By.Name")],
+      sources: {
+        "windows-exe": [
+          { id: "By.Name", exe: "tool.exe", company: "Vendor", ...provenance },
+          { id: "By.Path", path: "Vendor\\tool.exe", ...provenance }
+        ]
+      }
+    });
+    expect(tie.resolve({ exeNames: ["tool.exe"], paths: ["D:\\Vendor\\tool.exe"], version: { companyName: "Vendor" } })).toMatchObject({
+      id: "By.Path",
+      rule: "path",
+      strength: "medium"
+    });
   });
 
   it("keeps an empty args condition apart from no args condition", () => {

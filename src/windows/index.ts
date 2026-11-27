@@ -15,6 +15,7 @@ export {
   readItemEvidence,
   shortcutEvidence,
   withProgramVersion,
+  programVersionTarget,
   type WindowsItemEvidence,
   type WindowsLauncher
 } from "./evidence.ts";
