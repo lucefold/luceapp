@@ -189,23 +189,25 @@ drive, documents, pictures, a web link. Every item also gets exactly one
   the same vocabulary.
 
 ```ts
-import { itemTypeLineage } from "@sapphire/app-identity";
-import { classifyEntry, classifyItem, itemTypeOfPath, knownFolderPaths } from "@sapphire/app-identity/windows";
+import { ITEM_TYPES, itemTypeLineage } from "@sapphire/app-identity";
+import { classifyEntry, classifyItem, itemTypeOfShellLocation, knownFolderPaths } from "@sapphire/app-identity/windows";
 
 // One desktop entry: a shortcut by what it opens, anything else by itself.
 await classifyEntry(path, await readItemEvidence(path, readFile, process.env), { environment: process.env, isDirectory });
 // → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null
-classifyItem(evidence, { environment: process.env, directory: false });   // the same from evidence alone
-itemTypeOfPath("::{645FF040-5081-101B-9F08-00AA002F954E}", { environment: process.env }); // → "place/recycle-bin"
+classifyItem(evidence, { environment: process.env });                     // the same from evidence alone (no directory check)
+itemTypeOfShellLocation("::{645FF040-5081-101B-9F08-00AA002F954E}");     // → "place/recycle-bin"
 itemTypeLineage("folder/downloads");                                     // → ["folder/downloads", "folder"]
 ```
 
 Shell locations without a file-system path are Shell parsing names
 (`::{CLSID}`, `shell:Downloads`) wherever they appear — a shortcut whose
 target is one shell folder, `explorer.exe <location>`, a host's own desktop
-item — and `itemTypeOfPath` names them by their last `::{CLSID}` segment or
-`shell:` name (`place` when the vocabulary has no name; a sub-path of a known
-folder is a plain `folder`). `knownFolderPaths(environment, resolve)` builds
+item — and `itemTypeOfShellLocation` (which `itemTypeOfPath` uses) names them
+by their last `::{CLSID}` segment or `shell:` name, and something inside a
+`shell:` folder by its own name (`shell:Downloads\a.pdf` is a document); a
+location the vocabulary has no name for, including an unlisted `shell:` name,
+is `place`. `ITEM_TYPES` is the whole vocabulary. `knownFolderPaths(environment, resolve)` builds
 the machine's known folder paths once: `resolve` maps a KNOWNFOLDERID to its
 real path (`SHGetKnownFolderPath`, Electron `app.getPath`) in hosts that can
 ask Windows, on top of every type's default paths

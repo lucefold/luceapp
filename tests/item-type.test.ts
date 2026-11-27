@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ITEM_TYPES } from "../src/data/item-types.ts";
 import { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord } from "../src/index.ts";
 import { buildShellLink } from "../src/testing/index.ts";
-import { classifyEntry, classifyItem, itemTypeOfPath, knownFolderPaths, parseShellLink, shortcutEvidence } from "../src/windows/index.ts";
+import { classifyEntry, classifyItem, itemTypeOfPath, itemTypeOfShellLocation, knownFolderPaths, parseShellLink, shortcutEvidence } from "../src/windows/index.ts";
 
 const environment = {
   USERPROFILE: "C:\\Users\\me",
@@ -84,6 +84,8 @@ describe("itemTypeOfPath", () => {
     expect(itemTypeOfPath("::{26EE0668-A00A-44D7-9371-BEB064C98683}\\8", context)).toBe("place");
     expect(itemTypeOfPath("shell:My Pictures", context)).toBe("folder/pictures");
     expect(itemTypeOfPath("shell:Downloads\\Installers", context)).toBe("folder");
+    expect(itemTypeOfShellLocation("shell:Downloads\\a.PDF")).toBe("file/document");
+    expect(itemTypeOfShellLocation("shell:SendTo\\tool.exe")).toBe("program");
     expect(itemTypeOfPath("shell:NoSuchFolder", context)).toBe("place");
   });
 
@@ -164,6 +166,7 @@ describe("classifyEntry", () => {
     expect(await classifyEntry("D:\\Projects.lnk", { target: "D:\\Projects" }, context)).toBe("folder");
     expect(await classifyEntry("D:\\Clip.lnk", { target: "D:\\clip.mov" }, context)).toBe("file/video");
     expect(await classifyEntry("D:\\Bin.lnk", { target: "::{645FF040-5081-101B-9F08-00AA002F954E}" }, context)).toBe("place/recycle-bin");
+    expect(await classifyEntry("::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", null, context)).toBe("place/computer");
     expect(await classifyEntry("D:\\Broken.lnk", null, context)).toBeNull();
     expect(asked).toEqual(["D:\\site.v2", "D:\\notes", "D:\\Projects"]);
   });

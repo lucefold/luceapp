@@ -55,18 +55,27 @@ export interface ItemTypeContext {
   readonly directory?: boolean | null;
 }
 
-/** The type of a Shell parsing name: the last `::{CLSID}` segment's type,
- *  a `shell:` known folder (a sub-path of one is a plain folder), else
- *  `place` — a location the vocabulary has no name for. */
-function shellLocationType(location: string): ItemType {
-  const clsid = LAST_CLSID_SEGMENT.exec(location)?.[1];
+/**
+ * The type of a Shell parsing name: the last `::{CLSID}` segment's type
+ * (`::{20D04FE0-…}\::{21EC2020-…}` is Control Panel); a `shell:` known folder
+ * by its canonical name; something inside a `shell:` folder by its own name
+ * (`shell:Downloads\a.pdf` is a document, `shell:Downloads\Sub` a folder);
+ * else `place` — a shell location the vocabulary has no name for, including
+ * `shell:` names it does not list.
+ */
+export function itemTypeOfShellLocation(location: string): ItemType {
+  const name = location.trim().replace(/^shell:(?=::)/i, "");
+  const clsid = LAST_CLSID_SEGMENT.exec(name)?.[1];
   if (clsid !== undefined) return BY_CLSID.get(clsid.toUpperCase()) ?? "place";
-  const name = SHELL_NAME.exec(location);
-  if (name?.[1] !== undefined) {
-    const type = BY_SHELL_NAME.get(name[1].toLowerCase());
-    if (type !== undefined) return name[2] === undefined ? type : "folder";
+  const shell = SHELL_NAME.exec(name);
+  if (shell?.[1] === undefined) return "place";
+  if (shell[2] !== undefined) {
+    const inner = shell[2].replace(/\\+$/, "");
+    if (PROGRAM_FILE_PATTERN.test(inner)) return "program";
+    const extension = /\.([^.\\]+)$/.exec(inner)?.[1];
+    return extension === undefined ? "folder" : itemTypeOfExtension(extension);
   }
-  return "place";
+  return BY_SHELL_NAME.get(shell[1].toLowerCase()) ?? "place";
 }
 
 /** `\\?\C:\…` and `\\.\C:\…` are the same paths as `C:\…`; `\\?\UNC\server\share` is `\\server\share`. */
@@ -83,7 +92,7 @@ function withoutDevicePrefix(path: string): string {
  */
 export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType {
   const expanded = withoutDevicePrefix(expandEnvironmentPath(path.trim(), context.environment)).replace(/\\+$/, "");
-  if (isShellParsingName(expanded)) return shellLocationType(expanded.replace(/^shell:(?=::)/i, ""));
+  if (isShellParsingName(expanded)) return itemTypeOfShellLocation(expanded);
   if (/^\\\\[^\\]+\\[^\\]+$/.test(expanded)) return "drive/network";
   if (/^[a-z]:$/i.test(expanded)) {
     const systemDrive = /^[a-z]:/i.exec(expandEnvironmentPath("%SystemDrive%", context.environment))?.[0] ?? /^[a-z]:/i.exec(expandEnvironmentPath("%SystemRoot%", context.environment))?.[0] ?? "C:";
@@ -122,12 +131,16 @@ export interface EntryTypeContext extends Omit<ItemTypeContext, "directory"> {
  * shortcut (`.lnk`, `.url`) by what it opens, from its `evidence`
  * (`readItemEvidence`; null when it could not be read, which has no type),
  * anything else by its own path. Asks `isDirectory` about an entry that is
- * neither a shortcut nor a program file, and about a shortcut target without
- * an extension (the only targets whose type depends on it).
+ * not a shortcut, a program file, or a Shell parsing name, and about a
+ * shortcut target without an extension (the only targets whose type depends
+ * on it).
  */
 export async function classifyEntry(path: string, evidence: WindowsItemEvidence | null, context: EntryTypeContext): Promise<ItemType | null> {
   const { isDirectory, ...base } = context;
-  if (!/\.(?:lnk|url)$/i.test(path)) return itemTypeOfPath(path, { ...base, directory: PROGRAM_FILE_PATTERN.test(path) ? null : await isDirectory(path) });
+  if (!/\.(?:lnk|url)$/i.test(path)) {
+    const known = isShellParsingName(path) || PROGRAM_FILE_PATTERN.test(path);
+    return itemTypeOfPath(path, { ...base, directory: known ? null : await isDirectory(path) });
+  }
   if (evidence === null) return null;
   const target = evidence.target;
   const probe = target !== undefined && !isShellParsingName(target) && !/\.[^.\\/]+$/.test(target);

@@ -15,6 +15,7 @@
  */
 export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
 export { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord, type ItemType, type ItemTypeRecord } from "./item-type.ts";
+export { ITEM_TYPES } from "./data/item-types.ts";
 export {
   conditionKey,
   exeNameKey,

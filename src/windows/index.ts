@@ -13,6 +13,7 @@ export {
   classifyEntry,
   classifyItem,
   itemTypeOfPath,
+  itemTypeOfShellLocation,
   knownFolderPaths,
   type EntryTypeContext,
   type ItemTypeContext,
