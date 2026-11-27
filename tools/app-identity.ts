@@ -11,7 +11,18 @@ import {
   type WindowsEnvironment,
   type WindowsItemEvidence
 } from "../src/windows/index.ts";
-import { acceptProposals, nameKey, programSightings, proposeAppleFill, proposeNewRecords, type Proposal, type WingetLookup } from "./enrich.ts";
+import {
+  acceptProposals,
+  nameKey,
+  programSightings,
+  proposeAppleFill,
+  proposeMsixFill,
+  proposeNewRecords,
+  scoopSightings,
+  type Proposal,
+  type ScoopApp,
+  type WingetLookup
+} from "./enrich.ts";
 import { appleClient, deepSeekClient } from "./services.ts";
 
 /**
@@ -41,13 +52,17 @@ import { appleClient, deepSeekClient } from "./services.ts";
  *     coverage; the report (evidence, resolution, and the version strings of
  *     unresolved programs) holds local paths, so write it under tmp/.
  *
+ *   node tools/app-identity.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
+ *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
+ *   node tools/app-identity.ts enrich msix --index <index.db> --out <file>
  *   node tools/app-identity.ts enrich fill [--limit <n>] --out <file>
- *   node tools/app-identity.ts enrich new --scan <scan.json> [--index <index.db>] [--limit <n>] --out <file>
- *     DeepSeek-assisted proposals (tools/enrich.ts, needs DEEPSEEK_API_KEY):
- *     App Store ids for existing records, or records for programs a scan
- *     could not resolve. The model only chooses among identifiers that
- *     Apple's iTunes API, Google Play URLs in DeepSeek search hits, the
- *     winget index, or the scan returned; each proposal lists its failed gates.
+ *     Proposals (tools/enrich.ts): records for programs no record covers
+ *     (seen by scan or listed by Scoop shortcuts; DeepSeek, needs
+ *     DEEPSEEK_API_KEY), package family names from the winget index (no
+ *     model), and App Store ids for existing records (DeepSeek + iTunes).
+ *     The model only chooses among identifiers that the scan, Scoop, the
+ *     winget index, Google Play URLs in DeepSeek search hits, or Apple's
+ *     iTunes API returned; each proposal lists its failed gates.
  *
  *   node tools/app-identity.ts accept <proposals.json>...
  *     Merges the proposals that passed every gate with high confidence into
@@ -69,20 +84,37 @@ interface Arguments {
   index: string | undefined;
   scan: string | undefined;
   limit: string | undefined;
+  concurrency: string | undefined;
+  apple: boolean;
   out: string | undefined;
 }
 
 const LIST_FLAGS = ["scoop", "appfilter", "dir"] as const;
-const VALUE_FLAGS = ["index", "scan", "limit", "out"] as const;
+const VALUE_FLAGS = ["index", "scan", "limit", "concurrency", "out"] as const;
 type ListFlag = (typeof LIST_FLAGS)[number];
 type ValueFlag = (typeof VALUE_FLAGS)[number];
 
 function parseArguments(argv: readonly string[]): Arguments {
-  const parsed: Arguments = { command: argv[0] ?? "", positional: [], scoop: [], appfilter: [], dir: [], index: undefined, scan: undefined, limit: undefined, out: undefined };
+  const parsed: Arguments = {
+    command: argv[0] ?? "",
+    positional: [],
+    scoop: [],
+    appfilter: [],
+    dir: [],
+    index: undefined,
+    scan: undefined,
+    limit: undefined,
+    concurrency: undefined,
+    apple: false,
+    out: undefined
+  };
   let flag: ListFlag | ValueFlag | null = null;
   for (const value of argv.slice(1)) {
     const name = value.startsWith("--") ? value.slice(2) : null;
-    if (name !== null && ((LIST_FLAGS as readonly string[]).includes(name) || (VALUE_FLAGS as readonly string[]).includes(name))) {
+    if (name === "apple") {
+      parsed.apple = true;
+      flag = null;
+    } else if (name !== null && ((LIST_FLAGS as readonly string[]).includes(name) || (VALUE_FLAGS as readonly string[]).includes(name))) {
       flag = name as ListFlag | ValueFlag;
     } else if (flag !== null && (VALUE_FLAGS as readonly string[]).includes(flag)) {
       parsed[flag as ValueFlag] = value;
@@ -202,6 +234,31 @@ export function proposeCandidates(
   return [...candidates.values()].sort((left, right) => left.exe.localeCompare(right.exe));
 }
 
+/** The manifests of Scoop bucket directories (a bucket repository or its bucket/ folder). */
+export function readScoopApps(directories: readonly string[]): ScoopApp[] {
+  const apps: ScoopApp[] = [];
+  for (const directory of directories) {
+    const bucket = readdirSync(directory).includes("bucket") ? join(directory, "bucket") : directory;
+    for (const file of readdirSync(bucket).filter((name) => name.endsWith(".json")).sort()) {
+      try {
+        const manifest = JSON.parse(readFileSync(join(bucket, file), "utf8")) as { description?: unknown; homepage?: unknown };
+        const app = file.slice(0, -5);
+        const shortcuts = scoopShortcuts(app, manifest).map(({ exe, name }) => ({ exe, name }));
+        if (shortcuts.length === 0) continue;
+        apps.push({
+          app,
+          shortcuts,
+          ...(typeof manifest.description === "string" ? { description: manifest.description } : {}),
+          ...(typeof manifest.homepage === "string" ? { homepage: manifest.homepage } : {})
+        });
+      } catch (error) {
+        console.warn(`skipped ${join(bucket, file)}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }
+  return apps;
+}
+
 function readScoopBuckets(directories: readonly string[]): ScoopShortcut[] {
   const shortcuts: ScoopShortcut[] = [];
   for (const directory of directories) {
@@ -233,18 +290,24 @@ export interface WingetIndex {
   byName(key: string): readonly string[];
   /** Latest display name and normalized publisher of a package id. */
   describe(id: string): { name: string; publisher: string } | null;
+  /** Package family names any version of a package id lists. */
+  familiesOf(id: string): readonly string[];
 }
 
 /** winget packages that may be a scanned program: by command, then by name. */
 export function wingetLookup(index: WingetIndex): WingetLookup {
   return {
-    candidates: (exe, names) => {
-      const ids = new Set([...index.byCommand(exe.replace(/\.exe$/i, "").toLowerCase()), ...names.flatMap((name) => index.byName(nameKey(name)))]);
+    candidates: (exes, names) => {
+      const ids = new Set([
+        ...exes.flatMap((exe) => index.byCommand(exe.replace(/\.exe$/i, "").toLowerCase())),
+        ...names.flatMap((name) => index.byName(nameKey(name)))
+      ]);
       return [...ids].slice(0, 12).flatMap((id) => {
         const info = index.describe(id);
         return info ? [{ id, ...info }] : [];
       });
-    }
+    },
+    families: (id) => index.familiesOf(id)
   };
 }
 
@@ -295,6 +358,10 @@ function readWingetIndex(db: DatabaseSync): WingetIndex {
     const statement = db.prepare(sql);
     return (value: string) => statement.all(value).map((row) => String(row.id));
   };
+  const familiesStatement = db.prepare(
+    "select distinct p.pfn as pfn from ids i join manifest m on m.id = i.rowid join pfns_map pm on pm.manifest = m.rowid join pfns p on p.rowid = pm.pfn where lower(i.id) = lower(?)"
+  );
+  const familiesOf = (id: string) => familiesStatement.all(id).map((row) => String(row.pfn));
   const byFamily = query(
     "select distinct i.id as id from pfns p join pfns_map pm on pm.pfn = p.rowid join manifest m on m.rowid = pm.manifest join ids i on i.rowid = m.id where lower(p.pfn) = ?"
   );
@@ -316,7 +383,7 @@ function readWingetIndex(db: DatabaseSync): WingetIndex {
     normalizedNames.set(key, entry);
     info.set(id, { name: String(row.name), publisher: String(row.publisher) });
   }
-  return { ids, byFamily, byCommand, byName: (key) => [...(normalizedNames.get(key) ?? [])], describe: (id) => info.get(id) ?? null };
+  return { ids, byFamily, byCommand, byName: (key) => [...(normalizedNames.get(key) ?? [])], describe: (id) => info.get(id) ?? null, familiesOf };
 }
 
 // ---------------------------------------------------------------------------
@@ -496,19 +563,28 @@ async function main(): Promise<number> {
     const progress = (done: number, total: number, label: string) => {
       if (done % 10 === 0 || done === total) console.log(`  ${done}/${total} ${label}`);
     };
-    const deepseek = deepSeekClient();
-    const apple = appleClient();
     let proposals: Proposal[];
     if (mode === "fill") {
-      proposals = await proposeAppleFill(APP_RECORDS.slice(0, limit), { deepseek, apple }, progress);
+      proposals = await proposeAppleFill(APP_RECORDS.slice(0, limit), { deepseek: deepSeekClient(), apple: appleClient() }, progress);
+    } else if (mode === "msix") {
+      if (args.index === undefined) throw new Error("enrich msix needs --index <index.db>");
+      proposals = await withWingetIndex(args.index, (index) => proposeMsixFill(APP_RECORDS, wingetLookup(index)));
     } else if (mode === "new") {
-      if (args.scan === undefined) throw new Error("enrich new needs --scan <scan.json> (from the scan command)");
-      const report = JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport;
-      const sightings = programSightings(report.items).slice(0, limit);
-      const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, apple, winget }, progress);
-      proposals = args.index === undefined ? await run({ candidates: () => [] }) : await withWingetIndex(args.index, (index) => run(wingetLookup(index)));
+      if (args.scan === undefined && args.scoop.length === 0) throw new Error("enrich new needs --scan <scan.json> and/or --scoop <bucket-dir>...");
+      const scanned = args.scan === undefined ? [] : programSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items);
+      const listed = scoopSightings(readScoopApps(args.scoop));
+      const claimed = new Set(scanned.flatMap((sighting) => sighting.exes));
+      const sightings = [...scanned, ...listed.filter((sighting) => !sighting.exes.some((exe) => claimed.has(exe)))].slice(0, limit);
+      console.log(`  ${sightings.length} program(s) to propose (${scanned.length} scanned, ${listed.length} from Scoop)`);
+      const deepseek = deepSeekClient();
+      const options = { ...(args.apple ? { apple: appleClient() } : {}), concurrency: args.concurrency === undefined ? 6 : Number(args.concurrency) };
+      const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, winget }, options, progress);
+      proposals =
+        args.index === undefined
+          ? await run({ candidates: () => [], families: () => [] })
+          : await withWingetIndex(args.index, (index) => run(wingetLookup(index)));
     } else {
-      throw new Error('enrich needs a mode: "fill" or "new"');
+      throw new Error('enrich needs a mode: "new", "msix", or "fill"');
     }
     const passing = proposals.filter((proposal) => proposal.failed.length === 0 && proposal.confidence === "high").length;
     writeReview(proposals, args.out, proposals.length, `proposal(s), ${passing} passing,`);

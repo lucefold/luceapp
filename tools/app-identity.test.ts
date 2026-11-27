@@ -39,7 +39,8 @@ void test("winget review reports listed ids the index lacks and unlisted matches
     byFamily: (family) => (family === "vendor.app_abcdefghijklm" ? ["Vendor.App"] : []),
     byCommand: (command) => (command === "app" ? ["Vendor.App.Beta"] : []),
     byName: (key) => (key === "vendorapp" ? ["Vendor.App", "Other.Thing"] : []),
-    describe: () => null
+    describe: () => null,
+    familiesOf: () => []
   };
   const reviews = reviewWinget(
     [

@@ -8,10 +8,13 @@
  * proposal passes explicit gates before `accept` merges it. A proposal whose
  * gates fail, or whose confidence is not high, stays in the review file.
  *
- *   fill: adds App Store ids and Mac App Store bundle ids to existing records.
- *   new:  proposes records for programs `scan` saw but could not resolve.
+ *   new:   proposes records for programs no record covers — seen by `scan`
+ *          or listed by Scoop manifests (Windows evidence first; App Store
+ *          candidates only on request).
+ *   msix:  adds package family names the winget index lists (no model).
+ *   fill:  adds App Store ids and Mac App Store bundle ids to existing records.
  */
-import { appCatalog, exeNameKey, GENERIC_EXECUTABLES, isAppId, type AppCatalog, type AppRecord } from "../src/index.ts";
+import { appCatalog, exeNameKey, GENERIC_EXECUTABLES, isAppId, PACKAGE_FAMILY_NAME_PATTERN, type AppCatalog, type AppRecord } from "../src/index.ts";
 import type { AppleApp, AppleClient, DeepSeekClient, SearchHit } from "./services.ts";
 
 export type Confidence = "high" | "medium" | "low";
@@ -20,6 +23,7 @@ export type Confidence = "high" | "medium" | "low";
 export interface ProposedFields {
   name?: string;
   exe?: string[];
+  msix?: string[];
   android?: string[];
   ios?: string[];
   macos?: string[];
@@ -34,6 +38,8 @@ export interface Proposal {
   reason: string;
   /** Failed gates; empty when every identifier is backed by a source. */
   failed: string[];
+  /** Provenance slug for a new record (`scan-deepseek`, `scoop-deepseek`). */
+  source?: string;
   /** What the model was shown (for review). */
   evidence: Record<string, unknown>;
 }
@@ -168,22 +174,41 @@ export async function proposeAppleFill(
 }
 
 // ---------------------------------------------------------------------------
-// new: records for programs a scan could not resolve
+// new: records for programs no record covers yet
 // ---------------------------------------------------------------------------
 
-/** One unresolved program, as `scan` reported it. */
+/** Where a program sighting came from; new records carry it as their source. */
+export type SightingSource = "scan" | "scoop";
+
+/** One program no record covers: seen by `scan` on a machine, or listed by
+ *  a Scoop manifest's shortcuts. */
 export interface ProgramSighting {
-  exe: string;
-  /** Shortcut file names (display names) that point at it. */
+  source: SightingSource;
+  /** Lowercase executable names; the model picks the product's own. */
+  exes: string[];
+  /** Shortcut titles (display names) that point at it. */
   titles: string[];
   paths: string[];
   companyName?: string;
   productName?: string;
   fileDescription?: string;
+  /** Package description and homepage (Scoop manifests). */
+  description?: string;
+  homepage?: string;
 }
 
 const HELPER_NAME =
   /(?:^|[\s_.-])(?:unins\d*|uninst(?:all(?:er)?)?|update[rs]?|setup|install(?:er)?|crash\w*|report\w*|helper|elevat\w*|repair|feedback|diagnos\w*|readme|license)(?:$|[\s_.-])|卸载|修复|更新/i;
+
+/** True for an executable or title that names an uninstaller, updater, or other helper. */
+export function isHelperName(value: string): boolean {
+  return HELPER_NAME.test(value.replace(/\.exe$/i, ""));
+}
+
+/** True when no record claims the executable and it may identify a product. */
+function isUnclaimedExecutable(exe: string, catalog: AppCatalog): boolean {
+  return exe.endsWith(".exe") && !GENERIC_EXECUTABLES.has(exe) && !isHelperName(exe) && !catalog.resolve({ exeNames: [exe] });
+}
 
 interface ScanItemLike {
   readonly file: string;
@@ -198,11 +223,10 @@ export function programSightings(items: readonly ScanItemLike[], catalog: AppCat
   for (const item of items) {
     if (item.identity !== null || item.evidence.url !== undefined) continue;
     const exe = item.evidence.exeNames?.[0];
-    if (exe === undefined || !exe.endsWith(".exe") || GENERIC_EXECUTABLES.has(exe)) continue;
-    if (catalog.resolve({ exeNames: [exe] })) continue;
+    if (exe === undefined || !isUnclaimedExecutable(exe, catalog)) continue;
     const title = (item.file.split(/[\\/]/).pop() ?? "").replace(/\.(lnk|url|exe)$/i, "");
-    if (HELPER_NAME.test(exe.replace(/\.exe$/, "")) || HELPER_NAME.test(title)) continue;
-    const sighting = byExe.get(exe) ?? { exe, titles: [], paths: [] };
+    if (isHelperName(title)) continue;
+    const sighting = byExe.get(exe) ?? { source: "scan", exes: [exe], titles: [], paths: [] };
     if (title.length > 0 && !sighting.titles.includes(title)) sighting.titles.push(title);
     for (const path of item.evidence.paths ?? []) if (!sighting.paths.includes(path)) sighting.paths.push(path);
     const version = item.version;
@@ -211,7 +235,39 @@ export function programSightings(items: readonly ScanItemLike[], catalog: AppCat
     if (version?.fileDescription) sighting.fileDescription ??= version.fileDescription;
     byExe.set(exe, sighting);
   }
-  return [...byExe.values()].sort((left, right) => left.exe.localeCompare(right.exe));
+  return [...byExe.values()].sort((left, right) => (left.exes[0] ?? "").localeCompare(right.exes[0] ?? ""));
+}
+
+/** A Scoop manifest's shortcuts: executable (path inside the app) and title. */
+export interface ScoopApp {
+  app: string;
+  shortcuts: { exe: string; name: string }[];
+  description?: string;
+  homepage?: string;
+}
+
+/** One sighting per Scoop app whose shortcuts name executables no record claims. */
+export function scoopSightings(apps: readonly ScoopApp[], catalog: AppCatalog = appCatalog): ProgramSighting[] {
+  const sightings: ProgramSighting[] = [];
+  const seen = new Set<string>();
+  for (const app of apps) {
+    const shortcuts = app.shortcuts.filter((shortcut) => !isHelperName(shortcut.name));
+    const exes = [...new Set(shortcuts.map((shortcut) => exeNameKey(shortcut.exe)))].filter(
+      (exe) => isUnclaimedExecutable(exe, catalog) && !seen.has(exe)
+    );
+    if (exes.length === 0) continue;
+    for (const exe of exes) seen.add(exe);
+    sightings.push({
+      source: "scoop",
+      exes,
+      titles: [...new Set(shortcuts.map((shortcut) => shortcut.name))],
+      paths: [],
+      productName: shortcuts[0]?.name ?? app.app,
+      ...(app.description ? { description: app.description.slice(0, 300) } : {}),
+      ...(app.homepage ? { homepage: app.homepage } : {})
+    });
+  }
+  return sightings;
 }
 
 /** Android packages named by Google Play detail URLs among search hits. */
@@ -226,19 +282,22 @@ export function playPackages(hits: readonly SearchHit[]): { packageName: string;
 
 export interface WingetLookup {
   /** winget packages that may be this program: id, name, publisher. */
-  candidates(exe: string, names: readonly string[]): { id: string; name: string; publisher: string }[];
+  candidates(exes: readonly string[], names: readonly string[]): { id: string; name: string; publisher: string }[];
+  /** Package family names the winget index lists for a package id. */
+  families(id: string): readonly string[];
 }
 
-export const NEW_RECORD_SYSTEM_PROMPT = `You maintain an open dataset that gives every software product one stable id and maps how each platform shows it.
-You get one Windows program seen on a real machine — its executable, shortcut titles, install paths, and version strings — plus candidates: winget packages, Google Play apps (from web search), iPhone/iPad App Store apps, and Mac App Store apps.
+export const NEW_RECORD_SYSTEM_PROMPT = `You maintain an open dataset that gives every software product one stable id and maps how each platform shows it; Windows desktop recognition comes first.
+You get one Windows program — its executables, shortcut titles, install paths, version strings, and for package-manager listings a description and homepage — plus candidates: winget packages, Google Play apps (from web search), and possibly App Store apps.
 Decide whether it is a software product a user launches (not an uninstaller, updater, helper, driver panel, crash reporter, or a game's internal launcher). If it is not, answer {"skip": true, "reason": "..."}.
 Otherwise describe the product:
-- "id": "Publisher.Product" — ASCII letters, digits, and "-" per segment, 2-4 segments. Reuse a winget candidate's id verbatim when that winget package is this product itself; never use an installer, architecture, language, region, or platform-edition id (drop suffixes like ".x64", ".CN", ".Mainland", "Desktop"). Publisher is the brand owner. Never put a version in the id.
+- "id": "Publisher.Product" — ASCII letters, digits, and "-" per segment, 2-4 segments. Reuse a winget candidate's id verbatim when that winget package is this product itself; never use an installer, architecture, language, region, or platform-edition id (drop suffixes like ".x64", ".CN", ".Mainland", "Desktop", "Portable"). Publisher is the brand owner (the company or the project). Never put a version in the id.
 - "name": the product's English display name.
+- "exe": the executables from the given list that launch THIS product (leave out bundled tools that are separate products, consoles, and helpers).
 - "android", "ios", "macos": ONLY candidate values for the same product by the same vendor (Android package names, iOS trackIds, Mac trackIds); empty lists otherwise. Never a third-party client, lookalike, or companion app.
 - "winget": candidate winget ids that install this product (same product), else empty.
-- "confidence": "high" only when you are sure about the product and every id you list.
-Answer only with JSON: {"skip": false, "id": "...", "name": "...", "android": [], "ios": [], "macos": [], "winget": [], "confidence": "high" | "medium" | "low", "reason": "<one short sentence>"}.`;
+- "confidence": "high" only when you are sure what the product is, who publishes it, and about every id you list.
+Answer only with JSON: {"skip": false, "id": "...", "name": "...", "exe": [], "android": [], "ios": [], "macos": [], "winget": [], "confidence": "high" | "medium" | "low", "reason": "<one short sentence>"}.`;
 
 export interface NewRecordCandidates {
   winget: { id: string; name: string; publisher: string }[];
@@ -248,12 +307,13 @@ export interface NewRecordCandidates {
 }
 
 export function newRecordPrompt(sighting: ProgramSighting, candidates: NewRecordCandidates): string {
+  const { source: _source, ...program } = sighting;
   return JSON.stringify({
-    program: sighting,
+    program,
     wingetCandidates: candidates.winget,
     googlePlayCandidates: candidates.play,
-    iosCandidates: appleCandidateView(candidates.ios),
-    macCandidates: appleCandidateView(candidates.mac)
+    ...(candidates.ios.length > 0 ? { iosCandidates: appleCandidateView(candidates.ios) } : {}),
+    ...(candidates.mac.length > 0 ? { macCandidates: appleCandidateView(candidates.mac) } : {})
   });
 }
 
@@ -275,17 +335,21 @@ export function newRecordProposal(
     for (const value of values) if (!allowed.has(value)) failed.push(`${label} "${value}" is not a candidate`);
     return values.filter((value) => allowed.has(value));
   };
+  const chosenExes = stringList(reply.exe).map(exeNameKey);
+  const exe = within("exe", chosenExes.length > 0 ? chosenExes : sighting.exes.length === 1 ? sighting.exes : [], new Set(sighting.exes));
+  if (exe.length === 0) failed.push("no executable chosen");
+  for (const value of exe) {
+    const owner = catalog.resolve({ exeNames: [value] });
+    if (owner) failed.push(`exe "${value}" already belongs to "${owner.id}"`);
+  }
   const android = within("android", stringList(reply.android), new Set(candidates.play.map((app) => app.packageName)));
   const iosIds = within("ios", stringList(reply.ios), new Set(candidates.ios.map((app) => String(app.trackId))));
   const macIds = within("macos", stringList(reply.macos), new Set(candidates.mac.map((app) => String(app.trackId))));
   const winget = within("winget", stringList(reply.winget), new Set(candidates.winget.map((entry) => entry.id)));
-  const exe = exeNameKey(sighting.exe);
-  const owner = catalog.resolve({ exeNames: [exe] });
-  if (owner) failed.push(`exe "${exe}" already belongs to "${owner.id}"`);
   const existing = isAppId(id) ? catalog.get(id) : undefined;
   const fields: ProposedFields = {
     ...(existing ? {} : { name }),
-    exe: [exe],
+    exe,
     ...(android.length > 0 ? { android } : {}),
     ...(iosIds.length > 0 ? { ios: iosIds } : {}),
     ...(macIds.length > 0 ? { macos: macIds.map((trackId) => candidates.mac.find((app) => String(app.trackId) === trackId)?.bundleId ?? trackId) } : {}),
@@ -298,32 +362,94 @@ export function newRecordProposal(
     confidence: confidenceOf(reply.confidence),
     reason: typeof reply.reason === "string" ? reply.reason : "",
     failed,
+    source: `${sighting.source}-deepseek`,
     evidence: { sighting, candidates: { ...candidates, ios: appleCandidateView(candidates.ios), mac: appleCandidateView(candidates.mac) } }
   };
 }
 
+/** Runs `task` over `items` with at most `concurrency` in flight, keeping order. */
+async function mapConcurrent<T, R>(items: readonly T[], concurrency: number, task: (item: T, index: number) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array<R>(items.length);
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await task(items[index]!, index);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.max(1, Math.min(concurrency, items.length)) }, worker));
+  return results;
+}
+
+export interface NewRecordOptions {
+  /** Also look up App Store candidates (rate-limited; off by default). */
+  apple?: AppleClient;
+  concurrency?: number;
+}
+
 export async function proposeNewRecords(
   sightings: readonly ProgramSighting[],
-  clients: { deepseek: DeepSeekClient; apple: AppleClient; winget: WingetLookup },
+  clients: { deepseek: DeepSeekClient; winget: WingetLookup },
+  options: NewRecordOptions = {},
   progress: Progress = () => undefined
 ): Promise<Proposal[]> {
-  const proposals: Proposal[] = [];
-  for (const [index, sighting] of sightings.entries()) {
-    progress(index, sightings.length, sighting.exe);
-    const product = sighting.productName ?? sighting.fileDescription ?? sighting.titles[0] ?? sighting.exe.replace(/\.exe$/, "");
+  let done = 0;
+  const results = await mapConcurrent(sightings, options.concurrency ?? 6, async (sighting) => {
+    const product = sighting.productName ?? sighting.fileDescription ?? sighting.titles[0] ?? (sighting.exes[0] ?? "").replace(/\.exe$/, "");
     const names = [...new Set([product, ...sighting.titles])];
     const term = searchTerm(product);
     const candidates: NewRecordCandidates = {
-      winget: clients.winget.candidates(sighting.exe, names),
+      winget: clients.winget.candidates(sighting.exes, names),
       play: playPackages(await clients.deepseek.search([term, sighting.companyName, "app site:play.google.com"].filter(Boolean).join(" "), 10)),
-      ios: await appleCandidates(clients.apple, term, "software"),
-      mac: await appleCandidates(clients.apple, term, "macSoftware")
+      ios: options.apple ? await appleCandidates(options.apple, term, "software") : [],
+      mac: options.apple ? await appleCandidates(options.apple, term, "macSoftware") : []
     };
-    const answer = await clients.deepseek.json(NEW_RECORD_SYSTEM_PROMPT, newRecordPrompt(sighting, candidates));
-    const proposal = newRecordProposal(sighting, answer, candidates);
-    if (proposal) proposals.push(proposal);
+    let proposal: Proposal | null;
+    try {
+      const answer = await clients.deepseek.json(NEW_RECORD_SYSTEM_PROMPT, newRecordPrompt(sighting, candidates));
+      proposal = newRecordProposal(sighting, answer, candidates);
+    } catch (error) {
+      proposal = {
+        kind: "new",
+        id: "",
+        fields: { exe: sighting.exes },
+        confidence: "low",
+        reason: "",
+        failed: [`model call failed: ${error instanceof Error ? error.message : String(error)}`],
+        evidence: { sighting }
+      };
+    }
+    done += 1;
+    progress(done, sightings.length, sighting.exes[0] ?? "");
+    return proposal;
+  });
+  return results.filter((proposal): proposal is Proposal => proposal !== null);
+}
+
+// ---------------------------------------------------------------------------
+// msix: package family names from the winget index (no model)
+// ---------------------------------------------------------------------------
+
+/** Package family names the winget packages of a record install, as fill proposals. */
+export function proposeMsixFill(records: readonly AppRecord[], winget: Pick<WingetLookup, "families">): Proposal[] {
+  const proposals: Proposal[] = [];
+  for (const record of records) {
+    const known = new Set((record.windows?.msix ?? []).map((family) => family.toLowerCase()));
+    const families = [...new Set((record.xref?.winget ?? []).flatMap((id) => winget.families(id)))].filter(
+      (family) => PACKAGE_FAMILY_NAME_PATTERN.test(family) && !known.has(family.toLowerCase())
+    );
+    if (families.length === 0) continue;
+    proposals.push({
+      kind: "fill",
+      id: record.id,
+      fields: { msix: families },
+      confidence: "high",
+      reason: `package families of ${(record.xref?.winget ?? []).join(", ")} in the winget index`,
+      failed: [],
+      evidence: {}
+    });
   }
-  progress(sightings.length, sightings.length, "done");
   return proposals;
 }
 
@@ -339,14 +465,16 @@ function union(existing: readonly string[] | undefined, added: readonly string[]
 
 function withFields(record: AppRecord, fields: ProposedFields): AppRecord {
   const exe = union(record.windows?.exe, fields.exe);
+  const msix = union(record.windows?.msix, fields.msix);
   const android = union(record.android, fields.android);
   const ios = union(record.ios, fields.ios);
   const macos = union(record.macos, fields.macos);
   const winget = union(record.xref?.winget, fields.winget);
   const { windows, xref, android: _android, ios: _ios, macos: _macos, source, reviewed, ...rest } = record;
+  const nextWindows = { ...windows, ...(exe ? { exe } : {}), ...(msix ? { msix } : {}) };
   return {
     ...rest,
-    ...(windows || exe ? { windows: { ...windows, ...(exe ? { exe } : {}) } } : {}),
+    ...(Object.keys(nextWindows).length > 0 ? { windows: nextWindows } : {}),
     ...(android ? { android } : {}),
     ...(ios ? { ios } : {}),
     ...(macos ? { macos } : {}),
@@ -363,28 +491,54 @@ export interface AcceptResult {
 }
 
 /**
- * Merges every proposal that passed its gates with high confidence: new
- * records get `source` "deepseek"; filled records keep their source. Both
- * take `today` as their review date.
+ * Merges every proposal that passed its gates with high confidence, in order:
+ * new records take the proposal's `source` (default "deepseek"), filled
+ * records keep theirs, and both get `today` as their review date. A proposal
+ * landing on a record added earlier in the batch fills it. Executables or
+ * package families another record already claims are dropped from the
+ * proposal (it is rejected when nothing of its executables is left), so one
+ * conflict never blocks the rest of the batch.
  */
 export function acceptProposals(records: readonly AppRecord[], proposals: readonly Proposal[], today: string): AcceptResult {
   const next = [...records];
   const accepted: Proposal[] = [];
   const rejected: Proposal[] = [];
+  const exeOwner = new Map<string, string>();
+  const msixOwner = new Map<string, string>();
+  const claimAll = (record: AppRecord) => {
+    for (const exe of record.windows?.exe ?? []) exeOwner.set(exe.toLowerCase(), record.id.toLowerCase());
+    for (const family of record.windows?.msix ?? []) msixOwner.set(family.toLowerCase(), record.id.toLowerCase());
+  };
+  for (const record of next) claimAll(record);
+
   for (const proposal of proposals) {
     if (proposal.failed.length > 0 || proposal.confidence !== "high") {
       rejected.push(proposal);
       continue;
     }
-    const index = next.findIndex((record) => record.id.toLowerCase() === proposal.id.toLowerCase());
+    const target = proposal.id.toLowerCase();
+    const free = (owners: Map<string, string>, values: readonly string[] | undefined) =>
+      (values ?? []).filter((value) => (owners.get(value.toLowerCase()) ?? target) === target);
+    const exe = free(exeOwner, proposal.fields.exe);
+    const msix = free(msixOwner, proposal.fields.msix);
+    if ((proposal.fields.exe?.length ?? 0) > 0 && exe.length === 0) {
+      rejected.push({ ...proposal, failed: [...proposal.failed, "every executable is claimed by another record"] });
+      continue;
+    }
+    const fields: ProposedFields = { ...proposal.fields, ...(proposal.fields.exe ? { exe } : {}), ...(proposal.fields.msix ? { msix } : {}) };
+    const index = next.findIndex((record) => record.id.toLowerCase() === target);
+    let merged: AppRecord;
     if (index >= 0) {
-      next[index] = { ...withFields(next[index]!, proposal.fields), reviewed: today };
-    } else if (proposal.kind === "new" && proposal.fields.name) {
-      next.push(withFields({ id: proposal.id, name: proposal.fields.name, source: "deepseek", reviewed: today }, proposal.fields));
+      merged = { ...withFields(next[index]!, fields), reviewed: today };
+      next[index] = merged;
+    } else if (proposal.kind === "new" && fields.name) {
+      merged = withFields({ id: proposal.id, name: fields.name, source: proposal.source ?? "deepseek", reviewed: today }, fields);
+      next.push(merged);
     } else {
       rejected.push(proposal);
       continue;
     }
+    claimAll(merged);
     accepted.push(proposal);
   }
   return { records: next, accepted, rejected };
