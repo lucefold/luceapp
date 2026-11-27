@@ -84,15 +84,15 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
     await writeFile(join(root, "notes.txt"), "ignored");
     const report = await scanFolders([root], { ProgramFiles: "C:\\Program Files" });
     assert.equal(report.scanned, 4);
-    assert.equal(report.resolved, 3);
-    assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1 });
+    assert.equal(report.resolved, 4);
+    assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1, steam: 1 });
     assert.deepEqual(report.byLauncher, { "apps-folder": 1 });
     assert.equal(report.urls, 1);
     const byFile = new Map(report.items.map((item) => [basename(item.file), item.identity?.id ?? null]));
     assert.deepEqual(Object.fromEntries(byFile), {
       "Calculator.lnk": "Microsoft.Calculator",
       "Chrome.lnk": "Google.Chrome",
-      "Dota 2.url": null,
+      "Dota 2.url": "Valve.Dota2",
       "Weixin.lnk": "Tencent.WeChat"
     });
   } finally {
