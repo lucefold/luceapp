@@ -135,6 +135,17 @@ describe("shortcutEvidence", () => {
     expect(shortcutEvidence({}, environment)).toEqual({});
   });
 
+  it("gives Steam game shortcuts the game's launch URL and no Steam identity", () => {
+    const steam = "C:\\Program Files (x86)\\Steam\\steam.exe";
+    expect(shortcutEvidence({ targetPath: steam, arguments: "-applaunch 367520 -windowed" }, environment)).toEqual({
+      target: steam,
+      launcher: "steam",
+      urls: ["steam://rungameid/367520"]
+    });
+    expect(shortcutEvidence({ targetPath: steam, arguments: "steam://rungameid/570" }, environment).urls).toEqual(["steam://rungameid/570"]);
+    expect(shortcutEvidence({ targetPath: steam, arguments: "-silent" }, environment).exeNames).toEqual(["steam.exe"]);
+  });
+
   it("treats --app-id as a web app only on Chromium-family hosts, and unwraps --processStartAndWait", () => {
     expect(shortcutEvidence({ targetPath: "D:\\Tools\\sync.exe", arguments: "--app-id=backup" }, {}).exeNames).toEqual(["sync.exe"]);
     expect(shortcutEvidence({ targetPath: "C:\\x\\msedge_proxy.exe", arguments: "--app-id=abc" }, {}).launcher).toBe("web-app");
@@ -155,7 +166,7 @@ describe("readItemEvidence", () => {
 
   it("dispatches by extension and never throws", async () => {
     expect((await readItemEvidence("C:\\d\\Chrome.lnk", readFile, {}))?.exeNames).toEqual(["chrome.exe"]);
-    expect(await readItemEvidence("C:\\d\\Dota.url", readFile, {})).toEqual({ url: "steam://rungameid/570" });
+    expect(await readItemEvidence("C:\\d\\Dota.url", readFile, {})).toEqual({ urls: ["steam://rungameid/570"] });
     expect((await readItemEvidence("C:\\Apps\\Code.EXE", readFile, {}))?.exeNames).toEqual(["code.exe"]);
     expect(await readItemEvidence("C:\\d\\broken.lnk", readFile, {})).toBeNull();
     expect(await readItemEvidence("C:\\d\\missing.url", readFile, {})).toBeNull();
@@ -179,7 +190,7 @@ describe("internet shortcuts", () => {
     expect(internetShortcutEvidence({ url: "file:///C:/Program%20Files/App/app.exe" }, environment)).toEqual(
       programEvidence("C:\\Program Files\\App\\app.exe", environment)
     );
-    expect(internetShortcutEvidence({ url: "steam://rungameid/570" }, environment)).toEqual({ url: "steam://rungameid/570" });
+    expect(internetShortcutEvidence({ url: "steam://rungameid/570" }, environment)).toEqual({ urls: ["steam://rungameid/570"] });
     expect(internetShortcutEvidence({}, environment)).toEqual({});
   });
 });

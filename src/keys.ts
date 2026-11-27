@@ -22,6 +22,26 @@ export function pathKey(value: string): string {
 /** Package family names: `<Publisher.Name>_<13-char publisher hash>`. */
 export const PACKAGE_FAMILY_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13}$/;
 
+/** Steam app ids: positive 32-bit integers in decimal. */
+export const STEAM_APP_ID_PATTERN = /^[1-9]\d{0,9}$/;
+
+/** True for a decimal Steam app id (a positive 32-bit integer). */
+export function isSteamAppId(value: string): boolean {
+  return STEAM_APP_ID_PATTERN.test(value) && Number(value) <= 0xffffffff;
+}
+
+const STEAM_LAUNCH_URL = /^steam:\/\/(?:rungameid|run|launch)\/(\d+)(?:[/?#]|$)/i;
+
+/**
+ * The Steam app a launch URL starts (`steam://rungameid/570`,
+ * `steam://run/570`, `steam://launch/570`), or null. Game ids above 32 bits
+ * (mods and non-Steam shortcuts) and store pages are not apps.
+ */
+export function steamAppIdOfUrl(url: string): string | null {
+  const id = STEAM_LAUNCH_URL.exec(url.trim())?.[1];
+  return id !== undefined && isSteamAppId(id) ? id : null;
+}
+
 const PACKAGED_AUMID_PATTERN = /^([A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13})![A-Za-z0-9][A-Za-z0-9._-]*$/i;
 
 /** The package family name of a packaged app's AUMID (`PFN!AppId`), or null

@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { appIdKey, createAppCatalog, exeNameKey, isAppId, packageFamilyOfAumid, pathKey, validateDataset, type AppIdentity, type AppIdentityDataset } from "../src/index.ts";
+import {
+  appIdKey,
+  createAppCatalog,
+  exeNameKey,
+  isAppId,
+  packageFamilyOfAumid,
+  pathKey,
+  steamAppIdOfUrl,
+  validateDataset,
+  type AppIdentity,
+  type AppIdentityDataset
+} from "../src/index.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 
 const provenance = { origin: "curated", reviewed: "2026-11-27" };
@@ -30,6 +41,16 @@ describe("keys", () => {
     expect(pathKey("D:/Games//Other/launcher.exe\\")).toBe("d:\\games\\other\\launcher.exe");
     expect(packageFamilyOfAumid("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify")).toBe("SpotifyAB.SpotifyMusic_zpdnekdrzrea0");
     expect(packageFamilyOfAumid("Microsoft.Windows.Explorer")).toBeNull();
+  });
+
+  it("reads Steam app ids from launch URLs only", () => {
+    expect(steamAppIdOfUrl("steam://rungameid/367520")).toBe("367520");
+    expect(steamAppIdOfUrl("STEAM://run/570//-novid")).toBe("570");
+    expect(steamAppIdOfUrl("steam://launch/730/dialog")).toBe("730");
+    expect(steamAppIdOfUrl("steam://rungameid/12345678901234567890")).toBeNull();
+    expect(steamAppIdOfUrl("steam://rungameid/0")).toBeNull();
+    expect(steamAppIdOfUrl("steam://store/570")).toBeNull();
+    expect(steamAppIdOfUrl("https://store.steampowered.com/app/570/")).toBeNull();
   });
 });
 
@@ -99,7 +120,12 @@ describe("validateDataset", () => {
             { id: "A.One", package: "com.x", ...provenance },
             { id: "A.One", package: "COM.X", ...provenance }
           ],
-          ios: [{ id: "A.One", appStoreId: "abc", ...provenance }]
+          ios: [{ id: "A.One", appStoreId: "abc", ...provenance }],
+          steam: [
+            { id: "A.One", appId: "570", ...provenance },
+            { id: "B.Two", appId: "570", ...provenance },
+            { id: "B.Two", appId: "0570", ...provenance }
+          ]
         }
       },
       { today }
@@ -119,6 +145,8 @@ describe("validateDataset", () => {
       `windows-app "com.electron.app" → "A.One": generic aumid is ambiguous`,
       `windows-app "not-a-family" → "B.Two": invalid package family name`,
       `windows-app "" → "B.Two": needs exactly one of aumid and msix`,
+      `steam "570" → "B.Two": already identifies "A.One"`,
+      `steam "0570" → "B.Two": invalid Steam app id`,
       `android "not a package" → "A.One": invalid android id`,
       `android "COM.X" → "A.One": duplicate entry`,
       `ios "abc" → "A.One": invalid ios id`
@@ -149,6 +177,7 @@ describe("createAppCatalog", () => {
         { id: "Xiaomi.PCManager", path: "XiaomiPCManager\\*\\XiaomiPcManager.exe", ...provenance },
         { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance }
       ],
+      steam: [{ id: "Vendor.App", appId: "367520", ...provenance }],
       "windows-app": [
         { id: "Vendor.App", aumid: "Vendor.App.Win32", ...provenance },
         { id: "Vendor.App", msix: "Vendor.App_abcdefghijklm", ...provenance }
@@ -221,6 +250,12 @@ describe("createAppCatalog", () => {
     expect(catalog.resolve({ aumids: ["vendor.app.win32"], exeNames: ["app-beta.exe"] })).toMatchObject({ id: "Vendor.App", source: "windows-app", rule: "aumid" });
     expect(catalog.resolve({ aumids: ["Vendor.App_abcdefghijklm!Helper"] })).toMatchObject({ rule: "msix", key: "vendor.app_abcdefghijklm", strength: "strong" });
     expect(catalog.resolve({ aumids: ["Chrome"], exeNames: ["unknown.exe"] })).toBeNull();
+  });
+
+  it("recognizes Steam apps by the launch URLs their shortcuts open", () => {
+    expect(catalog.resolve({ urls: ["steam://rungameid/367520"] })).toMatchObject({ id: "Vendor.App", source: "steam", rule: "steam", strength: "strong", key: "367520" });
+    expect(catalog.resolve({ urls: ["steam://rungameid/1"] })).toBeNull();
+    expect(catalog.resolve({ urls: ["https://store.steampowered.com/app/367520/"] })).toBeNull();
   });
 
   it("uses only the sources a consumer loads", () => {

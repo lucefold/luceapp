@@ -34,8 +34,10 @@ placement.
    `Update.exe --processStart[AndWait] X.exe` names `X.exe` first;
    `explorer.exe shell:AppsFolder\<AUMID>` carries that AUMID and no File
    Explorer identity; a Chromium-family web-app shortcut (`--app-id=`)
-   carries only its own AUMID, never its browser's executable. `file:` URLs
-   become program evidence; other URLs stay `url`.
+   carries only its own AUMID, never its browser's executable; a
+   `steam.exe -applaunch <appId>` (or `steam.exe steam://rungameid/<appId>`)
+   shortcut carries `steam://rungameid/<appId>` and no Steam identity.
+   `file:` URLs become program evidence; other URLs stay in `urls`.
 3. **Path forms**: each program path is offered expanded and with its longest
    known folder collapsed to a placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`,
    …), so entries key portable paths.
@@ -43,9 +45,12 @@ placement.
    CompanyName, ProductName, and OriginalFilename.
 5. **Resolve** over the loaded recognition sources, in parallel:
    `windows-app` (exact AUMID, or the package family of a packaged AUMID —
-   strong) and `windows-exe` (file name, else OriginalFilename; the entry
-   with the most matched conditions wins — none weak, one medium, two or more
-   strong). The strongest match wins; `windows-app` wins a tie.
+   strong), `steam` (the app id of a `steam://rungameid|run|launch/<appId>`
+   URL — strong; store pages and 64-bit mod or non-Steam shortcut ids are
+   not apps), and `windows-exe` (path pattern, else file name, else
+   OriginalFilename; the entry with the most matched conditions wins — none
+   weak, one medium, two or more strong). The strongest match wins; on a tie
+   `windows-app`, then `steam`, then `windows-exe`.
 
 The `.lnk` reader is a bounds-checked [MS-SHLLINK] byte parser (LinkInfo,
 string data, ID-list long names, property-store AUMID), not `IShellLinkW`
@@ -89,6 +94,12 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   no install hash (`Blend.f01f3b9e`, Firefox's `1B531FC1C5ABAC3F;…`), no path,
   never a framework default (`GENERIC_AUMIDS`: `com.electron.app`); a fixed
   product-generation suffix such as Office's `….EXE.15` is stable.
+- **`steam`**: one product per Steam app id (decimal, 32-bit). Only apps a
+  user launches (store type `game` or `application`), never DLC, demos,
+  soundtracks, or dedicated servers; an edition that replaced the original
+  under the same app id is the product (`Disco Elysium - The Final Cut` →
+  `ZAUM.DiscoElysium`). Publisher is the brand owner: the developer studio,
+  or the publisher when it owns the franchise.
 - **Mapping sources** (`android`, `ios`, `macos`, `winget`): the product's own
   ids, primary first — never a lookalike, a client of a related service, or a
   third-party port. Another vendor's equivalent is allowed only marked
@@ -101,6 +112,7 @@ store listings), `legacy-sapphire` (the legacy Sapphire exe↔package list,
 corrected), `scoop-lawnicons` (Scoop shortcut names × Lawnicons appfilter
 names, reviewed), `scan-deepseek` and `scoop-deepseek` (enrichment of
 scanned and Scoop-listed programs), `itunes-deepseek` (App Store ids),
+`steam-deepseek` (Steam apps named from their store details),
 `winget-index` (package families). A migrated value keeps the origin of the
 record it came from.
 
@@ -118,6 +130,7 @@ only `accept` writes the dataset.
 | `enrich new [--scan <scan.json>] [--scoop <bucket>...] [--index <index.db>] [--apple] [--concurrency <n>] --out tmp/…` | DeepSeek-assisted identities for programs no `windows-exe` entry covers |
 | `enrich msix --index <index.db> --out tmp/…` | package family names the winget index lists for an identity's winget packages (no model) |
 | `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids (secondary) |
+| `enrich steam [--scan <scan.json>] [--top] [--appid <id>...] --out tmp/…` | identities for Steam apps that scanned shortcuts launch, Steam's most played chart lists, or that are given |
 | `accept <proposals.json>...` | merges proposals that passed every gate with high confidence into the registry and sources, then validates |
 
 The winget index is `Public/index.db` inside
@@ -157,8 +170,22 @@ a further condition when known), else with its CompanyName as the condition;
 one that an unconditional entry already gives another product, with its
 CompanyName, else as the path pattern. An executable with neither is dropped
 (the proposal is rejected when none is left). Package families
-another identity owns are dropped. Nothing is written if the merged dataset
-does not validate.
+another identity owns are dropped, and so are Steam apps (the proposal is
+rejected when none of its Steam apps is left). Nothing is written if the
+merged dataset does not validate.
+
+`enrich steam` takes Steam app ids from a scan's unresolved launch URLs,
+Steam's most played chart (`--top`, `ISteamChartsService/GetMostPlayedGames`,
+about 100 apps), or `--appid`, skips ids the `steam` source covers, and
+reads each app's English store details (`store.steampowered.com/api/appdetails`,
+keyless, spaced 1.6 s for its ~200 requests per 5 minutes). DLC, demos, and
+other non-product store types are skipped without a proposal. The model only
+names the product: it gets the app (id, name, developers, publishers) and the
+registered identities whose names match, and answers an existing id (fill)
+or a new `Publisher.Product` id and English name. Gates: the id must be an
+app id; an existing id must be one of the candidates; a new id's publisher
+segment must match a developer or publisher of the app when those are
+written in Latin letters.
 
 Review the proposal files before accepting — the gates prove every
 identifier exists, not that the model matched the right product — and mark
@@ -225,7 +252,11 @@ sharing a host executable (three Anaconda apps all target `pythonw.exe`).
 - MSI advertised shortcuts (Darwin descriptor, block `0xA0000006`) and ARP
   uninstall keys as sources: ProductCode → product needs registry reads in a
   utility process and UpgradeCode data.
-- Game-platform URIs (`steam://rungameid/<id>`) as a source.
+- Other game platforms' launch URIs (Epic `com.epicgames.launcher://apps/…`,
+  Ubisoft `uplay://launch/<id>`, Battle.net `battlenet://`) as sources, and
+  Steam game executables under `steamapps\common\<installdir>` (the app id
+  is in that library's `appmanifest_<appId>.acf`, which needs directory reads
+  the byte readers do not do).
 - Non-ASCII `file:` URLs in `.url` files: the reader decodes UTF-16 (BOM) or
   UTF-8, while Windows writes ANSI and puts non-ANSI URLs, UTF-7 encoded, into
   an `[InternetShortcut.W]` section that is not read yet.

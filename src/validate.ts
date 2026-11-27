@@ -1,5 +1,5 @@
 import { appIdKey, isAppId } from "./id.ts";
-import { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "./keys.ts";
+import { exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
 
@@ -170,6 +170,19 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     if (owner === entry.id) problems.push(`${where}: duplicate entry`);
     else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
     else appOwner.set(key, entry.id);
+  }
+
+  // steam
+  const steamOwner = new Map<string, string>();
+  for (const entry of dataset.sources.steam ?? []) {
+    const where = `steam "${entry.appId}" → "${entry.id}"`;
+    reference(where, entry.id);
+    checkProvenance(where, entry);
+    if (!isSteamAppId(entry.appId)) problems.push(`${where}: invalid Steam app id`);
+    const owner = steamOwner.get(entry.appId);
+    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
+    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
+    else steamOwner.set(entry.appId, entry.id);
   }
 
   // Mapping sources

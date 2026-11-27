@@ -27,12 +27,14 @@ import {
   proposeAppleFill,
   proposeMsixFill,
   proposeNewRecords,
+  proposeSteam,
   scoopSightings,
+  steamSightings,
   type Proposal,
   type ScoopApp,
   type WingetLookup
 } from "./enrich.ts";
-import { appleClient, deepSeekClient } from "./services.ts";
+import { appleClient, deepSeekClient, steamClient } from "./services.ts";
 
 /**
  * Maintenance tool for the app identity dataset (the registry
@@ -66,10 +68,13 @@ import { appleClient, deepSeekClient } from "./services.ts";
  *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
  *   node tools/app-identity.ts enrich msix --index <index.db> --out <file>
  *   node tools/app-identity.ts enrich fill [--limit <n>] --out <file>
+ *   node tools/app-identity.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--limit <n>] --out <file>
  *     Proposals (tools/enrich.ts): records for programs no record covers
  *     (seen by scan or listed by Scoop shortcuts; DeepSeek, needs
  *     DEEPSEEK_API_KEY), package family names from the winget index (no
- *     model), and App Store ids for existing records (DeepSeek + iTunes).
+ *     model), App Store ids for existing records (DeepSeek + iTunes), and
+ *     identities for Steam apps that scanned shortcuts launch, Steam's most
+ *     played chart lists (--top), or that are given (Steam store + DeepSeek).
  *     The model only chooses among identifiers that the scan, Scoop, the
  *     winget index, Google Play URLs in DeepSeek search hits, or Apple's
  *     iTunes API returned; each proposal lists its failed gates.
@@ -92,15 +97,17 @@ interface Arguments {
   scoop: string[];
   appfilter: string[];
   dir: string[];
+  appid: string[];
   index: string | undefined;
   scan: string | undefined;
   limit: string | undefined;
   concurrency: string | undefined;
   apple: boolean;
+  top: boolean;
   out: string | undefined;
 }
 
-const LIST_FLAGS = ["scoop", "appfilter", "dir"] as const;
+const LIST_FLAGS = ["scoop", "appfilter", "dir", "appid"] as const;
 const VALUE_FLAGS = ["index", "scan", "limit", "concurrency", "out"] as const;
 type ListFlag = (typeof LIST_FLAGS)[number];
 type ValueFlag = (typeof VALUE_FLAGS)[number];
@@ -112,18 +119,20 @@ function parseArguments(argv: readonly string[]): Arguments {
     scoop: [],
     appfilter: [],
     dir: [],
+    appid: [],
     index: undefined,
     scan: undefined,
     limit: undefined,
     concurrency: undefined,
     apple: false,
+    top: false,
     out: undefined
   };
   let flag: ListFlag | ValueFlag | null = null;
   for (const value of argv.slice(1)) {
     const name = value.startsWith("--") ? value.slice(2) : null;
-    if (name === "apple") {
-      parsed.apple = true;
+    if (name === "apple" || name === "top") {
+      parsed[name] = true;
       flag = null;
     } else if (name !== null && ((LIST_FLAGS as readonly string[]).includes(name) || (VALUE_FLAGS as readonly string[]).includes(name))) {
       flag = name as ListFlag | ValueFlag;
@@ -521,7 +530,7 @@ export async function scanFolders(
     resolved: items.filter((item) => item.identity !== null).length,
     byRule: count(items.map((item) => item.identity?.rule)),
     byLauncher: count(items.map((item) => item.evidence.launcher)),
-    urls: items.filter((item) => item.evidence.url !== undefined).length,
+    urls: items.filter((item) => (item.evidence.urls?.length ?? 0) > 0).length,
     sharedExecutables: [...pathsByExe.entries()]
       .filter(([, paths]) => paths.size > 1)
       .map(([exe, paths]) => ({ exe, paths: [...paths].sort() }))
@@ -601,8 +610,17 @@ async function main(): Promise<number> {
         args.index === undefined
           ? await run({ candidates: () => [], families: () => [] })
           : await withWingetIndex(args.index, (index) => run(wingetLookup(index)));
+    } else if (mode === "steam") {
+      const catalog = createAppCatalog(APP_IDENTITY_DATASET);
+      const steam = steamClient();
+      const scanned = args.scan === undefined ? [] : steamSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items, catalog);
+      const appIds = [...new Set([...scanned, ...args.appid, ...(args.top ? await steam.mostPlayed() : [])])].slice(0, limit);
+      if (appIds.length === 0) throw new Error("enrich steam needs --scan <scan.json>, --top, and/or --appid <id>...");
+      console.log(`  ${appIds.length} Steam app(s) to look up`);
+      const options = { concurrency: args.concurrency === undefined ? 6 : Number(args.concurrency) };
+      proposals = await proposeSteam(appIds, { deepseek: deepSeekClient(), steam, catalog }, options, progress);
     } else {
-      throw new Error('enrich needs a mode: "new", "msix", or "fill"');
+      throw new Error('enrich needs a mode: "new", "msix", "fill", or "steam"');
     }
     const passing = proposals.filter((proposal) => proposal.failed.length === 0 && proposal.confidence === "high").length;
     writeReview(proposals, args.out, proposals.length, `proposal(s), ${passing} passing,`);
@@ -624,7 +642,7 @@ async function main(): Promise<number> {
     return 0;
   }
   console.error(
-    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--out <file>] | enrich fill|new [--scan <scan.json>] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
+    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--out <file>] | enrich fill|new|steam [--scan <scan.json>] [--top] [--appid <id>...] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
   );
   return 2;
 }

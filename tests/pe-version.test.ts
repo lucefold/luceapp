@@ -134,7 +134,7 @@ describe("withProgramVersion", () => {
     });
     expect(await withProgramVersion({ target: "C:/gone.exe" }, open)).toEqual({ target: "C:/gone.exe" });
     expect(await withProgramVersion({ target: "C:/notes.txt" }, open)).toEqual({ target: "C:/notes.txt" });
-    expect(await withProgramVersion({ url: "steam://rungameid/570" }, open)).toEqual({ url: "steam://rungameid/570" });
+    expect(await withProgramVersion({ urls: ["steam://rungameid/570"] }, open)).toEqual({ urls: ["steam://rungameid/570"] });
     expect(opened).toEqual(["C:/Riot/launcher.exe", "C:/gone.exe"]);
     const failing = () => Promise.reject(new Error("EACCES"));
     expect(await withProgramVersion({ target: "C:/x.exe" }, failing)).toEqual({ target: "C:/x.exe" });

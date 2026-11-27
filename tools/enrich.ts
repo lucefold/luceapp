@@ -14,6 +14,9 @@
  *          first; App Store candidates only on request).
  *   msix:  adds package family names the winget index lists (no model).
  *   fill:  adds App Store ids and Mac App Store bundle ids to identities.
+ *   steam: identities for Steam apps (scan sightings, the most played chart,
+ *          or given app ids); the store supplies the app, the model only
+ *          names it.
  */
 import {
   appIdKey,
@@ -21,10 +24,12 @@ import {
   GENERIC_EXECUTABLES,
   identifierKey,
   isAppId,
+  isSteamAppId,
   mappedValue,
   PACKAGE_FAMILY_NAME_PATTERN,
   compilePathPattern,
   portablePathPattern,
+  steamAppIdOfUrl,
   type AppCatalog,
   type AppIdentity,
   type AppIdentityDataset,
@@ -33,7 +38,7 @@ import {
   type SourceKind,
   type WindowsExeEntry
 } from "../src/index.ts";
-import type { AppleApp, AppleClient, DeepSeekClient, SearchHit } from "./services.ts";
+import type { AppleApp, AppleClient, DeepSeekClient, SearchHit, SteamApp, SteamClient } from "./services.ts";
 
 export type Confidence = "high" | "medium" | "low";
 
@@ -53,6 +58,8 @@ export interface ProposedFields {
   ios?: string[];
   macos?: string[];
   winget?: string[];
+  /** Steam app ids. */
+  steam?: string[];
 }
 
 export interface Proposal {
@@ -280,7 +287,7 @@ interface ScanItemLike {
   readonly evidence: {
     readonly exeNames?: readonly string[];
     readonly paths?: readonly string[];
-    readonly url?: string;
+    readonly urls?: readonly string[];
     readonly version?: { readonly companyName?: string; readonly productName?: string };
   };
 }
@@ -289,7 +296,7 @@ interface ScanItemLike {
 export function programSightings(items: readonly ScanItemLike[], catalog: AppCatalog): ProgramSighting[] {
   const byExe = new Map<string, ProgramSighting>();
   for (const item of items) {
-    if (item.identity !== null || item.evidence.url !== undefined) continue;
+    if (item.identity !== null || (item.evidence.urls?.length ?? 0) > 0) continue;
     const exe = item.evidence.exeNames?.[0];
     const version = item.evidence.version;
     const paths = item.evidence.paths ?? [];
@@ -480,6 +487,117 @@ export async function proposeNewRecords(
 }
 
 // ---------------------------------------------------------------------------
+// steam: identities for Steam apps (games and software)
+// ---------------------------------------------------------------------------
+
+/** Steam store types that are products a user launches. */
+export const STEAM_PRODUCT_TYPES: ReadonlySet<string> = new Set(["game", "application"]);
+
+/** Steam app ids that unresolved scan items launch (`steam://rungameid/…`). */
+export function steamSightings(items: readonly ScanItemLike[], catalog: AppCatalog): string[] {
+  const ids = new Set<string>();
+  for (const item of items) {
+    if (item.identity !== null) continue;
+    for (const url of item.evidence.urls ?? []) {
+      const appId = steamAppIdOfUrl(url);
+      if (appId !== null && catalog.resolve({ urls: [url] }) === null) ids.add(appId);
+    }
+  }
+  return [...ids];
+}
+
+export const STEAM_SYSTEM_PROMPT = `You maintain an open dataset that gives every software product one stable id.
+You get one Steam app — its app id, store name, developers, and publishers — plus registered identities whose names resemble it.
+If one registered identity is this same product, answer with its id verbatim.
+Otherwise describe a new identity:
+- "id": "Publisher.Product" — ASCII letters, digits, and "-" per segment, 2-4 segments, words joined in PascalCase. Publisher is the brand owner: the developer studio, or the publisher when it owns the franchise. Product is the game or app name without edition, cut, remaster, year, or platform suffixes ("Disco Elysium - The Final Cut" by ZA/UM → "ZAUM.DiscoElysium"); a numbered sequel keeps its number ("Slay the Spire 2" → "MegaCrit.SlayTheSpire2"). Use the official English name for a non-English title. Never put a version in the id.
+- "name": the product's English display name without edition suffixes.
+- "confidence": "high" only when you are sure what the product is and who owns it.
+If the app is not a product a user launches (a dedicated server, SDK, soundtrack, or tool for another game), answer {"skip": true, "reason": "..."}.
+Answer only with JSON: {"skip": false, "id": "...", "name": "...", "confidence": "high" | "medium" | "low", "reason": "<one short sentence>"}.`;
+
+/** Registered identities whose name equals or extends the app's name. */
+export function steamIdentityCandidates(name: string, catalog: AppCatalog): AppIdentity[] {
+  const key = nameKey(name);
+  if (key.length === 0) return [];
+  return catalog.identities
+    .filter((identity) => {
+      const other = nameKey(identity.name);
+      return other === key || (Math.min(other.length, key.length) >= 4 && (other.startsWith(key) || key.startsWith(other)));
+    })
+    .slice(0, 8);
+}
+
+/** Turns the model's answer about a Steam app into a gated proposal (null when it skipped). */
+export function steamProposal(app: SteamApp, answer: unknown, candidates: readonly AppIdentity[], catalog: AppCatalog): Proposal | null {
+  const reply = (answer ?? {}) as Record<string, unknown>;
+  if (reply.skip === true) return null;
+  const failed: string[] = [];
+  const id = typeof reply.id === "string" ? reply.id.trim() : "";
+  const name = typeof reply.name === "string" ? reply.name.trim() : "";
+  if (!isAppId(id)) failed.push(`"${id}" is not an app id`);
+  if (name.length === 0) failed.push("no name");
+  const chosen = candidates.find((identity) => appIdKey(identity.id) === appIdKey(id));
+  const registered = isAppId(id) ? catalog.get(id) : undefined;
+  if (!chosen && registered) failed.push(`"${id}" already names "${registered.name}", which is not a candidate`);
+  if (!chosen && !registered && isAppId(id)) {
+    const publisher = nameKey(id.split(".")[0] ?? "");
+    const owners = [...app.developers, ...app.publishers].map(nameKey).filter((owner) => /[a-z]/.test(owner));
+    if (owners.length > 0 && !owners.some((owner) => owner.includes(publisher) || publisher.includes(owner))) {
+      failed.push(`publisher "${id.split(".")[0] ?? ""}" is not a developer or publisher of the app`);
+    }
+  }
+  return {
+    kind: chosen ? "fill" : "new",
+    id: chosen?.id ?? id,
+    fields: { ...(chosen ? {} : { name }), steam: [app.appId] },
+    confidence: confidenceOf(reply.confidence),
+    reason: typeof reply.reason === "string" ? reply.reason : "",
+    failed,
+    origin: "steam-deepseek",
+    evidence: { app, candidates: candidates.map((identity) => ({ id: identity.id, name: identity.name })) }
+  };
+}
+
+/** Proposals for Steam apps the `steam` source does not cover yet; apps the
+ *  store does not describe or that are not products (DLC, demos, soundtracks) are skipped. */
+export async function proposeSteam(
+  appIds: readonly string[],
+  clients: { deepseek: DeepSeekClient; steam: SteamClient; catalog: AppCatalog },
+  options: { concurrency?: number } = {},
+  progress: Progress = () => undefined
+): Promise<Proposal[]> {
+  const wanted = [...new Set(appIds)].filter((appId) => isSteamAppId(appId) && clients.catalog.resolve({ urls: [`steam://rungameid/${appId}`] }) === null);
+  let done = 0;
+  const results = await mapConcurrent(wanted, options.concurrency ?? 6, async (appId): Promise<Proposal | null> => {
+    let proposal: Proposal | null = null;
+    try {
+      const app = await clients.steam.appDetails(appId);
+      if (app && STEAM_PRODUCT_TYPES.has(app.type)) {
+        const candidates = steamIdentityCandidates(app.name, clients.catalog);
+        const prompt = JSON.stringify({ app, registeredCandidates: candidates.map((identity) => ({ id: identity.id, name: identity.name })) });
+        proposal = steamProposal(app, await clients.deepseek.json(STEAM_SYSTEM_PROMPT, prompt), candidates, clients.catalog);
+      }
+    } catch (error) {
+      proposal = {
+        kind: "new",
+        id: "",
+        fields: { steam: [appId] },
+        confidence: "low",
+        reason: "",
+        failed: [`lookup or model call failed: ${error instanceof Error ? error.message : String(error)}`],
+        origin: "steam-deepseek",
+        evidence: { appId }
+      };
+    }
+    done += 1;
+    progress(done, wanted.length, appId);
+    return proposal;
+  });
+  return results.filter((proposal): proposal is Proposal => proposal !== null);
+}
+
+// ---------------------------------------------------------------------------
 // msix: package family names from the winget index (no model)
 // ---------------------------------------------------------------------------
 
@@ -530,13 +648,15 @@ const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || 
  * else with the company as its condition; one that an unconditional entry
  * already gives another product, with the company, else as the path pattern.
  * One with neither is dropped, and a proposal is rejected when none of its
- * executables is left. Package families another identity owns are dropped.
+ * executables is left. Package families and Steam apps another identity
+ * owns are dropped.
  */
 export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly Proposal[], today: string): AcceptResult {
   const ids = [...dataset.ids];
   const sources: MutableSources = {
     "windows-exe": [...(dataset.sources["windows-exe"] ?? [])],
     "windows-app": [...(dataset.sources["windows-app"] ?? [])],
+    steam: [...(dataset.sources.steam ?? [])],
     android: [...(dataset.sources.android ?? [])],
     ios: [...(dataset.sources.ios ?? [])],
     macos: [...(dataset.sources.macos ?? [])],
@@ -586,7 +706,15 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
       continue;
     }
 
+    const steamEntries = (proposal.fields.steam ?? []).filter((appId) => !sources.steam.some((entry) => entry.appId === appId)).map((appId) => ({ id, appId, ...provenance }));
+    const ownsSteam = (proposal.fields.steam ?? []).some((appId) => sources.steam.some((entry) => entry.appId === appId && appIdKey(entry.id) === appIdKey(id)));
+    if ((proposal.fields.steam?.length ?? 0) > 0 && steamEntries.length === 0 && !ownsSteam) {
+      rejected.push({ ...proposal, failed: [...proposal.failed, "every Steam app already identifies another product"] });
+      continue;
+    }
+
     if (!existing) ids.push({ id, name: proposal.fields.name ?? id, ...provenance });
+    sources.steam.push(...steamEntries);
     sources["windows-exe"].push(...exeEntries);
     for (const msix of proposal.fields.msix ?? []) {
       if (sources["windows-app"].some((entry) => entry.msix !== undefined && identifierKey(entry.msix) === identifierKey(msix))) continue;

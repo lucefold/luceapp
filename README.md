@@ -56,6 +56,7 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 | --- | --- | --- |
 | `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product` conditions | recognize a Windows program |
 | `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
+| `steam` | `appId` (Steam app id) | recognize a Steam game or app from its `steam://rungameid/<appId>` launch URL |
 | `android` | `package` | map to Android |
 | `ios` | `appStoreId` | map to the App Store |
 | `macos` | `bundleId` | map to the Mac App Store |
@@ -124,6 +125,9 @@ catalog.resolve({ exeNames: ["launcher.exe"], paths: ["D:\\WeGameApps\\英雄联
 catalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
 // → { id: "Spotify.Spotify", source: "windows-app", rule: "msix", strength: "strong", … }
 
+catalog.resolve({ urls: ["steam://rungameid/367520"] });
+// → { id: "TeamCherry.HollowKnight", source: "steam", rule: "steam", strength: "strong", … }
+
 catalog.mapped("android", "Microsoft.Edge");          // → ["com.microsoft.emmx", …]
 catalog.byMapped("android", "com.tencent.mm");         // → [WeChat identity]
 catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] when Canary is a variant
@@ -131,7 +135,7 @@ catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] w
 
 `@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
 once. `resolve` picks the strongest match over the loaded recognition
-sources (`windows-app` before `windows-exe` on a tie); `validateDataset`
+sources (on a tie `windows-app`, then `steam`, then `windows-exe`); `validateDataset`
 checks a dataset's invariants.
 
 ### Windows evidence
@@ -148,8 +152,10 @@ const identity = withVersion && catalog.resolve(withVersion);
 target, arguments, AUMID), `.url` internet shortcuts, and PE version resources
 (`readPeVersionInfo` over a random-access source), and unwraps launchers:
 Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
-and Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
-their browser. Readers take bytes or a random-access source; callers own file
+Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
+their browser, and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
+`steam://` argument), which carry the game's launch URL instead of Steam.
+Non-file URLs (`.url` files, unwrapped Steam shortcuts) are evidence `urls`. Readers take bytes or a random-access source; callers own file
 access, limits, timeouts, and caching.
 
 `@sapphire/app-identity/testing` builds synthetic `.lnk` bytes for tests.

@@ -1,5 +1,5 @@
 import { appIdKey, type AppId } from "./id.ts";
-import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey } from "./keys.ts";
+import { exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
 import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
 import {
   mappedValue,
@@ -24,6 +24,8 @@ export interface AppEvidence {
   readonly paths?: readonly string[];
   /** Candidate executable names. */
   readonly exeNames?: readonly string[];
+  /** Non-file URLs the item opens (`steam://rungameid/570`, `https://…`). */
+  readonly urls?: readonly string[];
   /** Version strings of the program (`readPeVersionInfo`). */
   readonly version?: {
     readonly companyName?: string;
@@ -33,7 +35,7 @@ export interface AppEvidence {
 }
 
 /** How a resolution matched. */
-export type AppMatchRule = "aumid" | "msix" | "path" | "exe" | "original-filename";
+export type AppMatchRule = "aumid" | "msix" | "steam" | "path" | "exe" | "original-filename";
 
 /** Conditions of a `windows-exe` entry that held (`path`: its path pattern). */
 export type ExeCondition = "path" | "company" | "product";
@@ -74,7 +76,8 @@ export interface AppCatalog {
   /** Identities a mapping source maps to this value. */
   byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
   /** The product the evidence identifies through the loaded recognition
-   *  sources: the strongest match, `windows-app` before `windows-exe` on a tie. */
+   *  sources: the strongest match; on a tie `windows-app`, then `steam`, then
+   *  `windows-exe`. */
   resolve(evidence: AppEvidence): AppResolution | null;
 }
 
@@ -105,6 +108,8 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     if (entry.aumid !== undefined && !aumids.has(identifierKey(entry.aumid))) aumids.set(identifierKey(entry.aumid), entry.id);
     if (entry.msix !== undefined && !families.has(identifierKey(entry.msix))) families.set(identifierKey(entry.msix), entry.id);
   }
+  const steamApps = new Map<string, AppId>();
+  for (const entry of dataset.sources.steam ?? []) if (!steamApps.has(entry.appId)) steamApps.set(entry.appId, entry.id);
   const exes = new Map<string, WindowsExeEntry[]>();
   const pathsByProgram = new Map<string, { entry: WindowsExeEntry; pattern: PathPattern }[]>();
   const wildcardPaths: { entry: WindowsExeEntry; pattern: PathPattern }[] = [];
@@ -151,6 +156,15 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       const family = packageFamilyOfAumid(key);
       const id = family === null ? undefined : families.get(family);
       if (id && family !== null) return resolution(id, "windows-app", "msix", "strong", family);
+    }
+    return null;
+  };
+
+  const resolveSteam = (evidence: AppEvidence): AppResolution | null => {
+    for (const url of evidence.urls ?? []) {
+      const appId = steamAppIdOfUrl(url);
+      const id = appId === null ? undefined : steamApps.get(appId);
+      if (id && appId !== null) return resolution(id, "steam", "steam", "strong", appId);
     }
     return null;
   };
@@ -235,10 +249,11 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     byMapped: (kind, value) =>
       (mappingIndex(kind).byValue.get(identifierKey(value)) ?? []).map((id) => get(id)).filter((identity): identity is AppIdentity => identity !== undefined),
     resolve: (evidence) => {
-      const app = resolveApp(evidence);
-      const exe = resolveExe(evidence);
-      if (app && exe) return STRENGTH_RANK[exe.strength] > STRENGTH_RANK[app.strength] ? exe : app;
-      return app ?? exe;
+      let best: AppResolution | null = null;
+      for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveExe(evidence)]) {
+        if (found && (!best || STRENGTH_RANK[found.strength] > STRENGTH_RANK[best.strength])) best = found;
+      }
+      return best;
     }
   };
 }

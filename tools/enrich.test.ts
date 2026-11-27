@@ -10,13 +10,16 @@ import {
   proposeAppleFill,
   proposeMsixFill,
   proposeNewRecords,
+  proposeSteam,
   scoopSightings,
   searchTerm,
+  steamProposal,
+  steamSightings,
   type NewRecordCandidates,
   type ProgramSighting,
   type Proposal
 } from "./enrich.ts";
-import type { AppleApp, AppleClient, DeepSeekClient } from "./services.ts";
+import type { AppleApp, AppleClient, DeepSeekClient, SteamApp, SteamClient } from "./services.ts";
 
 const p = { origin: "curated", reviewed: "2026-11-27" };
 const dataset: AppIdentityDataset = {
@@ -91,7 +94,7 @@ void test("programSightings keeps unresolved programs; generic names only with a
       item("C:\\Desktop\\LoL.lnk", "launcher.exe", undefined, "D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"),
       item("C:\\Desktop\\Riot.lnk", "launcher.exe", { companyName: "Riot Games, Inc." }),
       item("C:\\Desktop\\Battle.lnk", "launcher.exe", { companyName: "Blizzard Entertainment" }, "C:\\Program Files\\launcher.exe"),
-      { file: "C:\\Desktop\\Dota.url", identity: null, evidence: { url: "steam://rungameid/570" } }
+      { file: "C:\\Desktop\\Dota.url", identity: null, evidence: { urls: ["steam://rungameid/570"] } }
     ],
     catalog
   );
@@ -293,4 +296,50 @@ void test("the pipelines ask the model with candidates from the sources and gate
     ]
   );
   assert.deepEqual(searches.sort(), ["Broken app site:play.google.com", "PotPlayer Kakao app site:play.google.com"]);
+});
+
+void test("steam proposals name a store app, fill a matching identity, and gate the publisher", () => {
+  const hollow: SteamApp = { appId: "367520", type: "game", name: "Hollow Knight", developers: ["Team Cherry"], publishers: ["Team Cherry"] };
+  const good = steamProposal(hollow, { id: "TeamCherry.HollowKnight", name: "Hollow Knight", confidence: "high", reason: "the game" }, [], catalog);
+  assert.deepEqual([good?.kind, good?.id, good?.fields, good?.failed], ["new", "TeamCherry.HollowKnight", { name: "Hollow Knight", steam: ["367520"] }, []]);
+  const wrongOwner = steamProposal(hollow, { id: "Valve.HollowKnight", name: "Hollow Knight", confidence: "high" }, [], catalog);
+  assert.deepEqual(wrongOwner?.failed, [`publisher "Valve" is not a developer or publisher of the app`]);
+  const taken = steamProposal(hollow, { id: "Telegram.Telegram", name: "Telegram", confidence: "high" }, [], catalog);
+  assert.deepEqual(taken?.failed, [`"Telegram.Telegram" already names "Telegram", which is not a candidate`]);
+  const fill = steamProposal({ ...hollow, name: "Telegram" }, { id: "telegram.telegram", name: "Telegram", confidence: "high" }, [telegram], catalog);
+  assert.deepEqual([fill?.kind, fill?.id, fill?.fields], ["fill", "Telegram.Telegram", { steam: ["367520"] }]);
+  const chinese = steamProposal({ ...hollow, developers: ["灵游坊"], publishers: [] }, { id: "SGame.PhantomBladeZero", name: "Phantom Blade Zero", confidence: "high" }, [], catalog);
+  assert.deepEqual(chinese?.failed, []);
+  assert.equal(steamProposal(hollow, { skip: true }, [], catalog), null);
+});
+
+void test("steam sightings and the steam pipeline skip covered apps and non-products", async () => {
+  const covered = createAppCatalog({ ...dataset, sources: { ...dataset.sources, steam: [{ id: "Telegram.Telegram", appId: "1", ...p }] } });
+  const items = [
+    { file: "C:\\Desktop\\A.url", identity: null, evidence: { urls: ["steam://rungameid/367520"] } },
+    { file: "C:\\Desktop\\B.url", identity: null, evidence: { urls: ["steam://rungameid/1"] } },
+    { file: "C:\\Desktop\\C.url", identity: null, evidence: { urls: ["https://store.steampowered.com/app/2/"] } }
+  ];
+  assert.deepEqual(steamSightings(items, covered), ["367520"]);
+
+  const apps: Record<string, SteamApp> = {
+    "367520": { appId: "367520", type: "game", name: "Hollow Knight", developers: ["Team Cherry"], publishers: ["Team Cherry"] },
+    "2": { appId: "2", type: "dlc", name: "Soundtrack", developers: [], publishers: [] }
+  };
+  const steam: SteamClient = { appDetails: (appId) => Promise.resolve(apps[appId] ?? null), mostPlayed: () => Promise.resolve([]) };
+  const deepseek: DeepSeekClient = {
+    search: () => Promise.resolve([]),
+    json: () => Promise.resolve({ id: "TeamCherry.HollowKnight", name: "Hollow Knight", confidence: "high", reason: "" })
+  };
+  const proposals = await proposeSteam(["367520", "2", "1", "3", "x"], { deepseek, steam, catalog: covered });
+  assert.deepEqual(proposals.map((proposal) => [proposal.id, proposal.fields.steam]), [["TeamCherry.HollowKnight", ["367520"]]]);
+
+  const result = acceptProposals(
+    { ...dataset, sources: { ...dataset.sources, steam: [{ id: "Telegram.Telegram", appId: "1", ...p }] } },
+    [...proposals, { ...proposals[0]!, id: "Other.Game", fields: { name: "Other", steam: ["1"] } }],
+    "2026-11-28"
+  );
+  assert.deepEqual(result.dataset.sources.steam?.at(-1), { id: "TeamCherry.HollowKnight", appId: "367520", origin: "steam-deepseek", reviewed: "2026-11-28" });
+  assert.deepEqual(result.rejected.map((proposal) => proposal.failed.at(-1)), ["every Steam app already identifies another product"]);
+  assert.equal(createAppCatalog(result.dataset).resolve({ urls: ["steam://rungameid/367520"] })?.id, "TeamCherry.HollowKnight");
 });

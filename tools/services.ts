@@ -1,6 +1,7 @@
 /**
  * Minimal clients for the services the enrichment pipeline uses: DeepSeek
- * chat (JSON output) and web search, and Apple's public iTunes Search API.
+ * chat (JSON output) and web search, Apple's public iTunes Search API, and
+ * Steam's public store and charts APIs.
  * Requests per service are serialized and spaced to stay under each
  * service's rate limit; only 408, 429, and 5xx responses are retried.
  *
@@ -133,5 +134,49 @@ export function appleClient(): AppleClient {
           .filter((app): app is AppleApp => typeof app.trackId === "number" && typeof app.bundleId === "string")
           .map(({ trackId, trackName, bundleId, sellerName, artistName }) => ({ trackId, trackName, bundleId, sellerName, artistName }));
       })
+  };
+}
+
+export interface SteamApp {
+  appId: string;
+  /** Store type: `game`, `application`, `dlc`, `demo`, `music`, … */
+  type: string;
+  name: string;
+  developers: string[];
+  publishers: string[];
+}
+
+export interface SteamClient {
+  /** Store details of an app (English), or null when the store has none. */
+  appDetails(appId: string): Promise<SteamApp | null>;
+  /** App ids of Steam's most played games chart (about 100). */
+  mostPlayed(): Promise<string[]>;
+}
+
+/** Steam's public store and charts APIs: keyless, about 200 store requests per 5 minutes. */
+export function steamClient(): SteamClient {
+  const limit = rateLimiter(1600);
+  const strings = (value: unknown) => (Array.isArray(value) ? value.filter((item): item is string => typeof item === "string") : []);
+  return {
+    appDetails: (appId) =>
+      limit(async () => {
+        const url = `https://store.steampowered.com/api/appdetails?appids=${encodeURIComponent(appId)}&l=english&filters=basic,developers,publishers`;
+        const body = (await fetchJson(url, {}, "Steam appdetails")) as Record<string, { success?: boolean; data?: Record<string, unknown> } | undefined>;
+        const data = body[appId]?.success === true ? body[appId]?.data : undefined;
+        if (!data || typeof data.name !== "string") return null;
+        return {
+          appId,
+          type: typeof data.type === "string" ? data.type : "",
+          name: data.name,
+          developers: strings(data.developers),
+          publishers: strings(data.publishers)
+        };
+      }),
+    mostPlayed: async () => {
+      const body = (await fetchJson("https://api.steampowered.com/ISteamChartsService/GetMostPlayedGames/v1/", {}, "Steam charts")) as {
+        response?: { ranks?: { appid?: unknown }[] };
+      };
+      return (body.response?.ranks ?? []).flatMap((rank) => (typeof rank.appid === "number" ? [String(rank.appid)] : []));
+    }
   };
 }

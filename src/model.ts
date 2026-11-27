@@ -54,6 +54,14 @@ export interface WindowsAppEntry extends Provenance {
   readonly msix?: string;
 }
 
+/** A Steam app (game or software), recognized by the launch URLs Steam
+ *  shortcuts open (`steam://rungameid/<appId>`). */
+export interface SteamEntry extends Provenance {
+  readonly id: AppId;
+  /** Steam app id (decimal). One app id identifies one product. */
+  readonly appId: string;
+}
+
 /** How a mapped platform id relates to the product. */
 export type MappingRelation = "same-product" | "counterpart";
 
@@ -88,6 +96,7 @@ export interface WingetEntry extends MappingEntry {
 export interface SourceEntries {
   "windows-exe": WindowsExeEntry;
   "windows-app": WindowsAppEntry;
+  steam: SteamEntry;
   android: AndroidEntry;
   ios: IosEntry;
   macos: MacosEntry;
@@ -96,10 +105,10 @@ export interface SourceEntries {
 
 export type SourceKind = keyof SourceEntries;
 
-export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "android", "ios", "macos", "winget"];
+export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "steam", "android", "ios", "macos", "winget"];
 
 /** Sources that recognize what a Windows machine shows. */
-export const RECOGNITION_SOURCES = ["windows-exe", "windows-app"] as const;
+export const RECOGNITION_SOURCES = ["windows-exe", "windows-app", "steam"] as const;
 export type RecognitionSource = (typeof RECOGNITION_SOURCES)[number];
 
 /** Sources that map a product to another platform's or catalog's id. */

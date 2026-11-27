@@ -2,8 +2,8 @@
  * App identity: one stable id per software product (`Publisher.Product`) in
  * an identity registry, and parallel sources that recognize or map it —
  * Windows executables (by name or install path pattern) with their PE version
- * strings, AppUserModelIDs and
- * package families, Android, iOS, macOS, and winget ids — plus a resolver
+ * strings, AppUserModelIDs and package families, Steam app ids, and Android,
+ * iOS, macOS, and winget ids — plus a resolver
  * from evidence to product (ADR-0029 in Sapphire Neo; README here).
  *
  * The core carries no data: build a catalog from the registry and the
@@ -11,7 +11,16 @@
  * readers live in `@sapphire/app-identity/windows`.
  */
 export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
-export { exeNameKey, identifierKey, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, pathKey } from "./keys.ts";
+export {
+  exeNameKey,
+  identifierKey,
+  isSteamAppId,
+  PACKAGE_FAMILY_NAME_PATTERN,
+  packageFamilyOfAumid,
+  pathKey,
+  STEAM_APP_ID_PATTERN,
+  steamAppIdOfUrl
+} from "./keys.ts";
 export {
   MAPPING_SOURCES,
   mappedValue,
@@ -28,6 +37,7 @@ export {
   type RecognitionSource,
   type SourceEntries,
   type SourceKind,
+  type SteamEntry,
   type WindowsAppEntry,
   type WindowsExeEntry,
   type WingetEntry
