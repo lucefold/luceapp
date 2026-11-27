@@ -1,10 +1,11 @@
-import { pathKey } from "./keys.ts";
+import { pathKey, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { PATH_PLACEHOLDERS } from "./windows/paths.ts";
 
 /**
  * Path patterns: how a `windows-exe` entry recognizes a program by where it
  * is installed. Segments are separated by `\` (or `/`) and compared
- * case-insensitively; the last segment names the program and ends in `.exe`.
+ * case-insensitively; the last segment names the program (`.exe`, `.msc`, or
+ * `.cpl`).
  *
  * - Suffix pattern (the usual form): `英雄联盟\WeGameLauncher\launcher.exe`
  *   matches a program path ending in those segments, on any drive and under
@@ -61,7 +62,7 @@ export function pathPatternProblems(pattern: string): string[] {
   const body = anchored ? segments.slice(1) : segments;
   const last = body.at(-1) ?? "";
   if (body.length < 2) problems.push("path pattern needs a folder and the program");
-  if (!last.endsWith(".exe") || last.includes("**")) problems.push("path pattern must end in the program's .exe file name");
+  if (!PROGRAM_FILE_PATTERN.test(last) || last.includes("**")) problems.push("path pattern must end in the program's file name (.exe, .msc, .cpl)");
   for (const segment of body) {
     if (segment === "" || segment === "." || segment === "..") problems.push("path pattern has an empty or relative segment");
     else if (segment.includes("**") && segment !== "**") problems.push("** must be a whole segment");
@@ -131,7 +132,7 @@ export function portablePathPattern(path: string, options: PortablePathPatternOp
   const depth = Math.max(1, options.depth ?? 2);
   const segments = path.trim().replace(/\//g, "\\").split("\\").filter((segment) => segment.length > 0);
   const program = segments.pop();
-  if (program === undefined || !/\.exe$/i.test(program)) return null;
+  if (program === undefined || !PROGRAM_FILE_PATTERN.test(program)) return null;
   const folders: string[] = [];
   let named = 0;
   for (let index = segments.length - 1; index >= 0 && named < depth; index -= 1) {

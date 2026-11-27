@@ -18,6 +18,7 @@ export {
   isSteamAppId,
   PACKAGE_FAMILY_NAME_PATTERN,
   packageFamilyOfAumid,
+  PROGRAM_FILE_PATTERN,
   pathKey,
   STEAM_APP_ID_PATTERN,
   steamAppIdOfUrl

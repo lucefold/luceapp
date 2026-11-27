@@ -79,7 +79,8 @@ An entry recognizes a program in one of two ways, then every named
 condition must hold:
 
 - `exe`: the program's file name (or, for a renamed copy, its PE
-  OriginalFilename).
+  OriginalFilename): an `.exe`, or an `.msc` console or `.cpl` applet that
+  Windows opens as a tool (`eventvwr.msc`).
 - `path`: where the program is installed, as a path pattern. A pattern that
   starts with a folder name matches the end of the program path on any drive
   and under any install root (`英雄联盟\WeGameLauncher\launcher.exe` matches
@@ -93,7 +94,10 @@ condition must hold:
 `company` / `product` are text the PE CompanyName / ProductName contains
 (case-insensitive). A path match counts as a condition, and more matched
 conditions mean a stronger match (none: weak, one: medium, two or more:
-strong). A generic name (`launcher.exe`, `update.exe`, `electron.exe`, …) is
+strong). A pattern whose program segment is a wildcard covers a whole install
+folder (`Windows Kits\10\**\*.exe`): it adds no condition, and an exact
+program name wins a tie with it, so a product inside the folder (`windbg.exe`)
+keeps its own identity. A generic name (`launcher.exe`, `update.exe`, `electron.exe`, …) is
 allowed only with a condition or as a path, and two products may share a name
 when their conditions or paths differ. `portablePathPattern(path)` turns a
 real program path into a pattern that survives other drives and install roots

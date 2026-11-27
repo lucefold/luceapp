@@ -1,5 +1,5 @@
 import { appIdKey, isAppId } from "./id.ts";
-import { exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "./keys.ts";
+import { exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { compileUrlPattern, urlPatternProblems } from "./url-pattern.ts";
 import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
@@ -126,7 +126,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     checkProvenance(where, entry);
     if ((entry.exe === undefined) === (entry.path === undefined)) problems.push(`${where}: needs exactly one of exe and path`);
     if (entry.exe !== undefined) {
-      if (entry.exe !== exeNameKey(entry.exe) || !entry.exe.endsWith(".exe")) problems.push(`${where}: exe must be a lowercase .exe file name`);
+      if (entry.exe !== exeNameKey(entry.exe) || !PROGRAM_FILE_PATTERN.test(entry.exe)) problems.push(`${where}: exe must be a lowercase program file name (.exe, .msc, .cpl)`);
       if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company or product condition, or a path`);
     }
     for (const [label, value] of [["company", entry.company], ["product", entry.product]] as const) {

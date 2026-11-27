@@ -6,6 +6,10 @@ export function exeNameKey(value: string): string {
   return (value.trim().split(/[\\/]/).pop() ?? "").toLowerCase();
 }
 
+/** Program files a `windows-exe` entry may name: executables, plus the MMC
+ *  consoles (`.msc`) and Control Panel applets (`.cpl`) Windows opens as tools. */
+export const PROGRAM_FILE_PATTERN = /\.(?:exe|msc|cpl)$/i;
+
 /** Key of a case-insensitive identifier: AppUserModelID, package family
  *  name, Android package, iOS or macOS id. */
 export function identifierKey(value: string): string {

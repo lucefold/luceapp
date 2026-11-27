@@ -211,14 +211,15 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     type Candidate = { entry: WindowsExeEntry; conditions: ExeCondition[]; key: string };
     const better = (best: Candidate | null, next: Candidate) => !best || next.conditions.length > best.conditions.length;
 
-    let byPath: Candidate | null = null;
+    let byPath: (Candidate & { literal: boolean; weight: number }) | null = null;
     for (const path of new Set((evidence.paths ?? []).map(pathKey))) {
       for (const { entry, pattern } of [...(pathsByProgram.get(exeNameKey(path)) ?? []), ...wildcardPaths]) {
         if (!pattern.test(path)) continue;
         const conditions = versionConditions(entry);
         if (conditions === null) continue;
-        const candidate = { entry, conditions: ["path", ...conditions] satisfies ExeCondition[], key: path };
-        if (better(byPath, candidate)) byPath = candidate;
+        const literal = pattern.exe !== null;
+        const candidate = { entry, conditions: ["path", ...conditions] satisfies ExeCondition[], key: path, literal, weight: conditions.length + (literal ? 1 : 0) };
+        if (!byPath || candidate.weight > byPath.weight) byPath = candidate;
       }
     }
 
@@ -244,10 +245,12 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       if (candidate) byExe = { candidate, rule: "original-filename" };
     }
 
-    const chosen = byPath && (!byExe || byPath.conditions.length >= byExe.candidate.conditions.length) ? { candidate: byPath, rule: "path" as const } : byExe;
+    const exeWeight = byExe?.candidate.conditions.length ?? -1;
+    const pathWins = byPath !== null && (byPath.weight > exeWeight || (byPath.weight === exeWeight && byPath.literal));
+    const chosen = pathWins && byPath ? { candidate: byPath, rule: "path" as const, weight: byPath.weight } : byExe && { ...byExe, weight: exeWeight };
     if (!chosen) return null;
     const { entry, conditions, key } = chosen.candidate;
-    return resolution(entry.id, "windows-exe", chosen.rule, strengthOf(conditions.length), key, conditions);
+    return resolution(entry.id, "windows-exe", chosen.rule, strengthOf(chosen.weight), key, conditions);
   };
 
   return {

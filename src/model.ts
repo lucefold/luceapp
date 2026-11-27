@@ -34,7 +34,8 @@ export interface AppIdentity extends Provenance {
  */
 export interface WindowsExeEntry extends Provenance {
   readonly id: AppId;
-  /** Lowercase executable file name. */
+  /** Lowercase program file name: an executable, or an `.msc` console or
+   *  `.cpl` applet Windows opens as a tool. */
   readonly exe?: string;
   /** Path pattern: `Vendor\App\app.exe` (any install root), `*` within a
    *  segment, `**` for any segments, or anchored at `%Folder%` / a drive. */

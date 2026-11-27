@@ -131,7 +131,7 @@ describe("validateDataset", () => {
       { today }
     );
     expect(problems).toEqual([
-      `windows-exe "Chrome.exe" → "A.One": exe must be a lowercase .exe file name`,
+      `windows-exe "Chrome.exe" → "A.One": exe must be a lowercase program file name (.exe, .msc, .cpl)`,
       `windows-exe "launcher.exe" → "A.One": generic executable needs a company or product condition, or a path`,
       `windows-exe "tool.exe" → "B.Two": needs exactly one of exe and path`,
       `windows-exe "tool.exe" → "B.Two": path pattern needs a folder and the program`,
@@ -164,7 +164,8 @@ describe("createAppCatalog", () => {
       identity("Os.Calculator"),
       identity("Tencent.LeagueOfLegends"),
       identity("Xiaomi.PCManager"),
-      identity("Vendor.Tool")
+      identity("Vendor.Tool"),
+      identity("Os.Services")
     ],
     sources: {
       "windows-exe": [
@@ -175,7 +176,8 @@ describe("createAppCatalog", () => {
         { id: "Other.Launcher", exe: "launcher.exe", product: "Other Launcher", ...provenance },
         { id: "Tencent.LeagueOfLegends", path: "英雄联盟\\WeGameLauncher\\launcher.exe", ...provenance },
         { id: "Xiaomi.PCManager", path: "XiaomiPCManager\\*\\XiaomiPcManager.exe", ...provenance },
-        { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance }
+        { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance },
+        { id: "Os.Services", exe: "services.msc", ...provenance }
       ],
       steam: [{ id: "Vendor.App", appId: "367520", ...provenance }],
       "windows-app": [
@@ -220,6 +222,17 @@ describe("createAppCatalog", () => {
       })
     ).toMatchObject({ id: "Riot.Client", rule: "path", strength: "strong", conditions: ["path", "company"] });
     expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { productName: "Other Launcher 2" } })?.id).toBe("Other.Launcher");
+  });
+
+  it("ranks a whole-folder path below an exact program name, and recognizes .msc consoles", () => {
+    const paths = ["C:\\Program Files\\Vendor\\bin\\app.exe", "%ProgramFiles%\\Vendor\\bin\\app.exe"];
+    expect(catalog.resolve({ exeNames: ["app.exe"], paths })).toMatchObject({ id: "Vendor.App", rule: "exe", strength: "weak" });
+    expect(catalog.resolve({ exeNames: ["other.exe"], paths: paths.map((path) => path.replace("app.exe", "other.exe")) })).toMatchObject({
+      id: "Vendor.Tool",
+      rule: "path",
+      strength: "weak"
+    });
+    expect(catalog.resolve({ exeNames: ["services.msc"] })?.id).toBe("Os.Services");
   });
 
   it("recognizes programs by where they are installed", () => {

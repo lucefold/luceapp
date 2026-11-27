@@ -27,7 +27,7 @@ describe("path patterns", () => {
   it("reports unusable patterns", () => {
     expect(pathPatternProblems("Vendor\\App\\app.exe")).toEqual([]);
     expect(pathPatternProblems("%ProgramFiles%\\app.exe")).toEqual(["path pattern needs a folder and the program"]);
-    expect(pathPatternProblems("Vendor\\app.dll")).toEqual(["path pattern must end in the program's .exe file name"]);
+    expect(pathPatternProblems("Vendor\\app.dll")).toEqual(["path pattern must end in the program's file name (.exe, .msc, .cpl)"]);
     expect(pathPatternProblems("\\\\server\\share\\app.exe")).toContain("path pattern cannot be a network path");
     expect(pathPatternProblems("**\\Vendor\\app.exe")).toEqual(["a suffix pattern already matches under any folder; drop the leading **"]);
     expect(pathPatternProblems("Ven**dor\\app.exe")).toEqual(["** must be a whole segment"]);
