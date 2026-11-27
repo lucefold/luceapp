@@ -1394,5 +1394,521 @@
     "package": "com.zulipmobile",
     "origin": "scoop-lawnicons",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Meitu.XiuXiu",
+    "package": "com.mt.mtxx.mtxx",
+    "origin": "scan-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Parsec.Parsec",
+    "package": "tv.parsec.client",
+    "origin": "scan-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.VoiceAccess",
+    "package": "com.google.android.apps.accessibility.voiceaccess",
+    "origin": "scan-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Plex.PlexMediaServer",
+    "package": "com.plexapp.mediaserver.smb",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "agersant.Polaris",
+    "package": "agersant.polaris",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ActivityWatch.ActivityWatch",
+    "package": "net.activitywatch.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Amazon.WorkSpaces",
+    "package": "com.amazon.workspaces",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AppFlowy.AppFlowy",
+    "package": "io.appflowy.appflowy",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Governikus.AusweisApp",
+    "package": "com.governikus.ausweisapp2",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Authpass.Authpass",
+    "package": "design.codeux.authpass",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OPAutoClicker.OPAutoClicker",
+    "package": "com.opautoclicker.autoclicker",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "zafaco.Breitbandmessung",
+    "package": "com.zafaco.breitbandmessung",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OnePartRain.Buckets",
+    "package": "app.buckets.mobile.stable",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Buttercup.Buttercup",
+    "package": "com.buttercup",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LinwoodCloud.Butterfly",
+    "package": "dev.linwood.butterfly",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Reincubate.CamoStudio",
+    "package": "com.reincubate.camo",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nekki.Cascadeur",
+    "package": "com.nekki.cascadeur",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bin-Huang.Chatbox",
+    "package": "xyz.chatboxapp.chatbox",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CZ.NIC.Datovka",
+    "package": "cz.nic.mobiledatovka",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ThePBone.DDCToolbox",
+    "package": "cf.thebone.ddctoolbox",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Deskflow.Deskflow",
+    "package": "eu.deskflow.mobile",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "BleuBleu.FamiStudio",
+    "package": "org.famistudio",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DonutWare.Fladder",
+    "package": "nl.jknaapen.fladder",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "yang991178.fluent-reader",
+    "package": "me.hyliu.fluent_reader_lite",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Foxit.FoxitReader",
+    "package": "com.foxit.mobile.pdf.lite",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Fredolx.Open-TV",
+    "package": "dev.fredol.open_tv",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ThomasOkken.Free42",
+    "package": "com.thomasokken.free42",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GDevelop.GDevelop",
+    "package": "io.gdevelop.ide",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeoGebra.GeoGebra",
+    "package": "org.geogebra.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "tumic0.GPXSee",
+    "package": "org.gpxsee.gpxsee",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "HopToDesk.HopToDesk",
+    "package": "com.hoptodesk.app",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XavierRoche.HTTrack",
+    "package": "com.httrack.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "imo.im",
+    "package": "com.imo.android.imoim",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "imo.im",
+    "package": "com.imo.android.imoimbeta",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "imo.im",
+    "package": "com.imo.android.imoimhd",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jellyfin.JellyfinMediaPlayer",
+    "package": "org.jellyfin.mobile",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jellyfin.JellyfinMediaPlayer",
+    "package": "org.jellyfin.androidtv",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "COWON.jetAudio",
+    "package": "com.jetappfactory.jetaudioplus",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "COWON.jetAudio",
+    "package": "com.jetappfactory.jetaudio",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ArtemChepurnyi.Keyguard",
+    "package": "com.artemchep.keyguard",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AppByTroye.KoodoReader",
+    "package": "com.koodoreader.expo",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Lantern.Lantern",
+    "package": "org.getlantern.lantern",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ManicTime.ManicTime",
+    "package": "com.finkit.manictime",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Mathpix.SnippingTool",
+    "package": "com.mathpix.snip",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MoneyManagerEx.MoneyManagerEx",
+    "package": "com.money.manager.ex.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "mpv.mpv",
+    "package": "is.xyz.mpv",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nekoko.LPA",
+    "package": "ee.nekoko.nlpa",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MonkiLabs.Notejoy",
+    "package": "com.notejoy.mobile",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Paseo.Paseo",
+    "package": "sh.paseo",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PDFgear.PDFgear",
+    "package": "com.pdfeditor.pdfeditorandriod",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PrivateInternetAccess.PrivateInternetAccess",
+    "package": "com.privateinternetaccess.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WarmPlace.PixiTracker",
+    "package": "nightradio.pixitracker",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WarmPlace.PixiTracker",
+    "package": "nightradio.pixitracker1bit",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Plex.Plex",
+    "package": "com.plexapp.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "edde746.Plezy",
+    "package": "com.edde746.plezy",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Psiphon.Psiphon",
+    "package": "com.psiphon3",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Psiphon.Psiphon",
+    "package": "com.psiphon3.subscription",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Raindrop.Raindrop",
+    "package": "io.raindrop.raindropio",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "chrox.Readest",
+    "package": "com.bilingify.readest",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RealVNC.VNCConnect",
+    "package": "com.realvnc.viewer.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RescueTime.DesktopApp",
+    "package": "com.rescuetime.rtx",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RescueTime.DesktopApp",
+    "package": "com.rescuetime.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Seafile.Seafile",
+    "package": "com.seafile.seadroid2",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Session.Session",
+    "package": "network.loki.messenger",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "B3log.SiYuan",
+    "package": "org.b3log.siyuan",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ookla.Speedtest",
+    "package": "org.zwanoo.android.speedtest",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Ookla.Speedtest",
+    "package": "org.zwanoo.android.speedtest.gworld",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Splashtop.Splashtop-Business",
+    "package": "com.splashtop.remote.business",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CypherStack.StackWallet",
+    "package": "com.cypherstack.stackwallet",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DungeonCrawlStoneSoup.DungeonCrawlStoneSoup",
+    "package": "org.develz.crawl",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "eTeks.SweetHome3D",
+    "package": "com.eteks.sweethome3d.mobile",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Synology.SurveillanceStationClient",
+    "package": "com.synology.DScam",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "tagspaces.tagspaces",
+    "package": "org.tagspaces.mobileapp",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TeamSpeak.TeamSpeak3",
+    "package": "com.teamspeak.ts3client",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CeruleanStudios.Trillian",
+    "package": "com.ceruleanstudios.trillian.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LyonBros.Turtl",
+    "package": "com.lyonbros.turtl",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tutanota.Tutanota",
+    "package": "de.tutao.tutanota",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "VirtualHere.USBServer",
+    "package": "com.virtualhere.androidserver",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "pixiv.VRoidStudio",
+    "package": "net.pixiv.vroid.android",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RARLab.WinRAR",
+    "package": "com.rarlab.rar",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TominLab.WonderPen",
+    "package": "com.tominlab.wonderpen",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XnSoft.XnConvert",
+    "package": "com.xnview.xnconvert",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XnSoft.XnResize",
+    "package": "com.xnview.XnResize",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "XnSoft.XnResize",
+    "package": "com.xnview.XnResizeLite",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "YACReader.YACReader",
+    "package": "com.yacreader.yacreader",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Yubico.Authenticator",
+    "package": "com.yubico.yubioath",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
   }
 ]

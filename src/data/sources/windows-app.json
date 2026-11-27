@@ -256,5 +256,137 @@
     "msix": "simplenote_cdagv53c87npa",
     "origin": "scoop-lawnicons",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerShell",
+    "msix": "microsoft.powershell_8wekyb3d8bbwe",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerShell",
+    "msix": "microsoft.powershell-lts_8wekyb3d8bbwe",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NickeManarin.ScreenToGif",
+    "msix": "33823nicke.screentogif_s0jv9ksk6a4w4",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NickeManarin.ScreenToGif",
+    "msix": "33823nicke.screentogif_2x767s2hdsvqy",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WSL",
+    "msix": "microsoftcorporationii.windowssubsystemforlinux_8wekyb3d8bbwe",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsTerminal",
+    "msix": "microsoft.windowsterminal_8wekyb3d8bbwe",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "M2Team.NanaZip",
+    "msix": "40174mourinaruto.nanazip_gnj4mf6z9tkrc",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "File-New-Project.EarTrumpet",
+    "msix": "40459file-new-project.eartrumpet_725pr5jq8wr8a",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "PhapDieuDuong.ExifGlass",
+    "msix": "9662duongdieuphap.exifglass_dhvarhd5k2r8t",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "DuongDieuPhap.ImageGlass",
+    "msix": "duongdieuphap.imageglass_dhvarhd5k2r8t",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MicaForEveryone.MicaForEveryone",
+    "msix": "micaforeveryone.micaforeveryone2_eydvrrwaqjtyw",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ModernFlyouts.ModernFlyouts",
+    "msix": "32669samg.modernflyouts_pcy8vm99wrpcg",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Cyanfish.NAPS2",
+    "msix": "naps2software.naps2-notanotherpdfscanner_26wtbmt6bpx1m",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NhekoReborn.Nheko",
+    "msix": "im.nheko.nheko_8abynq9dymw1p",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MusicBrainz.Picard",
+    "msix": "metabrainzfoundationinc.org.musicbrainz.picard_6cfbg5p5jt8h8",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PowerToys",
+    "msix": "microsoft.powertoys_8wekyb3d8bbwe",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Rufus.Rufus",
+    "msix": "rufus_maxm3x3sw7c4t",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Seelen.SeelenUI",
+    "msix": "seelen.seelenui_p6yyn03m1894e",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SamsidParty.TopNotify",
+    "msix": "55968samsidgamestudios.topnotify_r9j5xrxak4zje",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TranslucentTB.TranslucentTB",
+    "msix": "28017charlesmilette.translucenttb_v826wp6bftszj",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bostrot.WSLManager",
+    "msix": "9891phantomdevs.wsl2manager_rqq3vyma0b55r",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.XMLNotepad",
+    "msix": "43906chrislovett.xmlnotepad_hndwmj480pefj",
+    "origin": "winget-index",
+    "reviewed": "2026-11-28"
   }
 ]
