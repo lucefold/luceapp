@@ -29,6 +29,10 @@ export const GENERIC_EXECUTABLES: ReadonlySet<string> = new Set([
   "node.exe",
   "cmd.exe",
   "rundll32.exe",
+  "game.exe",
+  "server.exe",
+  "service.exe",
+  "console.exe",
   "chrome_proxy.exe",
   "msedge_proxy.exe"
 ]);
