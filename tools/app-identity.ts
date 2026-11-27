@@ -1,0 +1,537 @@
+import { readdirSync, readFileSync, writeFileSync, mkdirSync, type Dirent } from "node:fs";
+import { open, readdir, readFile, type FileHandle } from "node:fs/promises";
+import { basename, dirname, extname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { DatabaseSync } from "node:sqlite";
+import { APP_RECORDS, appCatalog, GENERIC_EXECUTABLES, validateAppRecords, type AppCatalog, type AppRecord } from "../src/index.ts";
+import {
+  readItemEvidence,
+  readPeVersionInfo,
+  type PeVersionInfo,
+  type WindowsEnvironment,
+  type WindowsItemEvidence
+} from "../src/windows/index.ts";
+import { acceptProposals, nameKey, programSightings, proposeAppleFill, proposeNewRecords, type Proposal, type WingetLookup } from "./enrich.ts";
+import { appleClient, deepSeekClient } from "./services.ts";
+
+/**
+ * Maintenance tool for the app identity dataset (src/data/records.json;
+ * rules in docs/maintenance.md).
+ *
+ *   node tools/app-identity.ts check [--appfilter <file>...]
+ *     Validates the dataset; with appfilters, also lists records whose
+ *     Android packages none of the given packs cover (informational).
+ *
+ *   node tools/app-identity.ts candidates --scoop <bucket-dir>...
+ *       --appfilter <file>... [--out <file>]
+ *     Proposes Windows↔Android pairs: Scoop manifest shortcuts (exe + display
+ *     name) whose normalized name equals an appfilter item `name` (Lawnicons
+ *     and Arcticons carry them).
+ *
+ *   node tools/app-identity.ts winget --index <index.db> [--out <file>]
+ *     Cross-references records with the winget source index (`Public/index.db`
+ *     inside https://cdn.winget.microsoft.com/cache/source.msix): `xref.winget`
+ *     ids missing from the index, and winget packages matching a record by
+ *     package family name, command (portable executable), or normalized name
+ *     that the record does not list yet.
+ *
+ *   node tools/app-identity.ts scan [--dir <folder>...] [--out <file>]
+ *     Resolves every shortcut, internet shortcut, and program on this
+ *     machine's desktops and Start Menu (or the given folders) and prints the
+ *     coverage; the report (evidence, resolution, and the version strings of
+ *     unresolved programs) holds local paths, so write it under tmp/.
+ *
+ *   node tools/app-identity.ts enrich fill [--limit <n>] --out <file>
+ *   node tools/app-identity.ts enrich new --scan <scan.json> [--index <index.db>] [--limit <n>] --out <file>
+ *     DeepSeek-assisted proposals (tools/enrich.ts, needs DEEPSEEK_API_KEY):
+ *     App Store ids for existing records, or records for programs a scan
+ *     could not resolve. The model only chooses among identifiers that
+ *     Apple's iTunes API, Google Play URLs in DeepSeek search hits, the
+ *     winget index, or the scan returned; each proposal lists its failed gates.
+ *
+ *   node tools/app-identity.ts accept <proposals.json>...
+ *     Merges the proposals that passed every gate with high confidence into
+ *     src/data/records.json and validates the result; prints what it kept out.
+ *
+ * Other output is a review list for tmp/, never data: a person checks each
+ * candidate before adding it with its `source` and today's `reviewed` date.
+ * Scoop buckets (MIT/Unlicense manifests), Lawnicons (Apache-2.0), and the
+ * winget index (MIT) are inputs only; nothing from them is copied besides
+ * reviewed identifiers.
+ */
+
+interface Arguments {
+  command: string;
+  positional: string[];
+  scoop: string[];
+  appfilter: string[];
+  dir: string[];
+  index: string | undefined;
+  scan: string | undefined;
+  limit: string | undefined;
+  out: string | undefined;
+}
+
+const LIST_FLAGS = ["scoop", "appfilter", "dir"] as const;
+const VALUE_FLAGS = ["index", "scan", "limit", "out"] as const;
+type ListFlag = (typeof LIST_FLAGS)[number];
+type ValueFlag = (typeof VALUE_FLAGS)[number];
+
+function parseArguments(argv: readonly string[]): Arguments {
+  const parsed: Arguments = { command: argv[0] ?? "", positional: [], scoop: [], appfilter: [], dir: [], index: undefined, scan: undefined, limit: undefined, out: undefined };
+  let flag: ListFlag | ValueFlag | null = null;
+  for (const value of argv.slice(1)) {
+    const name = value.startsWith("--") ? value.slice(2) : null;
+    if (name !== null && ((LIST_FLAGS as readonly string[]).includes(name) || (VALUE_FLAGS as readonly string[]).includes(name))) {
+      flag = name as ListFlag | ValueFlag;
+    } else if (flag !== null && (VALUE_FLAGS as readonly string[]).includes(flag)) {
+      parsed[flag as ValueFlag] = value;
+      flag = null;
+    } else if (flag !== null) {
+      parsed[flag as ListFlag].push(value);
+    } else if (name === null) {
+      parsed.positional.push(value);
+    } else {
+      throw new Error(`Unexpected argument: ${value}`);
+    }
+  }
+  return parsed;
+}
+
+const RECORDS_FILE = fileURLToPath(new URL("../src/data/records.json", import.meta.url));
+
+function today(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+function writeReview(json: unknown, out: string | undefined, count: number, label: string): void {
+  const text = `${JSON.stringify(json, null, 2)}\n`;
+  if (!out) {
+    process.stdout.write(text);
+    return;
+  }
+  const target = resolve(out);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, text);
+  console.log(`${count} ${label} written to ${target} — review each before adding it.`);
+}
+
+// ---------------------------------------------------------------------------
+// candidates (Scoop × appfilter)
+// ---------------------------------------------------------------------------
+
+export interface AppFilterItem {
+  packageName: string;
+  name: string;
+}
+
+export function parseAppFilterItems(xml: string): AppFilterItem[] {
+  const items: AppFilterItem[] = [];
+  const source = xml.replace(/<!--[\s\S]*?-->/g, "");
+  for (const match of source.matchAll(/<item\b([^>]*)\/?>/g)) {
+    const attributes = new Map<string, string>();
+    for (const attribute of (match[1] ?? "").matchAll(/([\w:]+)\s*=\s*"([^"]*)"/g)) attributes.set(attribute[1] ?? "", attribute[2] ?? "");
+    const component = /ComponentInfo\{([^/}]+)\//.exec(attributes.get("component") ?? "");
+    const name = attributes.get("name");
+    if (component?.[1] && name) items.push({ packageName: component[1], name });
+  }
+  return items;
+}
+
+export interface ScoopShortcut {
+  app: string;
+  exe: string;
+  name: string;
+}
+
+function shortcutsOf(manifest: unknown): unknown[] {
+  if (typeof manifest !== "object" || manifest === null) return [];
+  const record = manifest as Record<string, unknown>;
+  const direct: unknown[] = Array.isArray(record.shortcuts) ? record.shortcuts : [];
+  const architecture = record.architecture as Record<string, Record<string, unknown>> | undefined;
+  const nested = Object.values(architecture ?? {}).flatMap((entry): unknown[] => (Array.isArray(entry?.shortcuts) ? entry.shortcuts : []));
+  return [...direct, ...nested];
+}
+
+export function scoopShortcuts(app: string, manifest: unknown): ScoopShortcut[] {
+  const result: ScoopShortcut[] = [];
+  for (const shortcut of shortcutsOf(manifest)) {
+    if (!Array.isArray(shortcut) || typeof shortcut[0] !== "string" || typeof shortcut[1] !== "string") continue;
+    const exe = basename(shortcut[0].replace(/\\/g, "/")).toLowerCase();
+    if (!exe.endsWith(".exe")) continue;
+    result.push({ app, exe, name: shortcut[1] });
+  }
+  return result;
+}
+
+export interface IdentityCandidate {
+  exe: string;
+  scoopApp: string;
+  shortcutName: string;
+  appFilterName: string;
+  android: string[];
+}
+
+export function proposeCandidates(
+  shortcuts: readonly ScoopShortcut[],
+  items: readonly AppFilterItem[],
+  knownExecutables: ReadonlySet<string>
+): IdentityCandidate[] {
+  const byName = new Map<string, { name: string; packages: Set<string> }>();
+  for (const item of items) {
+    const key = nameKey(item.name);
+    if (key.length < 3) continue;
+    const entry = byName.get(key) ?? { name: item.name, packages: new Set<string>() };
+    entry.packages.add(item.packageName);
+    byName.set(key, entry);
+  }
+  const candidates = new Map<string, IdentityCandidate>();
+  for (const shortcut of shortcuts) {
+    if (knownExecutables.has(shortcut.exe) || GENERIC_EXECUTABLES.has(shortcut.exe) || candidates.has(shortcut.exe)) continue;
+    const match = byName.get(nameKey(shortcut.name)) ?? byName.get(nameKey(shortcut.app));
+    if (!match) continue;
+    candidates.set(shortcut.exe, {
+      exe: shortcut.exe,
+      scoopApp: shortcut.app,
+      shortcutName: shortcut.name,
+      appFilterName: match.name,
+      android: [...match.packages].sort()
+    });
+  }
+  return [...candidates.values()].sort((left, right) => left.exe.localeCompare(right.exe));
+}
+
+function readScoopBuckets(directories: readonly string[]): ScoopShortcut[] {
+  const shortcuts: ScoopShortcut[] = [];
+  for (const directory of directories) {
+    const bucket = readdirSync(directory).includes("bucket") ? join(directory, "bucket") : directory;
+    for (const file of readdirSync(bucket).filter((name) => name.endsWith(".json"))) {
+      try {
+        shortcuts.push(...scoopShortcuts(file.slice(0, -5), JSON.parse(readFileSync(join(bucket, file), "utf8")) as unknown));
+      } catch (error) {
+        console.warn(`skipped ${join(bucket, file)}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
+  }
+  return shortcuts;
+}
+
+// ---------------------------------------------------------------------------
+// winget (source index cross-reference)
+// ---------------------------------------------------------------------------
+
+/** What the winget index knows that can point at a record. */
+export interface WingetIndex {
+  /** Every package id in the index, lowercase. */
+  ids: ReadonlySet<string>;
+  /** Package ids by lowercase package family name. */
+  byFamily(family: string): readonly string[];
+  /** Package ids by lowercase command (portable executable stem). */
+  byCommand(command: string): readonly string[];
+  /** Package ids by normalized package name (`nameKey`). */
+  byName(key: string): readonly string[];
+  /** Latest display name and normalized publisher of a package id. */
+  describe(id: string): { name: string; publisher: string } | null;
+}
+
+/** winget packages that may be a scanned program: by command, then by name. */
+export function wingetLookup(index: WingetIndex): WingetLookup {
+  return {
+    candidates: (exe, names) => {
+      const ids = new Set([...index.byCommand(exe.replace(/\.exe$/i, "").toLowerCase()), ...names.flatMap((name) => index.byName(nameKey(name)))]);
+      return [...ids].slice(0, 12).flatMap((id) => {
+        const info = index.describe(id);
+        return info ? [{ id, ...info }] : [];
+      });
+    }
+  };
+}
+
+export interface WingetReview {
+  id: string;
+  /** `xref.winget` ids the index does not contain. */
+  missing: string[];
+  /** Index packages matching the record and not listed yet, with why. */
+  candidates: { winget: string; why: string[] }[];
+}
+
+export function reviewWinget(records: readonly AppRecord[], index: WingetIndex): WingetReview[] {
+  const reviews: WingetReview[] = [];
+  for (const record of records) {
+    const listed = new Set((record.xref?.winget ?? []).map((id) => id.toLowerCase()));
+    const missing = (record.xref?.winget ?? []).filter((id) => !index.ids.has(id.toLowerCase()));
+    const found = new Map<string, Set<string>>();
+    const add = (ids: readonly string[], why: string) => {
+      for (const id of ids) {
+        if (listed.has(id.toLowerCase())) continue;
+        const reasons = found.get(id) ?? new Set<string>();
+        reasons.add(why);
+        found.set(id, reasons);
+      }
+    };
+    for (const family of record.windows?.msix ?? []) add(index.byFamily(family.toLowerCase()), `msix:${family}`);
+    for (const exe of record.windows?.exe ?? []) add(index.byCommand(exe.replace(/\.exe$/, "")), `command:${exe}`);
+    add(index.byName(nameKey(record.name)), "name");
+    const candidates = [...found.entries()].map(([winget, why]) => ({ winget, why: [...why] })).sort((left, right) => left.winget.localeCompare(right.winget));
+    if (missing.length > 0 || candidates.length > 0) reviews.push({ id: record.id, missing, candidates });
+  }
+  return reviews;
+}
+
+/** Runs `use` over a winget source index (`Public/index.db`, schema v1). */
+async function withWingetIndex<T>(file: string, use: (index: WingetIndex) => T | Promise<T>): Promise<T> {
+  const db = new DatabaseSync(file, { readOnly: true });
+  try {
+    return await use(readWingetIndex(db));
+  } finally {
+    db.close();
+  }
+}
+
+function readWingetIndex(db: DatabaseSync): WingetIndex {
+  const ids = new Set(db.prepare("select id from ids").all().map((row) => String(row.id).toLowerCase()));
+  const query = (sql: string) => {
+    const statement = db.prepare(sql);
+    return (value: string) => statement.all(value).map((row) => String(row.id));
+  };
+  const byFamily = query(
+    "select distinct i.id as id from pfns p join pfns_map pm on pm.pfn = p.rowid join manifest m on m.rowid = pm.manifest join ids i on i.rowid = m.id where lower(p.pfn) = ?"
+  );
+  const byCommand = query(
+    "select distinct i.id as id from commands c join commands_map cm on cm.command = c.rowid join manifest m on m.rowid = cm.manifest join ids i on i.rowid = m.id where lower(c.command) = ?"
+  );
+  const normalizedNames = new Map<string, Set<string>>();
+  const info = new Map<string, { name: string; publisher: string }>();
+  const rows = db
+    .prepare(
+      "select n.name as name, i.id as id, coalesce(np.norm_publisher, '') as publisher from manifest m join names n on n.rowid = m.name join ids i on i.rowid = m.id left join norm_publishers_map npm on npm.manifest = m.rowid left join norm_publishers np on np.rowid = npm.norm_publisher order by m.rowid"
+    )
+    .all();
+  for (const row of rows) {
+    const id = String(row.id);
+    const key = nameKey(String(row.name));
+    const entry = normalizedNames.get(key) ?? new Set<string>();
+    entry.add(id);
+    normalizedNames.set(key, entry);
+    info.set(id, { name: String(row.name), publisher: String(row.publisher) });
+  }
+  return { ids, byFamily, byCommand, byName: (key) => [...(normalizedNames.get(key) ?? [])], describe: (id) => info.get(id) ?? null };
+}
+
+// ---------------------------------------------------------------------------
+// scan (real machine)
+// ---------------------------------------------------------------------------
+
+export interface ScanItem {
+  file: string;
+  evidence: WindowsItemEvidence;
+  identity: { id: string; rule: string; strength: string } | null;
+  /** Version strings of the program, for unresolved items. */
+  version?: PeVersionInfo;
+  /** The record the program's OriginalFilename would resolve to. */
+  byOriginalFilename?: string;
+}
+
+export interface ScanReport {
+  scanned: number;
+  resolved: number;
+  byRule: Record<string, number>;
+  byLauncher: Record<string, number>;
+  urls: number;
+  /** Executable names that more than one distinct program path uses. */
+  sharedExecutables: { exe: string; paths: string[] }[];
+  items: ScanItem[];
+}
+
+const SCANNED_EXTENSIONS = new Set([".lnk", ".url", ".exe"]);
+
+/** The folders a Windows user launches programs from. */
+export function defaultScanFolders(environment: WindowsEnvironment): string[] {
+  const folders: string[] = [];
+  const add = (base: string | undefined, ...parts: string[]) => {
+    if (base) folders.push(join(base, ...parts));
+  };
+  add(environment.USERPROFILE, "Desktop");
+  add(environment.OneDrive, "Desktop");
+  add(environment.PUBLIC, "Desktop");
+  add(environment.APPDATA, "Microsoft", "Windows", "Start Menu", "Programs");
+  add(environment.ProgramData, "Microsoft", "Windows", "Start Menu", "Programs");
+  return folders;
+}
+
+async function listFiles(folder: string, depth = 0): Promise<string[]> {
+  let entries: Dirent[];
+  try {
+    entries = await readdir(folder, { withFileTypes: true });
+  } catch {
+    return [];
+  }
+  const files: string[] = [];
+  for (const entry of entries) {
+    const path = join(folder, entry.name);
+    if (entry.isDirectory() && depth < 6) files.push(...(await listFiles(path, depth + 1)));
+    else if (entry.isFile() && SCANNED_EXTENSIONS.has(extname(entry.name).toLowerCase())) files.push(path);
+  }
+  return files;
+}
+
+async function readVersion(path: string): Promise<PeVersionInfo | null> {
+  if (path.startsWith("\\\\") || !path.toLowerCase().endsWith(".exe")) return null;
+  let handle: FileHandle | undefined;
+  try {
+    handle = await open(path, "r");
+    const file = handle;
+    const { size } = await file.stat();
+    return await readPeVersionInfo({
+      size,
+      read: async (offset, length) => {
+        const buffer = new Uint8Array(length);
+        const { bytesRead } = await file.read(buffer, 0, length, offset);
+        return buffer.subarray(0, bytesRead);
+      }
+    });
+  } catch {
+    return null;
+  } finally {
+    await handle?.close();
+  }
+}
+
+/** Resolves every program a user can launch from the given folders. */
+export async function scanFolders(folders: readonly string[], environment: WindowsEnvironment, catalog: AppCatalog = appCatalog): Promise<ScanReport> {
+  const files = [...new Set((await Promise.all(folders.map((folder) => listFiles(folder)))).flat())].sort();
+  const items: ScanItem[] = [];
+  for (const file of files) {
+    const evidence = (await readItemEvidence(file, async (path) => new Uint8Array(await readFile(path)), environment)) ?? {};
+    const resolution = catalog.resolve(evidence);
+    const item: ScanItem = {
+      file,
+      evidence,
+      identity: resolution ? { id: resolution.id, rule: resolution.rule, strength: resolution.strength } : null
+    };
+    if (!resolution && evidence.target !== undefined) {
+      const version = await readVersion(evidence.target);
+      if (version) {
+        item.version = version;
+        const original = version.originalFilename === undefined ? null : catalog.resolve({ exeNames: [version.originalFilename] });
+        if (original) item.byOriginalFilename = original.id;
+      }
+    }
+    items.push(item);
+  }
+  const count = (values: readonly (string | undefined)[]) => {
+    const counts: Record<string, number> = {};
+    for (const value of values) if (value !== undefined) counts[value] = (counts[value] ?? 0) + 1;
+    return counts;
+  };
+  const pathsByExe = new Map<string, Set<string>>();
+  for (const item of items) {
+    const exe = item.evidence.exeNames?.[0];
+    const path = item.evidence.paths?.[0];
+    if (exe === undefined || path === undefined) continue;
+    const paths = pathsByExe.get(exe) ?? new Set<string>();
+    paths.add(path.toLowerCase());
+    pathsByExe.set(exe, paths);
+  }
+  return {
+    scanned: items.length,
+    resolved: items.filter((item) => item.identity !== null).length,
+    byRule: count(items.map((item) => item.identity?.rule)),
+    byLauncher: count(items.map((item) => item.evidence.launcher)),
+    urls: items.filter((item) => item.evidence.url !== undefined).length,
+    sharedExecutables: [...pathsByExe.entries()]
+      .filter(([, paths]) => paths.size > 1)
+      .map(([exe, paths]) => ({ exe, paths: [...paths].sort() }))
+      .sort((left, right) => left.exe.localeCompare(right.exe)),
+    items
+  };
+}
+
+// ---------------------------------------------------------------------------
+
+async function main(): Promise<number> {
+  const args = parseArguments(process.argv.slice(2));
+  if (args.command === "check") {
+    const problems = validateAppRecords(APP_RECORDS, { today: today() });
+    for (const problem of problems) console.error(`✗ ${problem}`);
+    if (args.appfilter.length > 0) {
+      const covered = new Set(args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")).map((item) => item.packageName)));
+      const withAndroid = APP_RECORDS.filter((record) => (record.android ?? []).length > 0);
+      const uncovered = withAndroid.filter((record) => !(record.android ?? []).some((name) => covered.has(name)));
+      console.log(`${withAndroid.length - uncovered.length}/${withAndroid.length} records with Android ids are covered by the given appfilters.`);
+      for (const record of uncovered) console.log(`  uncovered: ${record.id} (${(record.android ?? []).join(", ")})`);
+    }
+    console.log(problems.length === 0 ? `✓ ${APP_RECORDS.length} records pass.` : `${problems.length} problem(s).`);
+    return problems.length === 0 ? 0 : 1;
+  }
+  if (args.command === "candidates") {
+    if (args.scoop.length === 0 || args.appfilter.length === 0) throw new Error("candidates needs --scoop <bucket-dir>... and --appfilter <file>...");
+    const known = new Set(APP_RECORDS.flatMap((record) => record.windows?.exe ?? []));
+    const items = args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")));
+    const candidates = proposeCandidates(readScoopBuckets(args.scoop), items, known);
+    writeReview(candidates, args.out, candidates.length, "candidate(s)");
+    return 0;
+  }
+  if (args.command === "winget") {
+    if (args.index === undefined) throw new Error("winget needs --index <index.db> (Public/index.db from the winget source.msix)");
+    const reviews = await withWingetIndex(args.index, (index) => reviewWinget(APP_RECORDS, index));
+    writeReview(reviews, args.out, reviews.length, "record review(s)");
+    return 0;
+  }
+  if (args.command === "scan") {
+    const folders = args.dir.length > 0 ? args.dir : defaultScanFolders(process.env);
+    const report = await scanFolders(folders, process.env);
+    const percent = report.scanned === 0 ? 0 : Math.round((report.resolved / report.scanned) * 100);
+    console.log(`${report.resolved}/${report.scanned} items resolved (${percent}%) in ${folders.length} folder(s).`);
+    console.log(`  by rule: ${JSON.stringify(report.byRule)}; launchers: ${JSON.stringify(report.byLauncher)}; URLs: ${report.urls}`);
+    console.log(`  executables shared by several programs: ${report.sharedExecutables.map((entry) => entry.exe).join(", ") || "none"}`);
+    if (args.out) writeReview(report, args.out, report.items.length, "scanned item(s)");
+    return 0;
+  }
+  if (args.command === "enrich") {
+    const mode = args.positional[0];
+    if (!args.out) throw new Error("enrich needs --out <file> (under tmp/)");
+    const limit = args.limit === undefined ? Number.POSITIVE_INFINITY : Number(args.limit);
+    const progress = (done: number, total: number, label: string) => {
+      if (done % 10 === 0 || done === total) console.log(`  ${done}/${total} ${label}`);
+    };
+    const deepseek = deepSeekClient();
+    const apple = appleClient();
+    let proposals: Proposal[];
+    if (mode === "fill") {
+      proposals = await proposeAppleFill(APP_RECORDS.slice(0, limit), { deepseek, apple }, progress);
+    } else if (mode === "new") {
+      if (args.scan === undefined) throw new Error("enrich new needs --scan <scan.json> (from the scan command)");
+      const report = JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport;
+      const sightings = programSightings(report.items).slice(0, limit);
+      const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, apple, winget }, progress);
+      proposals = args.index === undefined ? await run({ candidates: () => [] }) : await withWingetIndex(args.index, (index) => run(wingetLookup(index)));
+    } else {
+      throw new Error('enrich needs a mode: "fill" or "new"');
+    }
+    const passing = proposals.filter((proposal) => proposal.failed.length === 0 && proposal.confidence === "high").length;
+    writeReview(proposals, args.out, proposals.length, `proposal(s), ${passing} passing,`);
+    return 0;
+  }
+  if (args.command === "accept") {
+    if (args.positional.length === 0) throw new Error("accept needs <proposals.json>...");
+    const proposals = args.positional.flatMap((file) => JSON.parse(readFileSync(file, "utf8")) as Proposal[]);
+    const result = acceptProposals(APP_RECORDS, proposals, today());
+    const problems = validateAppRecords(result.records, { today: today() });
+    if (problems.length > 0) {
+      for (const problem of problems) console.error(`✗ ${problem}`);
+      console.error("Nothing written: the merged dataset would not validate.");
+      return 1;
+    }
+    writeFileSync(RECORDS_FILE, `${JSON.stringify(result.records, null, 2)}\n`);
+    console.log(`accepted ${result.accepted.length}, kept out ${result.rejected.length}; ${result.records.length} records written to ${RECORDS_FILE}`);
+    return 0;
+  }
+  console.error(
+    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--out <file>] | enrich fill|new [--scan <scan.json>] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
+  );
+  return 2;
+}
+
+if (import.meta.main) process.exitCode = await main();

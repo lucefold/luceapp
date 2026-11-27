@@ -1,0 +1,95 @@
+import assert from "node:assert/strict";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { basename, join } from "node:path";
+import test from "node:test";
+import { buildShellLink } from "../src/testing/index.ts";
+import { parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./app-identity.ts";
+import { nameKey } from "./enrich.ts";
+
+void test("candidates pair Scoop shortcuts with appfilter names, skipping known and generic executables", () => {
+  const items = parseAppFilterItems(`<resources>
+    <!-- <item component="ComponentInfo{com.ignored/x}" drawable="x" name="Ignored"/> -->
+    <item component="ComponentInfo{io.anytype.app/x}" drawable="anytype" name="Anytype" />
+    <item component="ComponentInfo{com.cpuid.cpu_z/x}" drawable="cpu_z" name="CPU Z" />
+    <item component="ComponentInfo{com.known/x}" drawable="k" name="Known App" />
+    <item component="ComponentInfo{com.generic/x}" drawable="g" name="Updater" />
+  </resources>`);
+  assert.equal(items.length, 4);
+  const shortcuts = [
+    ...scoopShortcuts("anytype", { shortcuts: [["Anytype.exe", "Anytype"]] }),
+    ...scoopShortcuts("cpu-z", { architecture: { "64bit": { shortcuts: [["cpuz_x64.exe", "CPU-Z"]] } } }),
+    ...scoopShortcuts("known", { shortcuts: [["known.exe", "Known App"]] }),
+    ...scoopShortcuts("updater", { shortcuts: [["bin\\update.exe", "Updater"], ["readme.txt", "Updater docs"]] })
+  ];
+  assert.deepEqual(
+    proposeCandidates(shortcuts, items, new Set(["known.exe"])).map((candidate) => [candidate.exe, candidate.android]),
+    [
+      ["anytype.exe", ["io.anytype.app"]],
+      ["cpuz_x64.exe", ["com.cpuid.cpu_z"]]
+    ]
+  );
+  assert.equal(nameKey("Don't Sleep!"), "dontsleep");
+  assert.equal(nameKey("Café"), "cafe");
+});
+
+void test("winget review reports listed ids the index lacks and unlisted matches", () => {
+  const index: WingetIndex = {
+    ids: new Set(["vendor.app", "vendor.app.beta", "other.thing"]),
+    byFamily: (family) => (family === "vendor.app_abcdefghijklm" ? ["Vendor.App"] : []),
+    byCommand: (command) => (command === "app" ? ["Vendor.App.Beta"] : []),
+    byName: (key) => (key === "vendorapp" ? ["Vendor.App", "Other.Thing"] : []),
+    describe: () => null
+  };
+  const reviews = reviewWinget(
+    [
+      {
+        id: "Vendor.App",
+        name: "Vendor App",
+        windows: { exe: ["app.exe"], msix: ["Vendor.App_abcdefghijklm"] },
+        xref: { winget: ["Vendor.App", "Vendor.Gone"] },
+        source: "curated",
+        reviewed: "2026-11-27"
+      },
+      { id: "Quiet.One", name: "Quiet", android: ["com.quiet"], source: "curated", reviewed: "2026-11-27" }
+    ],
+    index
+  );
+  assert.deepEqual(reviews, [
+    {
+      id: "Vendor.App",
+      missing: ["Vendor.Gone"],
+      candidates: [
+        { winget: "Other.Thing", why: ["name"] },
+        { winget: "Vendor.App.Beta", why: ["command:app.exe"] }
+      ]
+    }
+  ]);
+});
+
+void test("scan resolves shortcuts, internet shortcuts, and programs in the given folders", async () => {
+  const root = await mkdtemp(join(tmpdir(), "app-identity-scan-"));
+  try {
+    await mkdir(join(root, "Programs", "Tencent"), { recursive: true });
+    await writeFile(join(root, "Chrome.lnk"), buildShellLink({ target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", appId: "Chrome" }));
+    await writeFile(join(root, "Programs", "Tencent", "Weixin.lnk"), buildShellLink({ target: "D:\\Tencent\\Weixin\\Weixin.exe" }));
+    await writeFile(join(root, "Calculator.lnk"), buildShellLink({ target: "C:\\Windows\\explorer.exe", args: "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App" }));
+    await writeFile(join(root, "Dota 2.url"), "[InternetShortcut]\r\nURL=steam://rungameid/570\r\n");
+    await writeFile(join(root, "notes.txt"), "ignored");
+    const report = await scanFolders([root], { ProgramFiles: "C:\\Program Files" });
+    assert.equal(report.scanned, 4);
+    assert.equal(report.resolved, 3);
+    assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1 });
+    assert.deepEqual(report.byLauncher, { "apps-folder": 1 });
+    assert.equal(report.urls, 1);
+    const byFile = new Map(report.items.map((item) => [basename(item.file), item.identity?.id ?? null]));
+    assert.deepEqual(Object.fromEntries(byFile), {
+      "Calculator.lnk": "Microsoft.Calculator",
+      "Chrome.lnk": "Google.Chrome",
+      "Dota 2.url": null,
+      "Weixin.lnk": "Tencent.WeChat"
+    });
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});

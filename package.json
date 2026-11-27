@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Software identity protocol: Publisher.Product app ids, reviewed cross-platform records, and resolution of what a real machine shows.",
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -26,14 +27,23 @@
       "default": "./dist/testing/index.js"
     }
   },
+  "files": ["dist", "src", "LICENSE", "README.md"],
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "typecheck": "tsc --noEmit -p tsconfig.json",
-    "test": "vitest run",
-    "lint": "eslint ."
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "test": "vitest run && node --test \"tools/**/*.test.ts\"",
+    "lint": "eslint .",
+    "tool": "node tools/app-identity.ts"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.19.19",
+    "eslint": "^10.7.0",
     "typescript": "^5.9.3",
+    "typescript-eslint": "^8.64.0",
     "vitest": "^4.1.10"
   }
 }
