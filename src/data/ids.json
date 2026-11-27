@@ -11750,5 +11750,227 @@
     "name": "Balatro",
     "origin": "steam-deepseek",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.TaskManager",
+    "name": "Task Manager",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ControlPanel",
+    "name": "Control Panel",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.RunDialog",
+    "name": "Run",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.StepsRecorder",
+    "name": "Steps Recorder",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DiskCleanup",
+    "name": "Disk Cleanup",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ODBCDataSources",
+    "name": "ODBC Data Source Administrator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.RecoveryDrive",
+    "name": "Recovery Drive",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.SystemConfiguration",
+    "name": "System Configuration",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.HyperV",
+    "name": "Hyper-V Manager",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OptimizeDrives",
+    "name": "Defragment and Optimize Drives",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.iSCSIInitiator",
+    "name": "iSCSI Initiator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Magnifier",
+    "name": "Magnifier",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Narrator",
+    "name": "Narrator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OnScreenKeyboard",
+    "name": "On-Screen Keyboard",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.LiveCaptions",
+    "name": "Live Captions",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ResourceMonitor",
+    "name": "Resource Monitor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PerformanceMonitor",
+    "name": "Performance Monitor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ComponentServices",
+    "name": "Component Services",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ComputerManagement",
+    "name": "Computer Management",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.EventViewer",
+    "name": "Event Viewer",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PrintManagement",
+    "name": "Print Management",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.LocalSecurityPolicy",
+    "name": "Local Security Policy",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.TaskScheduler",
+    "name": "Task Scheduler",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsDefenderFirewall",
+    "name": "Windows Defender Firewall with Advanced Security",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Services",
+    "name": "Services",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DeviceManager",
+    "name": "Device Manager",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DiskManagement",
+    "name": "Disk Management",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.GroupPolicyEditor",
+    "name": "Local Group Policy Editor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsSDK",
+    "name": "Windows SDK",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DirectXSDK",
+    "name": "DirectX SDK",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EAApp",
+    "name": "EA app",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "name": "K-Lite Codec Pack",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Razer.Synapse",
+    "name": "Razer Synapse",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.Launcher",
+    "name": "Rockstar Games Launcher",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SVPTeam.SVP",
+    "name": "SmoothVideo Project",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenSSL.OpenSSL",
+    "name": "OpenSSL",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Snapbreak.DoorsParadox",
+    "name": "Doors: Paradox",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

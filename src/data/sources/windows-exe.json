@@ -12211,5 +12211,297 @@
     "exe": "league of legends.exe",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.TaskManager",
+    "exe": "taskmgr.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ControlPanel",
+    "exe": "control.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.StepsRecorder",
+    "exe": "psr.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DiskCleanup",
+    "exe": "cleanmgr.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ODBCDataSources",
+    "exe": "odbcad32.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.RecoveryDrive",
+    "exe": "recoverydrive.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.SystemConfiguration",
+    "exe": "msconfig.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.HyperV",
+    "exe": "virtmgmt.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.HyperV",
+    "exe": "vmcreate.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OptimizeDrives",
+    "exe": "dfrgui.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.iSCSIInitiator",
+    "exe": "iscsicpl.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Magnifier",
+    "exe": "magnify.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Narrator",
+    "exe": "narrator.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OnScreenKeyboard",
+    "exe": "osk.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.LiveCaptions",
+    "exe": "livecaptions.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ResourceMonitor",
+    "exe": "resmon.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PerformanceMonitor",
+    "exe": "perfmon.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ComponentServices",
+    "exe": "comexp.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ComponentServices",
+    "exe": "dcomcnfg.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ComputerManagement",
+    "exe": "compmgmt.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.EventViewer",
+    "exe": "eventvwr.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.EventViewer",
+    "exe": "eventvwr.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.PrintManagement",
+    "exe": "printmanagement.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.LocalSecurityPolicy",
+    "exe": "secpol.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.TaskScheduler",
+    "exe": "taskschd.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsDefenderFirewall",
+    "exe": "wf.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Services",
+    "exe": "services.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DeviceManager",
+    "exe": "devmgmt.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DiskManagement",
+    "exe": "diskmgmt.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.GroupPolicyEditor",
+    "exe": "gpedit.msc",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsSDK",
+    "path": "Windows Kits\\10\\**\\*.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsSDK",
+    "exe": "appverif.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DirectXSDK",
+    "path": "Microsoft DirectX SDK*\\**\\*.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EAApp",
+    "exe": "ealauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EAApp",
+    "exe": "eadesktop.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "exe": "codectweaktool.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Razer.Synapse",
+    "exe": "razerappengine.exe",
+    "company": "Razer",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.Launcher",
+    "exe": "launcherpatcher.exe",
+    "company": "Rockstar Games",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.Launcher",
+    "path": "Rockstar Games\\Launcher\\Launcher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SVPTeam.SVP",
+    "exe": "svpmanager.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Rime.Weasel",
+    "exe": "weaselserver.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Rime.Weasel",
+    "exe": "weaseldeployer.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Huorong.HuorongSecurity",
+    "exe": "hipslog.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "NetSarang.Xshell",
+    "exe": "xagent.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.OneNote",
+    "exe": "onenotem.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Microsoft365",
+    "exe": "setlang.exe",
+    "company": "Microsoft",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "LBGame.VPetSimulator",
+    "exe": "vpet.solution.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Sionspota.Sapphire",
+    "exe": "sapphire.exe",
+    "company": "Hymnly",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

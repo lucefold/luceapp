@@ -406,5 +406,17 @@
     "aumid": "com.miui.maml-widget-editor",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ControlPanel",
+    "aumid": "Microsoft.Windows.ControlPanel",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.RunDialog",
+    "aumid": "Microsoft.Windows.Shell.RunDialog",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

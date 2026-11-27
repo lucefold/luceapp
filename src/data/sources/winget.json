@@ -7036,5 +7036,53 @@
     "packageId": "RiotGames.LeagueOfLegends.VN2",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ElectronicArts.EAApp",
+    "packageId": "ElectronicArts.EADesktop",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "packageId": "CodecGuide.K-LiteCodecPack.Basic",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "packageId": "CodecGuide.K-LiteCodecPack.Standard",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "packageId": "CodecGuide.K-LiteCodecPack.Full",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "packageId": "CodecGuide.K-LiteCodecPack.Mega",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Razer.Synapse",
+    "packageId": "RazerInc.RazerInstaller.Synapse4",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Razer.Synapse",
+    "packageId": "RazerInc.RazerInstaller.Synapse3",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RockstarGames.Launcher",
+    "packageId": "RockstarGames.Launcher",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

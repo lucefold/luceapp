@@ -252,6 +252,21 @@ rejections in the file (`failed`), so `accept` keeps them out.
   the brand owner); two filled existing identities (Delta Force, OBS
   Studio), and GTA V's Enhanced and Legacy apps share one identity: 101 new
   identities, 104 `steam` entries.
+- 2026-11-28, whole-machine review (desktops and Start Menu): 28 Windows
+  built-in tools as `Microsoft.<Tool>` (Task Manager, Control Panel, Run,
+  Event Viewer, Services, Task Scheduler, Magnifier, …; `.msc` consoles
+  became valid program files), the Windows SDK and DirectX SDK as
+  whole-folder path patterns, EA app, K-Lite Codec Pack, Razer Synapse,
+  Rockstar Games Launcher, SVP, OpenSSL, Doors: Paradox (Epic), tools of
+  registered products (Weasel's server and deployer, Huorong's log viewer,
+  Xshell's Xagent, Send to OneNote, Office language preferences, VPet's
+  launcher, legacy Sapphire builds), and the first `url` entries (product
+  sites, the Steam sites, Epic). Left out: documentation, release notes,
+  donation and download pages, uninstallers and maintenance tools, command
+  prompts (`cmd.exe`), `rundll32.exe` configuration applets, `.bat`
+  launchers, WSL GUI apps (`wslg.exe`), Anaconda's `python[w].exe`
+  shortcuts (their AUMIDs carry the install's environment name), personal
+  builds, and programs whose product could not be confirmed.
 
 ## Real-machine coverage
 
@@ -260,18 +275,24 @@ across both desktops and both Start Menu trees). The 2026-11-28 round used
 this machine's scan as one of its inputs, so its gain here is partly
 self-measured; the Scoop-listed programs are the broader part.
 
-| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) |
-| --- | --- | --- | --- |
-| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) | |
-| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) | |
-| All items | | 247 / 499 | 273 / 499 |
-| `steam://` launch URLs | — | 0 / 26 | 26 / 26 |
-| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 | |
-| Documents, uninstallers, helpers, no target, web links, Epic URIs | — | — | — |
+| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) | 2026-11-28 (machine review, url) |
+| --- | --- | --- | --- | --- |
+| Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) | | |
+| Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) | | |
+| All items | | 247 / 499 | 273 / 499 | 348 / 499 (70%) |
+| `steam://` launch URLs | — | 0 / 26 | 26 / 26 | 26 / 26 |
+| Other URLs (product sites, Epic, docs, support) | — | — | 0 / 16 | 9 / 16 |
+| AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 | | 3 / 3 |
+| Documents, uninstallers, helpers, no target | — | — | — | — |
 
-The last column counts by rule: 211 `exe`, 29 `aumid`, 26 `steam`, 6
+The paths/Steam column counts by rule: 211 `exe`, 29 `aumid`, 26 `steam`, 6
 `path`, 1 `msix`. Its desktops alone (97 program items, user and Public):
-63 → 83 resolved after the desktop review, then every Steam shortcut.
+63 → 83 resolved after the desktop review, then every Steam shortcut. The
+machine-review column: 261 `exe`, 31 `aumid`, 26 `steam`, 20 `path`, 9
+`url`, 1 `msix`. Of the 151 items left, 50 are uninstallers and helpers and
+about 60 are documents, command prompts, `.bat`/`rundll32` launchers, and
+WSL apps that are not products; the rest are personal builds, unconfirmed
+programs, and Anaconda's `python[w].exe` shortcuts.
 
 On 2026-11-28, 215 items resolved: 25 strong (`windows-app`, AUMID) and 190
 weak (`windows-exe` by name alone; conditions are only needed where names are

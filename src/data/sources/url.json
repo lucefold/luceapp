@@ -1,1 +1,56 @@
-[]
+[
+  {
+    "id": "Snapbreak.DoorsParadox",
+    "url": "com.epicgames.launcher://apps/*:*:91e82f342ebf42309703e9ba363daedf",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bilibili.Bilibili",
+    "url": "https://bilibili.com",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MHNexus.HxD",
+    "url": "https://mh-nexus.de/hxd",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OpenSSL.OpenSSL",
+    "url": "https://openssl.org",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Steam",
+    "url": "https://*.steampowered.com",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Valve.Steam",
+    "url": "https://steamcommunity.com",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Git.Git",
+    "url": "https://gitforwindows.org",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Git.Git",
+    "url": "https://github.com/git-for-windows",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "url": "https://codecguide.com",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  }
+]
