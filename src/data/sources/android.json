@@ -630,10 +630,11 @@
     "reviewed": "2026-11-28"
   },
   {
-    "id": "Clash.Clash",
+    "id": "ClashVergeRev.ClashVergeRev",
     "package": "com.github.kr328.clash",
     "origin": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28",
+    "relation": "counterpart"
   },
   {
     "id": "2dust.v2rayN",
@@ -1909,6 +1910,13 @@
     "id": "Yubico.Authenticator",
     "package": "com.yubico.yubioath",
     "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Fndroid.ClashForWindows",
+    "package": "com.github.kr328.clash",
+    "relation": "counterpart",
+    "origin": "curated",
     "reviewed": "2026-11-28"
   }
 ]

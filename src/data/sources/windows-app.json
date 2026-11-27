@@ -388,5 +388,23 @@
     "msix": "43906chrislovett.xmlnotepad_hndwmj480pefj",
     "origin": "winget-index",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Bandisoft.Bandizip",
+    "msix": "Bandisoft.com.15700C60EE320_dytvnjx3s1h08",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OMOFUN.OMOFUN",
+    "aumid": "com.ktkp.dmpalyer",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xiaomi.MAMLWidgetEditor",
+    "aumid": "com.miui.maml-widget-editor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

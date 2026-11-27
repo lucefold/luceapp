@@ -480,7 +480,7 @@
     "reviewed": "2026-11-28"
   },
   {
-    "id": "Clash.Clash",
+    "id": "ClashVergeRev.ClashVergeRev",
     "packageId": "ClashVergeRev.ClashVergeRev",
     "origin": "curated",
     "reviewed": "2026-11-24"
@@ -6915,6 +6915,126 @@
     "id": "Zettlr.Zettlr",
     "packageId": "Zettlr.Zettlr",
     "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "henrypp.MemReduct",
+    "packageId": "Henry++.MemReduct",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeekUninstaller.GeekUninstaller",
+    "packageId": "GeekUninstaller.GeekUninstaller",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Wagnardsoft.DisplayDriverUninstaller",
+    "packageId": "Wagnardsoft.DisplayDriverUninstaller",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ClashVergeRev.ClashVergeRev",
+    "packageId": "GyDi.ClashVerge",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.BR",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.EUNE",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.EUW",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.JP",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.KR",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.LA1",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.LA2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.NA",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.OC1",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.PH2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.RU",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.SG2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.TH2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.TR",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.TW2",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "packageId": "RiotGames.LeagueOfLegends.VN2",
+    "origin": "curated",
     "reviewed": "2026-11-28"
   }
 ]

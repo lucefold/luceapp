@@ -576,10 +576,13 @@
     "reviewed": "2026-11-28"
   },
   {
-    "id": "Clash.Clash",
-    "name": "Clash (Verge, for Windows)",
+    "id": "ClashVergeRev.ClashVergeRev",
+    "name": "Clash Verge Rev",
     "origin": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28",
+    "aliases": [
+      "Clash.Clash"
+    ]
   },
   {
     "id": "2dust.v2rayN",
@@ -11026,6 +11029,120 @@
     "id": "akiyosi.Zonvie",
     "name": "Zonvie",
     "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Fndroid.ClashForWindows",
+    "name": "Clash for Windows",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "henrypp.MemReduct",
+    "name": "Mem Reduct",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeekUninstaller.GeekUninstaller",
+    "name": "Geek Uninstaller",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Wagnardsoft.DisplayDriverUninstaller",
+    "name": "Display Driver Uninstaller",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "361Du.WndEye",
+    "name": "WndEye",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TubaToolbox.TubaToolbox",
+    "name": "Tuba Toolbox",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Uotan.UotanToolbox",
+    "name": "Uotan Toolbox",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xiaomi.PCManager",
+    "name": "Xiaomi PC Manager",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Dogfight360.SteamCommunity302",
+    "name": "Steamcommunity 302",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GlossMod.GlossModManager",
+    "name": "Gloss Mod Manager",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OMOFUN.OMOFUN",
+    "name": "OMOFUN",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Oopz.Oopz",
+    "name": "Oopz",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.AlibabaCloudClient",
+    "name": "Alibaba Cloud Client",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Aaaki.HuishiLauncher",
+    "name": "Huishi Launcher",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xiaomi.MAMLWidgetEditor",
+    "name": "MAML Widget Editor",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Baidu.Infoflow",
+    "name": "Infoflow",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.DeltaForce",
+    "name": "Delta Force",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.RocoKingdomWorld",
+    "name": "Roco Kingdom: World",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "name": "League of Legends",
+    "origin": "curated",
     "reviewed": "2026-11-28"
   }
 ]

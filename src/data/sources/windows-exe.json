@@ -666,22 +666,22 @@
     "reviewed": "2026-11-28"
   },
   {
-    "id": "Clash.Clash",
+    "id": "ClashVergeRev.ClashVergeRev",
     "exe": "clash-verge.exe",
     "origin": "curated",
     "reviewed": "2026-11-24"
   },
   {
-    "id": "Clash.Clash",
+    "id": "ClashVergeRev.ClashVergeRev",
     "exe": "clash verge.exe",
     "origin": "curated",
     "reviewed": "2026-11-24"
   },
   {
-    "id": "Clash.Clash",
+    "id": "Fndroid.ClashForWindows",
     "exe": "clash for windows.exe",
     "origin": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "2dust.v2rayN",
@@ -12081,6 +12081,135 @@
     "id": "akiyosi.Zonvie",
     "exe": "zonvie.exe",
     "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "henrypp.MemReduct",
+    "exe": "memreduct.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GeekUninstaller.GeekUninstaller",
+    "exe": "geek.exe",
+    "company": "Geek Uninstaller",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Wagnardsoft.DisplayDriverUninstaller",
+    "exe": "display driver uninstaller.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "361Du.WndEye",
+    "exe": "wndeye.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "TubaToolbox.TubaToolbox",
+    "path": "图吧工具箱*\\图吧工具箱*.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Uotan.UotanToolbox",
+    "exe": "uotantoolbox.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xiaomi.PCManager",
+    "exe": "xiaomipcmanager.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Dogfight360.SteamCommunity302",
+    "exe": "steamcommunity_302.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "GlossMod.GlossModManager",
+    "exe": "gloss-mod-manager.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "OMOFUN.OMOFUN",
+    "exe": "omofun.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Oopz.Oopz",
+    "exe": "oopz-runner.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Alibaba.AlibabaCloudClient",
+    "exe": "alibaba cloud client.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Aaaki.HuishiLauncher",
+    "exe": "绘世启动器.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Aaaki.HuishiLauncher",
+    "exe": "a绘世启动器.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Xiaomi.MAMLWidgetEditor",
+    "exe": "widgeteditor.exe",
+    "company": "MIUI",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Baidu.Infoflow",
+    "path": "baidu\\infoflow\\iLauncher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.DeltaForce",
+    "exe": "delta_force_launcher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Tencent.RocoKingdomWorld",
+    "exe": "nrc_launcher.exe",
+    "company": "Tencent",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "path": "英雄联盟\\WeGameLauncher\\launcher.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "exe": "leagueclient.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "RiotGames.LeagueOfLegends",
+    "exe": "league of legends.exe",
+    "origin": "curated",
     "reviewed": "2026-11-28"
   }
 ]
