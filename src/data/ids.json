@@ -11972,5 +11972,47 @@
     "name": "Doors: Paradox",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsTools",
+    "name": "Windows Tools",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jupyter.Notebook",
+    "name": "Jupyter Notebook",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spyder.Spyder",
+    "name": "Spyder",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anaconda.Anaconda",
+    "name": "Anaconda Distribution",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Qt.Qt",
+    "name": "Qt",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "gnome.Files",
+    "name": "Files (Nautilus)",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "gnunn1.Tilix",
+    "name": "Tilix",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

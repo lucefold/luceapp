@@ -637,7 +637,7 @@ export interface AcceptResult {
 
 type MutableSources = { [Kind in SourceKind]: SourceEntries[Kind][] };
 
-const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || entry.product !== undefined || entry.path !== undefined;
+const hasCondition = (entry: WindowsExeEntry) => entry.company !== undefined || entry.product !== undefined || entry.args !== undefined || entry.path !== undefined;
 
 /**
  * Merges every proposal that passed its gates with high confidence, in

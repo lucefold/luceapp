@@ -54,7 +54,7 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 
 | Source | Entry | Use |
 | --- | --- | --- |
-| `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product` conditions | recognize a Windows program |
+| `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product`, `args` conditions | recognize a Windows program |
 | `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
 | `steam` | `appId` (Steam app id) | recognize a Steam game or app from its `steam://rungameid/<appId>` launch URL |
 | `url` | `url` pattern | recognize a product from a launcher URI (`com.epicgames.launcher://…`, `uplay://…`) or web address a shortcut opens |
@@ -92,7 +92,11 @@ condition must hold:
   folder boundaries.
 
 `company` / `product` are text the PE CompanyName / ProductName contains
-(case-insensitive). A path match counts as a condition, and more matched
+(case-insensitive); `args` is text the launch arguments contain
+(case-insensitive, spacing collapsed), which is how a generic host names what
+it runs: `{ "exe": "pythonw.exe", "args": "spyder-script.py" }`,
+`{ "exe": "cmd.exe", "args": "vsdevcmd.bat" }`,
+`{ "exe": "perfmon.exe", "args": "/res" }` (Resource Monitor). A path match counts as a condition, and more matched
 conditions mean a stronger match (none: weak, one: medium, two or more:
 strong). A pattern whose program segment is a wildcard covers a whole install
 folder (`Windows Kits\10\**\*.exe`): it adds no condition, and an exact
@@ -178,9 +182,10 @@ target, arguments, AUMID), `.url` internet shortcuts, and PE version resources
 (`readPeVersionInfo` over a random-access source), and unwraps launchers:
 Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
 Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
-their browser, and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
+their browser, `mmc.exe <console>.msc` (the console first), and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
 `steam://` argument), which carry the game's launch URL instead of Steam.
-Non-file URLs (`.url` files, unwrapped Steam shortcuts) are evidence `urls`. Readers take bytes or a random-access source; callers own file
+Non-file URLs (`.url` files, unwrapped Steam shortcuts) are evidence `urls`,
+and other shortcuts keep their `arguments`. Readers take bytes or a random-access source; callers own file
 access, limits, timeouts, and caching.
 
 `@sapphire/app-identity/testing` builds synthetic `.lnk` bytes for tests.

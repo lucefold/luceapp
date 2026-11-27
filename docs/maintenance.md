@@ -36,7 +36,10 @@ placement.
    Explorer identity; a Chromium-family web-app shortcut (`--app-id=`)
    carries only its own AUMID, never its browser's executable; a
    `steam.exe -applaunch <appId>` (or `steam.exe steam://rungameid/<appId>`)
-   shortcut carries `steam://rungameid/<appId>` and no Steam identity.
+   shortcut carries `steam://rungameid/<appId>` and no Steam identity;
+   `mmc.exe <console>.msc` names the console first. Every other shortcut keeps
+   its `arguments` for `args` conditions, and environment variables in its
+   target (`%comspec%`) are expanded before the file name is taken.
    `file:` URLs become program evidence; other URLs stay in `urls`.
 3. **Path forms**: each program path is offered expanded and with its longest
    known folder collapsed to a placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`,
@@ -80,7 +83,12 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   `GENERIC_EXECUTABLES` (shared updaters and installers, generic names,
   runtime hosts such as `electron.exe` and `nw.exe`, web-app proxies) only
   with a condition or as a path; entries sharing a name must differ in their
-  conditions or paths. `company` / `product` are distinctive fragments of the
+  conditions or paths. A generic host (`python[w].exe`, `cmd.exe`,
+  `rundll32.exe`, `wslg.exe`, `perfmon.exe`, `control.exe`) is recognized by
+  an `args` fragment that names what it runs and no other install's: a
+  script or batch file name (`spyder-script.py`, `vcvarsall.bat`), a product
+  folder (`k-lite codec pack`), a switch (`/res`), or a WSL command
+  (`-- tilix`), never a user's own path. `company` / `product` are distinctive fragments of the
   PE strings (`Riot Games`, not `Inc.`). Prefer a path when the name is
   generic and the install folder names the product (`英雄联盟\WeGameLauncher\
   launcher.exe`, `baidu\infoflow\iLauncher.exe`): start from
@@ -267,6 +275,14 @@ rejections in the file (`failed`), so `accept` keeps them out.
   launchers, WSL GUI apps (`wslg.exe`), Anaconda's `python[w].exe`
   shortcuts (their AUMIDs carry the install's environment name), personal
   builds, and programs whose product could not be confirmed.
+- 2026-11-28, host programs: `args` conditions and `mmc.exe` unwrapping
+  recognized 37 more shortcuts — Hyper-V Manager, Resource Monitor, Windows
+  Tools, Anaconda Navigator, Jupyter Notebook, Spyder, Anaconda Prompt, five
+  K-Lite configuration applets, 16 Visual Studio and two Qt developer
+  prompts, the DirectX SDK prompt, and four WSL apps (Clash Verge, Files,
+  Tilix, Edge). Still out: the plain Command Prompt (`cmd.exe` without
+  arguments; nothing tells it from the prompts above) and the Ubuntu
+  installer.
 
 ## Real-machine coverage
 
@@ -275,11 +291,11 @@ across both desktops and both Start Menu trees). The 2026-11-28 round used
 this machine's scan as one of its inputs, so its gain here is partly
 self-measured; the Scoop-listed programs are the broader part.
 
-| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) | 2026-11-28 (machine review, url) |
-| --- | --- | --- | --- | --- |
+| Items | 2026-11-27 | 2026-11-28 | 2026-11-28 (paths, Steam) | 2026-11-28 (machine review, url) | 2026-11-28 (args) |
+| --- | --- | --- | --- | --- | --- |
 | Desktop program shortcuts | 27 / 106 (25%) | 72 / 106 (68%) | | |
 | Start Menu program shortcuts | 40 / 245 (16%) | 142 / 244 (58%) | | |
-| All items | | 247 / 499 | 273 / 499 | 348 / 499 (70%) |
+| All items | | 247 / 499 | 273 / 499 | 348 / 499 (70%) | 382 / 499 (77%) |
 | `steam://` launch URLs | — | 0 / 26 | 26 / 26 | 26 / 26 |
 | Other URLs (product sites, Epic, docs, support) | — | — | 0 / 16 | 9 / 16 |
 | AUMID-only shortcuts (File Explorer, Control Panel, Run, Bandizip) | 1 / 4 | 1 / 3 | | 3 / 3 |

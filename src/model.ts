@@ -27,7 +27,8 @@ export interface AppIdentity extends Provenance {
  * A Windows program, recognized by its executable file name (or the PE
  * OriginalFilename of a renamed copy) or by where it is installed (a path
  * pattern, see `path-pattern.ts`), and optionally narrowed by its PE version
- * strings. An entry has exactly one of `exe` and `path`. Every condition an
+ * strings and its launch arguments (what a generic host such as
+ * `pythonw.exe`, `cmd.exe`, or `rundll32.exe` runs). An entry has exactly one of `exe` and `path`. Every condition an
  * entry names must hold; a path match counts as a condition, and more
  * matched conditions mean a stronger match. An executable name that many
  * products use (`GENERIC_EXECUTABLES`) needs a condition or a path.
@@ -44,6 +45,9 @@ export interface WindowsExeEntry extends Provenance {
   readonly company?: string;
   /** Text the PE ProductName contains (case-insensitive). */
   readonly product?: string;
+  /** Text the launch arguments contain (case-insensitive, spacing collapsed):
+   *  `spyder-script.py`, `vcvarsall.bat`, `/res`. */
+  readonly args?: string;
 }
 
 /** A packaged or AUMID-declaring Windows app: exactly one of the keys. */

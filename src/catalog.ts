@@ -27,6 +27,8 @@ export interface AppEvidence {
   readonly exeNames?: readonly string[];
   /** Non-file URLs the item opens (`steam://rungameid/570`, `https://…`). */
   readonly urls?: readonly string[];
+  /** The arguments the item launches its program with (a shortcut's). */
+  readonly arguments?: string;
   /** Version strings of the program (`readPeVersionInfo`). */
   readonly version?: {
     readonly companyName?: string;
@@ -39,7 +41,7 @@ export interface AppEvidence {
 export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" | "original-filename";
 
 /** Conditions of a `windows-exe` entry that held (`path`: its path pattern). */
-export type ExeCondition = "path" | "company" | "product";
+export type ExeCondition = "path" | "company" | "product" | "args";
 
 export type AppMatchStrength = "strong" | "medium" | "weak";
 
@@ -195,7 +197,8 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
     const company = evidence.version?.companyName ? textKey(evidence.version.companyName) : "";
     const product = evidence.version?.productName ? textKey(evidence.version.productName) : "";
-    /** The version conditions of an entry that hold, or null when one fails. */
+    const args = evidence.arguments ? textKey(evidence.arguments) : "";
+    /** The version and argument conditions of an entry that hold, or null when one fails. */
     const versionConditions = (entry: WindowsExeEntry): ExeCondition[] | null => {
       const conditions: ExeCondition[] = [];
       if (entry.company !== undefined) {
@@ -205,6 +208,10 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       if (entry.product !== undefined) {
         if (!product.includes(textKey(entry.product))) return null;
         conditions.push("product");
+      }
+      if (entry.args !== undefined) {
+        if (!args.includes(textKey(entry.args))) return null;
+        conditions.push("args");
       }
       return conditions;
     };

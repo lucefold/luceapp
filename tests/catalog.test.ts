@@ -132,7 +132,7 @@ describe("validateDataset", () => {
     );
     expect(problems).toEqual([
       `windows-exe "Chrome.exe" → "A.One": exe must be a lowercase program file name (.exe, .msc, .cpl)`,
-      `windows-exe "launcher.exe" → "A.One": generic executable needs a company or product condition, or a path`,
+      `windows-exe "launcher.exe" → "A.One": generic executable needs a company, product, or args condition, or a path`,
       `windows-exe "tool.exe" → "B.Two": needs exactly one of exe and path`,
       `windows-exe "tool.exe" → "B.Two": path pattern needs a folder and the program`,
       `windows-exe "%Nope%\\Vendor\\tool.exe" → "B.Two": unknown folder placeholder %nope%`,
@@ -165,7 +165,9 @@ describe("createAppCatalog", () => {
       identity("Tencent.LeagueOfLegends"),
       identity("Xiaomi.PCManager"),
       identity("Vendor.Tool"),
-      identity("Os.Services")
+      identity("Os.Services"),
+      identity("Spyder.Spyder"),
+      identity("Os.ResourceMonitor")
     ],
     sources: {
       "windows-exe": [
@@ -177,7 +179,9 @@ describe("createAppCatalog", () => {
         { id: "Tencent.LeagueOfLegends", path: "英雄联盟\\WeGameLauncher\\launcher.exe", ...provenance },
         { id: "Xiaomi.PCManager", path: "XiaomiPCManager\\*\\XiaomiPcManager.exe", ...provenance },
         { id: "Vendor.Tool", path: "%ProgramFiles%\\Vendor\\**\\*.exe", ...provenance },
-        { id: "Os.Services", exe: "services.msc", ...provenance }
+        { id: "Os.Services", exe: "services.msc", ...provenance },
+        { id: "Spyder.Spyder", exe: "pythonw.exe", args: "spyder-script.py", ...provenance },
+        { id: "Os.ResourceMonitor", exe: "perfmon.exe", args: "/res", ...provenance }
       ],
       steam: [{ id: "Vendor.App", appId: "367520", ...provenance }],
       "windows-app": [
@@ -222,6 +226,19 @@ describe("createAppCatalog", () => {
       })
     ).toMatchObject({ id: "Riot.Client", rule: "path", strength: "strong", conditions: ["path", "company"] });
     expect(catalog.resolve({ exeNames: ["launcher.exe"], version: { productName: "Other Launcher 2" } })?.id).toBe("Other.Launcher");
+  });
+
+  it("recognizes what a generic host runs by its launch arguments", () => {
+    expect(catalog.resolve({ exeNames: ["pythonw.exe"], arguments: "D:\\ProgramData\\anaconda3\\Scripts\\Spyder-Script.py" })).toMatchObject({
+      id: "Spyder.Spyder",
+      rule: "exe",
+      strength: "medium",
+      conditions: ["args"]
+    });
+    expect(catalog.resolve({ exeNames: ["pythonw.exe"], arguments: "other.py" })).toBeNull();
+    expect(catalog.resolve({ exeNames: ["pythonw.exe"] })).toBeNull();
+    expect(catalog.resolve({ exeNames: ["perfmon.exe"], arguments: "/res" })?.id).toBe("Os.ResourceMonitor");
+    expect(catalog.resolve({ exeNames: ["perfmon.exe"] })).toBeNull();
   });
 
   it("ranks a whole-folder path below an exact program name, and recognizes .msc consoles", () => {

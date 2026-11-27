@@ -1,12 +1,12 @@
 import type { AppEvidence } from "../catalog.ts";
 import { exeNameKey, steamAppIdOfUrl } from "../keys.ts";
 import { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
-import { programPathForms, type WindowsEnvironment } from "./paths.ts";
+import { expandEnvironmentPath, programPathForms, type WindowsEnvironment } from "./paths.ts";
 import { readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
 import { parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
 
 /** How an item reaches the program it opens, when not directly. */
-export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app" | "steam";
+export type WindowsLauncher = "squirrel" | "apps-folder" | "web-app" | "steam" | "mmc";
 
 /** App evidence of one desktop item plus what it points at. */
 export interface WindowsItemEvidence extends AppEvidence {
@@ -19,6 +19,7 @@ export interface WindowsItemEvidence extends AppEvidence {
 interface EvidenceParts {
   target?: string | undefined;
   urls?: readonly string[];
+  arguments?: string | undefined;
   launcher?: WindowsLauncher | undefined;
   aumids?: readonly string[];
   paths?: readonly string[];
@@ -33,6 +34,7 @@ function evidence(parts: EvidenceParts): WindowsItemEvidence {
   if (parts.paths && parts.paths.length > 0) result.paths = parts.paths;
   if (parts.exeNames && parts.exeNames.length > 0) result.exeNames = parts.exeNames;
   if (parts.urls && parts.urls.length > 0) result.urls = parts.urls;
+  if (parts.arguments !== undefined && parts.arguments.trim().length > 0) result.arguments = parts.arguments.trim();
   return result;
 }
 
@@ -42,6 +44,8 @@ const APPS_FOLDER_ARGUMENT = /shell:(?:AppsFolder|::\{4234D49B-0245-4DF3-B780-38
 const SQUIRREL_PROCESS_START = /--processStart(?:AndWait)?(?:=|\s+)(?:"([^"]+)"|(\S+))/i;
 /** Chromium-family web-app shortcuts (`chrome_proxy.exe --app-id=…`). */
 const WEB_APP_ARGUMENT = /(?:^|\s)--app-id[=\s]/i;
+/** An MMC console named in `mmc.exe` arguments (`"%windir%\System32\virtmgmt.msc"`). */
+const MMC_CONSOLE_ARGUMENT = /(?:"([^"]+\.msc)"|(\S+\.msc))(?=\s|$)/i;
 /** Steam `steam.exe -applaunch <appId>` and `steam.exe steam://rungameid/<appId>`. */
 const STEAM_APPLAUNCH = /(?:^|\s)-applaunch\s+(\d+)/i;
 const STEAM_URL_ARGUMENT = /steam:\/\/[^\s"]+/i;
@@ -59,13 +63,17 @@ function isWebAppHost(exe: string): boolean {
  * carry the app's AUMID and no File Explorer identity; Chromium-family
  * web-app shortcuts (`--app-id=`) carry no browser identity, so a web app
  * never resolves to its browser; Steam shortcuts that launch a game through
- * `steam.exe` carry the game's `steam://rungameid/` URL and no Steam identity.
+ * `steam.exe` carry the game's `steam://rungameid/` URL and no Steam identity;
+ * `mmc.exe <console>.msc` names the console first. Other shortcuts keep their
+ * arguments, which `windows-exe` `args` conditions match (what a generic host
+ * such as `pythonw.exe` or `cmd.exe` runs). Environment variables in the
+ * target (`%comspec%`) are expanded before its file name is taken.
  */
 export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnvironment): WindowsItemEvidence {
   const target = link.targetPath;
   const args = link.arguments ?? "";
   const aumids = link.appUserModelId !== undefined && link.appUserModelId.length > 0 ? [link.appUserModelId] : [];
-  const exe = target === undefined ? "" : exeNameKey(target);
+  const exe = target === undefined ? "" : exeNameKey(expandEnvironmentPath(target, environment));
 
   const appsFolder = exe === "explorer.exe" ? APPS_FOLDER_ARGUMENT.exec(args) : null;
   if (appsFolder?.[1]) {
@@ -79,6 +87,13 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
     if (url !== undefined && steamAppIdOfUrl(url) !== null) return evidence({ target, launcher: "steam", urls: [url] });
   }
 
+  const mmcConsole = exe === "mmc.exe" ? MMC_CONSOLE_ARGUMENT.exec(args) : null;
+  const consolePath = mmcConsole?.[1] ?? mmcConsole?.[2];
+  if (consolePath) {
+    const consoleName = exeNameKey(expandEnvironmentPath(consolePath, environment));
+    return evidence({ target, launcher: "mmc", aumids, paths: programPathForms(consolePath, environment), exeNames: [consoleName, exe], arguments: args });
+  }
+
   const paths = programPathForms(target, environment);
   const processStart = SQUIRREL_PROCESS_START.exec(args);
   const started = processStart?.[1] ?? processStart?.[2];
@@ -87,7 +102,7 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
     const exeNames = exe.length > 0 && exe !== startedExe ? [startedExe, exe] : [startedExe];
     return evidence({ target, launcher: "squirrel", aumids, paths, exeNames });
   }
-  return evidence({ target, aumids, paths, exeNames: exe.length > 0 ? [exe] : [] });
+  return evidence({ target, aumids, paths, exeNames: exe.length > 0 ? [exe] : [], arguments: args });
 }
 
 /** Evidence of a program file itself. */

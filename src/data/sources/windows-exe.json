@@ -12503,5 +12503,145 @@
     "company": "Hymnly",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.ResourceMonitor",
+    "exe": "perfmon.exe",
+    "args": "/res",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsTools",
+    "exe": "control.exe",
+    "args": "microsoft.administrativetools",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.WindowsTools",
+    "exe": "control.exe",
+    "args": "admintools",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anaconda.Navigator",
+    "exe": "pythonw.exe",
+    "args": "anaconda-navigator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anaconda.Navigator",
+    "exe": "python.exe",
+    "args": "anaconda-navigator",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jupyter.Notebook",
+    "exe": "python.exe",
+    "args": "jupyter-notebook",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Jupyter.Notebook",
+    "exe": "pythonw.exe",
+    "args": "jupyter-notebook",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spyder.Spyder",
+    "exe": "pythonw.exe",
+    "args": "spyder-script.py",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spyder.Spyder",
+    "exe": "python.exe",
+    "args": "spyder-script.py",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anaconda.Anaconda",
+    "exe": "cmd.exe",
+    "args": "anaconda3\\scripts\\activate.bat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "CodecGuide.K-LiteCodecPack",
+    "exe": "rundll32.exe",
+    "args": "k-lite codec pack",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.DirectXSDK",
+    "exe": "cmd.exe",
+    "args": "dx_setenv.cmd",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.VisualStudio",
+    "exe": "cmd.exe",
+    "args": "vsdevcmd.bat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.VisualStudio",
+    "exe": "cmd.exe",
+    "args": "vcvarsall.bat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.VisualStudio",
+    "exe": "cmd.exe",
+    "args": "\\vc\\auxiliary\\build\\vcvars",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Qt.Qt",
+    "exe": "cmd.exe",
+    "args": "qtenv2.bat",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "ClashVergeRev.ClashVergeRev",
+    "exe": "wslg.exe",
+    "args": "-- clash-verge",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "gnome.Files",
+    "exe": "wslg.exe",
+    "args": "-- nautilus",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "gnunn1.Tilix",
+    "exe": "wslg.exe",
+    "args": "-- tilix",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Edge",
+    "exe": "wslg.exe",
+    "args": "-- /usr/bin/microsoft-edge",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

@@ -7084,5 +7084,17 @@
     "packageId": "RockstarGames.Launcher",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Spyder.Spyder",
+    "packageId": "Spyder.Spyder",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anaconda.Anaconda",
+    "packageId": "Anaconda.Anaconda3",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

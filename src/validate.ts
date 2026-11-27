@@ -7,8 +7,8 @@ import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance,
 /**
  * Executable names that never identify one product on their own: shared
  * updaters and installers, generic names many vendors use, and runtime
- * hosts. A `windows-exe` entry may use one only with a condition (company or
- * product) or as the program of a path pattern.
+ * hosts. A `windows-exe` entry may use one only with a condition (company,
+ * product, or args) or as the program of a path pattern.
  */
 export const GENERIC_EXECUTABLES: ReadonlySet<string> = new Set([
   "update.exe",
@@ -67,12 +67,13 @@ function exeConditionKey(entry: WindowsExeEntry): string {
   return JSON.stringify([
     entry.path !== undefined ? `path:${compilePathPattern(entry.path).key}` : `exe:${entry.exe ?? ""}`,
     entry.company?.trim().toLowerCase() ?? "",
-    entry.product?.trim().toLowerCase() ?? ""
+    entry.product?.trim().toLowerCase() ?? "",
+    entry.args?.trim().toLowerCase() ?? ""
   ]);
 }
 
 function hasCondition(entry: WindowsExeEntry): boolean {
-  return entry.company !== undefined || entry.product !== undefined || entry.path !== undefined;
+  return entry.company !== undefined || entry.product !== undefined || entry.args !== undefined || entry.path !== undefined;
 }
 
 /**
@@ -127,9 +128,9 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     if ((entry.exe === undefined) === (entry.path === undefined)) problems.push(`${where}: needs exactly one of exe and path`);
     if (entry.exe !== undefined) {
       if (entry.exe !== exeNameKey(entry.exe) || !PROGRAM_FILE_PATTERN.test(entry.exe)) problems.push(`${where}: exe must be a lowercase program file name (.exe, .msc, .cpl)`);
-      if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company or product condition, or a path`);
+      if (GENERIC_EXECUTABLES.has(entry.exe) && !hasCondition(entry)) problems.push(`${where}: generic executable needs a company, product, or args condition, or a path`);
     }
-    for (const [label, value] of [["company", entry.company], ["product", entry.product]] as const) {
+    for (const [label, value] of [["company", entry.company], ["product", entry.product], ["args", entry.args]] as const) {
       if (value !== undefined && value.trim().length < 2) problems.push(`${where}: ${label} condition is too short`);
     }
     if (entry.path !== undefined) {

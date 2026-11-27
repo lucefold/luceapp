@@ -135,6 +135,23 @@ describe("shortcutEvidence", () => {
     expect(shortcutEvidence({}, environment)).toEqual({});
   });
 
+  it("names an MMC console first, keeps other arguments, and expands %comspec%", () => {
+    const windows = { windir: "C:\\Windows", SystemRoot: "C:\\Windows", ComSpec: "C:\\Windows\\system32\\cmd.exe" };
+    expect(shortcutEvidence({ targetPath: "%windir%\\System32\\mmc.exe", arguments: '"%windir%\\System32\\virtmgmt.msc"' }, windows)).toEqual({
+      target: "%windir%\\System32\\mmc.exe",
+      launcher: "mmc",
+      paths: ["C:\\Windows\\System32\\virtmgmt.msc", "%SystemRoot%\\System32\\virtmgmt.msc"],
+      exeNames: ["virtmgmt.msc", "mmc.exe"],
+      arguments: '"%windir%\\System32\\virtmgmt.msc"'
+    });
+    expect(shortcutEvidence({ targetPath: "C:\\Windows\\System32\\mmc.exe", arguments: "compmgmt.msc /s" }, windows).exeNames).toEqual(["compmgmt.msc", "mmc.exe"]);
+    expect(shortcutEvidence({ targetPath: "%comspec%", arguments: '/k "C:\\VS\\Common7\\Tools\\VsDevCmd.bat"' }, windows)).toMatchObject({
+      exeNames: ["cmd.exe"],
+      arguments: '/k "C:\\VS\\Common7\\Tools\\VsDevCmd.bat"'
+    });
+    expect(shortcutEvidence({ targetPath: "C:\\Windows\\System32\\cmd.exe", arguments: "   " }, windows).arguments).toBeUndefined();
+  });
+
   it("gives Steam game shortcuts the game's launch URL and no Steam identity", () => {
     const steam = "C:\\Program Files (x86)\\Steam\\steam.exe";
     expect(shortcutEvidence({ targetPath: steam, arguments: "-applaunch 367520 -windowed" }, environment)).toEqual({
