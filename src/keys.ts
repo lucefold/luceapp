@@ -29,8 +29,15 @@ export function pathKey(value: string): string {
   return value.trim().replace(/\//g, "\\").replace(/\\{2,}/g, "\\").replace(/\\$/, "").toLowerCase();
 }
 
+/** Package family name grammar: `<Publisher.Name>_<13-char publisher hash>`;
+ *  a packaged app's AUMID adds `!<AppId>`. */
+const PACKAGE_FAMILY_NAME = "[A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13}";
+const PACKAGE_APP_ID = "[A-Za-z0-9][A-Za-z0-9._-]*";
+
 /** Package family names: `<Publisher.Name>_<13-char publisher hash>`. */
-export const PACKAGE_FAMILY_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13}$/;
+export const PACKAGE_FAMILY_NAME_PATTERN = new RegExp(`^${PACKAGE_FAMILY_NAME}$`);
+const PACKAGED_AUMID_PATTERN = new RegExp(`^(${PACKAGE_FAMILY_NAME})!${PACKAGE_APP_ID}$`, "i");
+const PACKAGED_AUMID_IN_TEXT = new RegExp(`${PACKAGE_FAMILY_NAME}!${PACKAGE_APP_ID}`);
 
 /** Containment key of condition text and the evidence it is matched against
  *  (PE version strings, launch arguments): NFKC, spacing collapsed, lowercase. */
@@ -38,12 +45,9 @@ export function conditionKey(value: string): string {
   return value.normalize("NFKC").trim().replace(/\s+/g, " ").toLowerCase();
 }
 
-/** Steam app ids: positive 32-bit integers in decimal. */
-export const STEAM_APP_ID_PATTERN = /^[1-9]\d{0,9}$/;
-
 /** True for a decimal Steam app id (a positive 32-bit integer). */
 export function isSteamAppId(value: string): boolean {
-  return STEAM_APP_ID_PATTERN.test(value) && Number(value) <= 0xffffffff;
+  return /^[1-9]\d{0,9}$/.test(value) && Number(value) <= 0xffffffff;
 }
 
 const STEAM_LAUNCH_URL = /^steam:\/\/(?:rungameid|run|launch)\/(\d+)(?:[/?#]|$)/i;
@@ -58,10 +62,13 @@ export function steamAppIdOfUrl(url: string): string | null {
   return id !== undefined && isSteamAppId(id) ? id : null;
 }
 
-const PACKAGED_AUMID_PATTERN = /^([A-Za-z0-9][A-Za-z0-9.-]*_[a-z0-9]{13})![A-Za-z0-9][A-Za-z0-9._-]*$/i;
-
 /** The package family name of a packaged app's AUMID (`PFN!AppId`), or null
  *  for a Win32-declared AUMID. */
 export function packageFamilyOfAumid(aumid: string): string | null {
   return PACKAGED_AUMID_PATTERN.exec(aumid.trim())?.[1] ?? null;
+}
+
+/** The first packaged app AUMID (`PFN!AppId`) inside `text`, or null. */
+export function findPackagedAumid(text: string): string | null {
+  return PACKAGED_AUMID_IN_TEXT.exec(text)?.[0] ?? null;
 }

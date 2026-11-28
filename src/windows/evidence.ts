@@ -10,7 +10,7 @@ import {
   resolvePath,
   type WindowsEnvironment
 } from "./paths.ts";
-import { readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
+import { peVersionStrings, readPeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
 import { parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
 
 /** How an item reaches the program it opens, when not directly. */
@@ -237,13 +237,8 @@ export async function withProgramVersion(
   try {
     const file = await open(target);
     const info = file ? await readPeVersionInfo(file) : null;
-    if (!info) return evidence;
-    const version = {
-      ...(info.companyName !== undefined ? { companyName: info.companyName } : {}),
-      ...(info.productName !== undefined ? { productName: info.productName } : {}),
-      ...(info.originalFilename !== undefined ? { originalFilename: info.originalFilename } : {})
-    };
-    return Object.keys(version).length > 0 ? { ...evidence, version } : evidence;
+    const version = info ? peVersionStrings(info) : undefined;
+    return version ? { ...evidence, version } : evidence;
   } catch {
     return evidence;
   }

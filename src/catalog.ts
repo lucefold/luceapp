@@ -99,10 +99,12 @@ export interface AppCatalog {
    *  consumers walk when keying data by app id. */
   lineage(id: string): readonly AppIdentity[];
   /** What a mapping source maps the product to, primary first: the
-   *  identity's own entries, else its product's. */
+   *  identity's own entries, else its product's. Counterparts are left out
+   *  unless asked for. */
   mapped(kind: MappingSource, id: string, options?: MappedOptions): readonly string[];
-  /** Identities a mapping source maps to this value. */
-  byMapped(kind: MappingSource, value: string): readonly AppIdentity[];
+  /** Identities a mapping source maps to this value; identities it lists
+   *  only as a counterpart are left out unless asked for. */
+  byMapped(kind: MappingSource, value: string, options?: MappedOptions): readonly AppIdentity[];
   /** The one product one item's evidence identifies, or null: the strongest
    *  match over the loaded recognition sources (tie order in the README,
    *  "Resolution: one item, one identity"). Never more than one identity. */
@@ -154,7 +156,8 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     }
   }
 
-  type MappingIndex = { byId: Map<string, SourceEntries[MappingSource][]>; byValue: Map<string, AppId[]> };
+  type MappingEntry = SourceEntries[MappingSource];
+  type MappingIndex = { byId: Map<string, MappingEntry[]>; byValue: Map<string, MappingEntry[]> };
   const mappings = new Map<MappingSource, MappingIndex>();
   const mappingIndex = (kind: MappingSource): MappingIndex => {
     let index = mappings.get(kind);
@@ -164,13 +167,13 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
         const idKey = appIdKey(entry.id);
         index.byId.set(idKey, [...(index.byId.get(idKey) ?? []), entry]);
         const valueKey = identifierKey(mappedValue(kind, entry));
-        const ids = index.byValue.get(valueKey) ?? [];
-        if (!ids.includes(entry.id)) index.byValue.set(valueKey, [...ids, entry.id]);
+        index.byValue.set(valueKey, [...(index.byValue.get(valueKey) ?? []), entry]);
       }
       mappings.set(kind, index);
     }
     return index;
   };
+  const included = (options: MappedOptions) => (entry: MappingEntry) => options.counterparts === true || entry.relation !== "counterpart";
 
   const resolution = (id: AppId, source: RecognitionSource, rule: AppMatchRule, strength: AppMatchStrength, key: string, conditions: ExeCondition[] = []): AppResolution | null => {
     const identity = get(id);
@@ -293,14 +296,14 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     mapped: (kind, id, options = {}) => {
       const index = mappingIndex(kind);
       const valuesOf = (identity: AppIdentity | undefined) =>
-        (identity ? (index.byId.get(appIdKey(identity.id)) ?? []) : [])
-          .filter((entry) => options.counterparts === true || entry.relation !== "counterpart")
-          .map((entry) => mappedValue(kind, entry));
+        (identity ? (index.byId.get(appIdKey(identity.id)) ?? []) : []).filter(included(options)).map((entry) => mappedValue(kind, entry));
       const own = valuesOf(get(id));
       return own.length > 0 ? own : valuesOf(productOf(id));
     },
-    byMapped: (kind, value) =>
-      (mappingIndex(kind).byValue.get(identifierKey(value)) ?? []).map((id) => get(id)).filter((identity): identity is AppIdentity => identity !== undefined),
+    byMapped: (kind, value, options = {}) => {
+      const identities = (mappingIndex(kind).byValue.get(identifierKey(value)) ?? []).filter(included(options)).map((entry) => get(entry.id));
+      return [...new Set(identities)].filter((identity): identity is AppIdentity => identity !== undefined);
+    },
     resolve: (evidence) => {
       let best: AppResolution | null = null;
       for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveUrl(evidence), resolveExe(evidence)]) {

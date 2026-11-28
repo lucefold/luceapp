@@ -4,12 +4,12 @@ import { APP_IDS } from "./ids.ts";
 import { IOS } from "./ios.ts";
 import { MACOS } from "./macos.ts";
 import { STEAM } from "./steam.ts";
-import { URLS } from "./url.ts";
+import { URL } from "./url.ts";
 import { WINDOWS_APP } from "./windows-app.ts";
 import { WINDOWS_EXE } from "./windows-exe.ts";
 import { WINGET } from "./winget.ts";
 
-export { ANDROID, APP_IDS, IOS, MACOS, STEAM, URLS, WINDOWS_APP, WINDOWS_EXE, WINGET };
+export { ANDROID, APP_IDS, IOS, MACOS, STEAM, URL, WINDOWS_APP, WINDOWS_EXE, WINGET };
 
 /**
  * The whole bundled dataset: the registry and every source. Consumers that
@@ -19,5 +19,5 @@ export { ANDROID, APP_IDS, IOS, MACOS, STEAM, URLS, WINDOWS_APP, WINDOWS_EXE, WI
  */
 export const APP_IDENTITY_DATASET: AppIdentityDataset = {
   ids: APP_IDS,
-  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, steam: STEAM, url: URLS, android: ANDROID, ios: IOS, macos: MACOS, winget: WINGET }
+  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, steam: STEAM, url: URL, android: ANDROID, ios: IOS, macos: MACOS, winget: WINGET }
 };

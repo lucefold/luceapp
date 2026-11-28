@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readPeVersionInfo, withProgramVersion, type RandomAccessFile } from "../src/windows/index.ts";
+import { peVersionStrings, readPeVersionInfo, withProgramVersion, type RandomAccessFile } from "../src/windows/index.ts";
 
 const utf16z = (value: string) => new Uint8Array(Buffer.from(`${value}\0`, "utf16le"));
 const pad4 = (bytes: Uint8Array) => {
@@ -119,7 +119,19 @@ describe("readPeVersionInfo", () => {
   });
 });
 
+describe("peVersionStrings", () => {
+  it("picks the strings app evidence carries", () => {
+    expect(peVersionStrings({ companyName: "Vendor", productName: "App", fileDescription: "App", originalFilename: "app.exe", fileVersion: "1.0" })).toEqual({
+      companyName: "Vendor",
+      productName: "App",
+      originalFilename: "app.exe"
+    });
+    expect(peVersionStrings({ fileVersion: "1.0" })).toBeUndefined();
+  });
+});
+
 describe("withProgramVersion", () => {
+
   it("adds the target program's version strings to its evidence", async () => {
     const bytes = peWithVersion(versionResource({ CompanyName: "Riot Games, Inc.", ProductName: "Riot Client", OriginalFilename: "RiotClientServices.exe" }));
     const opened: string[] = [];

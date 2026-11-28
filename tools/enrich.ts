@@ -20,15 +20,9 @@
  */
 import {
   appIdKey,
-  conditionKey,
   exeNameKey,
-  GENERIC_EXECUTABLES,
-  hasExeCondition,
   identifierKey,
   isAppId,
-  isSteamAppId,
-  mappedValue,
-  PACKAGE_FAMILY_NAME_PATTERN,
   compilePathPattern,
   portablePathPattern,
   steamAppIdOfUrl,
@@ -40,6 +34,9 @@ import {
   type SourceKind,
   type WindowsExeEntry
 } from "../src/index.ts";
+import { conditionKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN } from "../src/keys.ts";
+import { mappedValue } from "../src/model.ts";
+import { GENERIC_EXECUTABLES, hasExeCondition } from "../src/validate.ts";
 import type { AppleApp, AppleClient, DeepSeekClient, SearchHit, SteamApp, SteamClient } from "./services.ts";
 
 export type Confidence = "high" | "medium" | "low";
@@ -108,7 +105,8 @@ export function searchTerm(name: string): string {
   return (name.split("/")[0] ?? name).replace(/\([^)]*\)/g, "").trim();
 }
 
-function entriesOf<Kind extends SourceKind>(dataset: AppIdentityDataset, kind: Kind, id: string): SourceEntries[Kind][] {
+/** The entries of one source that point at `id`. */
+export function entriesOf<Kind extends SourceKind>(dataset: AppIdentityDataset, kind: Kind, id: string): SourceEntries[Kind][] {
   return ((dataset.sources[kind] ?? []) as SourceEntries[Kind][]).filter((entry) => appIdKey(entry.id) === appIdKey(id));
 }
 

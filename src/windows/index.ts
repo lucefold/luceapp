@@ -6,9 +6,9 @@
  * own — callers pass bytes, a random-access source, or what they checked.
  */
 export { isShellLink, parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
-export { fileUrlPath, MAX_INTERNET_SHORTCUT_BYTES, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
-export { readPeVersionInfo, type PeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
-export { expandEnvironmentPath, isShellParsingName, PATH_PLACEHOLDERS, programPathForms, type WindowsEnvironment } from "./paths.ts";
+export { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
+export { peVersionStrings, readPeVersionInfo, type PeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
+export { isShellParsingName, programPathForms, type WindowsEnvironment } from "./paths.ts";
 export {
   classifyEntry,
   classifyItem,

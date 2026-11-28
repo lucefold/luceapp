@@ -17,7 +17,8 @@ export type ItemType = string;
 
 const ITEM_TYPE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*){0,3}$/;
 
-/** True for a well-formed type id (whether or not the vocabulary has it). */
+/** True for a well-formed type id: the grammar only, not whether the
+ *  vocabulary has it (`itemTypeRecord` answers that). */
 export function isItemType(value: string): boolean {
   return ITEM_TYPE_PATTERN.test(value);
 }

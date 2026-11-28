@@ -1,6 +1,18 @@
 import { globSegmentProblem, globSegmentSource } from "./glob.ts";
 import { pathKey, PROGRAM_FILE_PATTERN } from "./keys.ts";
-import { PATH_PLACEHOLDERS } from "./windows/paths.ts";
+
+/** Folders an anchored pattern may start with, as `%Name%` placeholders;
+ *  evidence offers each program path in these forms (`programPathForms`). */
+export const PATH_PLACEHOLDERS = [
+  "ProgramFiles",
+  "ProgramFiles(x86)",
+  "LOCALAPPDATA",
+  "APPDATA",
+  "USERPROFILE",
+  "ProgramData",
+  "SystemRoot",
+  "PUBLIC"
+] as const;
 
 /**
  * Path patterns: how a `windows-exe` entry recognizes a program by where it

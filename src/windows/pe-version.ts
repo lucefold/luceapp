@@ -6,6 +6,8 @@
  * resource directory, and the version block, so a 200 MB program costs a few
  * small reads. Every offset is bounds-checked; malformed files yield null.
  */
+import type { ProgramFacts } from "../catalog.ts";
+import { ByteReader } from "./bytes.ts";
 
 /** Random access to a file's bytes. */
 export interface RandomAccessFile {
@@ -40,29 +42,6 @@ const FIELDS: Readonly<Record<string, keyof PeVersionInfo>> = {
   fileversion: "fileVersion"
 };
 
-class Bytes {
-  readonly bytes: Uint8Array;
-  readonly view: DataView;
-  constructor(bytes: Uint8Array) {
-    this.bytes = bytes;
-    this.view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-  }
-  u16(offset: number): number | null {
-    return offset >= 0 && offset + 2 <= this.bytes.byteLength ? this.view.getUint16(offset, true) : null;
-  }
-  u32(offset: number): number | null {
-    return offset >= 0 && offset + 4 <= this.bytes.byteLength ? this.view.getUint32(offset, true) : null;
-  }
-  /** NUL-terminated UTF-16LE text in [offset, end). */
-  utf16z(offset: number, end: number): { text: string; next: number } {
-    const limit = Math.min(end, this.bytes.byteLength);
-    let cursor = offset;
-    while (cursor + 1 < limit && (this.bytes[cursor] !== 0 || this.bytes[cursor + 1] !== 0)) cursor += 2;
-    const text = new TextDecoder("utf-16le").decode(this.bytes.subarray(offset, Math.max(offset, cursor)));
-    return { text, next: cursor + 2 };
-  }
-}
-
 interface Section {
   virtualAddress: number;
   virtualSize: number;
@@ -70,9 +49,9 @@ interface Section {
   rawSize: number;
 }
 
-async function readAt(file: RandomAccessFile, offset: number, length: number): Promise<Bytes | null> {
+async function readAt(file: RandomAccessFile, offset: number, length: number): Promise<ByteReader | null> {
   if (offset < 0 || length <= 0 || offset >= file.size) return null;
-  return new Bytes(await file.read(offset, Math.min(length, file.size - offset)));
+  return new ByteReader(await file.read(offset, Math.min(length, file.size - offset)));
 }
 
 /** Reads the version strings of a PE file; null when it has none. */
@@ -162,19 +141,19 @@ interface VersionBlock {
 
 const align4 = (value: number) => (value + 3) & ~3;
 
-function readBlock(data: Bytes, offset: number, limit: number): VersionBlock | null {
+function readBlock(data: ByteReader, offset: number, limit: number): VersionBlock | null {
   const length = data.u16(offset);
   const valueLength = data.u16(offset + 2);
   const type = data.u16(offset + 4);
   if (length === null || valueLength === null || type === null || length < 6) return null;
   const end = Math.min(offset + length, limit);
-  const { text: key, next } = data.utf16z(offset + 6, end);
-  const valueStart = align4(next);
+  const key = data.utf16z(offset + 6, end - offset - 6) ?? "";
+  const valueStart = align4(offset + 6 + key.length * 2 + 2);
   const valueBytes = type === 1 ? valueLength * 2 : valueLength;
   return { key, valueStart, childrenStart: align4(valueStart + valueBytes), end };
 }
 
-function children(data: Bytes, parent: VersionBlock): VersionBlock[] {
+function children(data: ByteReader, parent: VersionBlock): VersionBlock[] {
   const result: VersionBlock[] = [];
   let cursor = parent.childrenStart;
   for (let guard = 0; guard < 512 && cursor + 6 <= parent.end; guard += 1) {
@@ -187,7 +166,7 @@ function children(data: Bytes, parent: VersionBlock): VersionBlock[] {
 }
 
 /** Parses a `VS_VERSIONINFO` block; prefers the US English string table. */
-function parseVersionBlock(data: Bytes): PeVersionInfo | null {
+function parseVersionBlock(data: ByteReader): PeVersionInfo | null {
   const root = readBlock(data, 0, data.bytes.byteLength);
   if (!root || root.key !== "VS_VERSION_INFO") return null;
   const tables = children(data, root)
@@ -199,8 +178,20 @@ function parseVersionBlock(data: Bytes): PeVersionInfo | null {
   for (const entry of children(data, table)) {
     const field = FIELDS[entry.key.toLowerCase()];
     if (field === undefined) continue;
-    const value = data.utf16z(entry.valueStart, entry.end).text.trim();
+    const value = data.utf16z(entry.valueStart, entry.end - entry.valueStart)?.trim() ?? "";
     if (value.length > 0) info[field] = value;
   }
   return Object.keys(info).length > 0 ? info : null;
+}
+
+/** The version strings app evidence carries (`ProgramFacts["version"]`):
+ *  CompanyName, ProductName, and OriginalFilename; undefined when the
+ *  program has none of them. */
+export function peVersionStrings(info: PeVersionInfo): ProgramFacts["version"] {
+  const version = {
+    ...(info.companyName !== undefined ? { companyName: info.companyName } : {}),
+    ...(info.productName !== undefined ? { productName: info.productName } : {}),
+    ...(info.originalFilename !== undefined ? { originalFilename: info.originalFilename } : {})
+  };
+  return Object.keys(version).length > 0 ? version : undefined;
 }

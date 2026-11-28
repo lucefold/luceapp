@@ -122,15 +122,16 @@ export interface SourceEntries {
 
 export type SourceKind = keyof SourceEntries;
 
-export const SOURCE_KINDS: readonly SourceKind[] = ["windows-exe", "windows-app", "steam", "url", "android", "ios", "macos", "winget"];
-
 /** Sources that recognize what a Windows machine shows. */
-export const RECOGNITION_SOURCES = ["windows-exe", "windows-app", "steam", "url"] as const;
+const RECOGNITION_SOURCES = ["windows-exe", "windows-app", "steam", "url"] as const;
 export type RecognitionSource = (typeof RECOGNITION_SOURCES)[number];
 
 /** Sources that map a product to another platform's or catalog's id. */
 export const MAPPING_SOURCES = ["android", "ios", "macos", "winget"] as const;
 export type MappingSource = (typeof MAPPING_SOURCES)[number];
+
+/** Every source: the recognition sources, then the mapping sources. */
+export const SOURCE_KINDS: readonly SourceKind[] = [...RECOGNITION_SOURCES, ...MAPPING_SOURCES];
 
 /** The registry plus any subset of sources; consumers load what they use. */
 export interface AppIdentityDataset {
@@ -138,16 +139,14 @@ export interface AppIdentityDataset {
   readonly sources: { readonly [Kind in SourceKind]?: readonly SourceEntries[Kind][] };
 }
 
+const MAPPED_VALUE: { readonly [Kind in MappingSource]: (entry: SourceEntries[Kind]) => string } = {
+  android: (entry) => entry.package,
+  ios: (entry) => entry.appStoreId,
+  macos: (entry) => entry.bundleId,
+  winget: (entry) => entry.packageId
+};
+
 /** The value a mapping entry maps the product to. */
-export function mappedValue(kind: MappingSource, entry: SourceEntries[MappingSource]): string {
-  switch (kind) {
-    case "android":
-      return (entry as AndroidEntry).package;
-    case "ios":
-      return (entry as IosEntry).appStoreId;
-    case "macos":
-      return (entry as MacosEntry).bundleId;
-    case "winget":
-      return (entry as WingetEntry).packageId;
-  }
+export function mappedValue<Kind extends MappingSource>(kind: Kind, entry: SourceEntries[Kind]): string {
+  return MAPPED_VALUE[kind](entry);
 }

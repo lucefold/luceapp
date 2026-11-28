@@ -9,29 +9,15 @@
  * (`folder/downloads`, `place/recycle-bin`, `file/image`).
  *
  * The core carries no app data: build a catalog from the registry and the
- * sources you use (`@sapphire/app-identity/data/*`). The item type
+ * sources you use (`@sapphire/app-identity/data/<source>`). The item type
  * vocabulary is part of the protocol and built in. Windows evidence readers
  * and the item classifier live in `@sapphire/app-identity/windows`.
  */
-export { APP_ID_MAX_LENGTH, appIdKey, isAppId, type AppId } from "./id.ts";
+export { appIdKey, isAppId, type AppId } from "./id.ts";
 export { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord, type ItemType, type ItemTypeRecord } from "./item-type.ts";
 export { ITEM_TYPES } from "./data/item-types.ts";
+export { exeNameKey, identifierKey, PROGRAM_FILE_PATTERN, pathKey, steamAppIdOfUrl } from "./keys.ts";
 export {
-  conditionKey,
-  exeNameKey,
-  identifierKey,
-  isSteamAppId,
-  PACKAGE_FAMILY_NAME_PATTERN,
-  packageFamilyOfAumid,
-  PROGRAM_FILE_PATTERN,
-  pathKey,
-  STEAM_APP_ID_PATTERN,
-  steamAppIdOfUrl
-} from "./keys.ts";
-export {
-  MAPPING_SOURCES,
-  mappedValue,
-  RECOGNITION_SOURCES,
   SOURCE_KINDS,
   type AndroidEntry,
   type AppIdentity,
@@ -50,7 +36,7 @@ export {
   type WindowsExeEntry,
   type WingetEntry
 } from "./model.ts";
-export { GENERIC_AUMIDS, GENERIC_EXECUTABLES, hasExeCondition, validateDataset, type ValidateOptions } from "./validate.ts";
+export { validateDataset, type ValidateOptions } from "./validate.ts";
 export { compilePathPattern, pathPatternProblems, portablePathPattern, type PathPattern, type PortablePathPatternOptions } from "./path-pattern.ts";
 export { compileUrlPattern, normalizeUrl, urlPatternProblems, type NormalizedUrl, type UrlPattern } from "./url-pattern.ts";
 export {

@@ -4,13 +4,14 @@ import {
   createAppCatalog,
   exeNameKey,
   isAppId,
-  packageFamilyOfAumid,
   pathKey,
+  SOURCE_KINDS,
   steamAppIdOfUrl,
   validateDataset,
   type AppIdentity,
   type AppIdentityDataset
 } from "../src/index.ts";
+import { packageFamilyOfAumid } from "../src/keys.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 
 const provenance = { origin: "curated", reviewed: "2026-11-27" };
@@ -33,6 +34,11 @@ describe("app ids", () => {
   it("compares case-insensitively", () => {
     expect(appIdKey(" Google.Chrome ")).toBe("google.chrome");
   });
+
+  it("lists the recognition sources, then the mapping sources", () => {
+    expect(SOURCE_KINDS).toEqual(["windows-exe", "windows-app", "steam", "url", "android", "ios", "macos", "winget"]);
+  });
+
 });
 
 describe("keys", () => {
@@ -215,6 +221,8 @@ describe("createAppCatalog", () => {
     expect(catalog.mapped("android", "Os.Calculator")).toEqual([]);
     expect(catalog.mapped("android", "Os.Calculator", { counterparts: true })).toEqual(["com.google.android.calculator"]);
     expect(catalog.byMapped("android", "COM.VENDOR.APP").map((entry) => entry.id)).toEqual(["Vendor.App"]);
+    expect(catalog.byMapped("android", "com.google.android.calculator")).toEqual([]);
+    expect(catalog.byMapped("android", "com.google.android.calculator", { counterparts: true }).map((entry) => entry.id)).toEqual(["Os.Calculator"]);
     expect(catalog.mapped("ios", "Vendor.App")).toEqual([]);
   });
 

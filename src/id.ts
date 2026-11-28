@@ -9,7 +9,7 @@
  */
 export type AppId = string;
 
-export const APP_ID_MAX_LENGTH = 128;
+const APP_ID_MAX_LENGTH = 128;
 
 const APP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9-]*(?:\.[A-Za-z0-9][A-Za-z0-9-]*){1,3}$/;
 

@@ -1,17 +1,7 @@
+import { PATH_PLACEHOLDERS } from "../path-pattern.ts";
+
 /** Process environment variables (`process.env`-shaped). */
 export type WindowsEnvironment = Readonly<Record<string, string | undefined>>;
-
-/** Folders a portable program path may start with, as `%Name%` placeholders. */
-export const PATH_PLACEHOLDERS = [
-  "ProgramFiles",
-  "ProgramFiles(x86)",
-  "LOCALAPPDATA",
-  "APPDATA",
-  "USERPROFILE",
-  "ProgramData",
-  "SystemRoot",
-  "PUBLIC"
-] as const;
 
 /** {4234D49B-0245-4DF3-B780-3893943456E1} — the shell AppsFolder (every
  *  installed app, by AUMID). */

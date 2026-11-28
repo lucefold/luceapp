@@ -10,7 +10,7 @@ export interface InternetShortcutInfo {
 }
 
 /** Upper bound on the bytes worth decoding (real files are a few hundred). */
-export const MAX_INTERNET_SHORTCUT_BYTES = 64 * 1024;
+const MAX_INTERNET_SHORTCUT_BYTES = 64 * 1024;
 
 function decode(bytes: Uint8Array): string {
   if (bytes[0] === 0xff && bytes[1] === 0xfe) return new TextDecoder("utf-16le").decode(bytes.subarray(2));

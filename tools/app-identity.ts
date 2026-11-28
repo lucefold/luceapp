@@ -4,9 +4,7 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import {
-  appIdKey,
   createAppCatalog,
-  GENERIC_EXECUTABLES,
   SOURCE_KINDS,
   validateDataset,
   type AppCatalog,
@@ -14,6 +12,7 @@ import {
   type AppResolution,
   type ItemType
 } from "../src/index.ts";
+import { GENERIC_EXECUTABLES } from "../src/validate.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
   classifyEntry,
@@ -25,6 +24,7 @@ import {
 } from "../src/windows/index.ts";
 import {
   acceptProposals,
+  entriesOf,
   nameKey,
   programSightings,
   proposeAppleFill,
@@ -270,7 +270,8 @@ export function proposeCandidates(
   return [...candidates.values()].sort((left, right) => left.exe.localeCompare(right.exe));
 }
 
-/** The manifests of Scoop bucket directories (a bucket repository or its bucket/ folder). */
+/** The apps of Scoop bucket directories (a bucket repository or its bucket/
+ *  folder) that have shortcuts. */
 export function readScoopApps(directories: readonly string[]): ScoopApp[] {
   const apps: ScoopApp[] = [];
   for (const directory of directories) {
@@ -293,21 +294,6 @@ export function readScoopApps(directories: readonly string[]): ScoopApp[] {
     }
   }
   return apps;
-}
-
-function readScoopBuckets(directories: readonly string[]): ScoopShortcut[] {
-  const shortcuts: ScoopShortcut[] = [];
-  for (const directory of directories) {
-    const bucket = readdirSync(directory).includes("bucket") ? join(directory, "bucket") : directory;
-    for (const file of readdirSync(bucket).filter((name) => name.endsWith(".json"))) {
-      try {
-        shortcuts.push(...scoopShortcuts(file.slice(0, -5), JSON.parse(readFileSync(join(bucket, file), "utf8")) as unknown));
-      } catch (error) {
-        console.warn(`skipped ${join(bucket, file)}: ${error instanceof Error ? error.message : String(error)}`);
-      }
-    }
-  }
-  return shortcuts;
 }
 
 // ---------------------------------------------------------------------------
@@ -357,9 +343,8 @@ export interface WingetReview {
 
 export function reviewWinget(dataset: AppIdentityDataset, index: WingetIndex): WingetReview[] {
   const reviews: WingetReview[] = [];
-  const of = <T extends { id: string }>(entries: readonly T[] | undefined, id: string) => (entries ?? []).filter((entry) => appIdKey(entry.id) === appIdKey(id));
   for (const record of dataset.ids) {
-    const packages = of(dataset.sources.winget, record.id).map((entry) => entry.packageId);
+    const packages = entriesOf(dataset, "winget", record.id).map((entry) => entry.packageId);
     const listed = new Set(packages.map((id) => id.toLowerCase()));
     const missing = packages.filter((id) => !index.ids.has(id.toLowerCase()));
     const found = new Map<string, Set<string>>();
@@ -371,8 +356,8 @@ export function reviewWinget(dataset: AppIdentityDataset, index: WingetIndex): W
         found.set(id, reasons);
       }
     };
-    for (const entry of of(dataset.sources["windows-app"], record.id)) if (entry.msix) add(index.byFamily(entry.msix.toLowerCase()), `msix:${entry.msix}`);
-    for (const entry of of(dataset.sources["windows-exe"], record.id)) if (entry.exe !== undefined) add(index.byCommand(entry.exe.replace(/\.exe$/, "")), `command:${entry.exe}`);
+    for (const entry of entriesOf(dataset, "windows-app", record.id)) if (entry.msix) add(index.byFamily(entry.msix.toLowerCase()), `msix:${entry.msix}`);
+    for (const entry of entriesOf(dataset, "windows-exe", record.id)) if (entry.exe !== undefined) add(index.byCommand(entry.exe.replace(/\.exe$/, "")), `command:${entry.exe}`);
     add(index.byName(nameKey(record.name)), "name");
     const candidates = [...found.entries()].map(([winget, why]) => ({ winget, why: [...why] })).sort((left, right) => left.winget.localeCompare(right.winget));
     if (missing.length > 0 || candidates.length > 0) reviews.push({ id: record.id, missing, candidates });
@@ -611,7 +596,9 @@ async function main(): Promise<number> {
     if (args.scoop.length === 0 || args.appfilter.length === 0) throw new Error("candidates needs --scoop <bucket-dir>... and --appfilter <file>...");
     const known = new Set((APP_IDENTITY_DATASET.sources["windows-exe"] ?? []).flatMap((entry) => (entry.exe !== undefined ? [entry.exe] : [])));
     const items = args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")));
-    const candidates = proposeCandidates(readScoopBuckets(args.scoop), items, known);
+    const shortcuts = readScoopApps(args.scoop).flatMap(({ app, shortcuts }) => shortcuts.map((shortcut) => ({ app, ...shortcut })));
+    const candidates = proposeCandidates(shortcuts, items, known);
+
     writeReview(candidates, args.out, candidates.length, "candidate(s)");
     return 0;
   }
