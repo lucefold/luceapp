@@ -16,11 +16,20 @@ and consumers of the built `dist` need nothing.
 
 | Entry | Owns |
 | --- | --- |
-| `@sapphire/app-identity` | `isAppId`, key normalizers, the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`); no data |
-| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url`, `android`, `ios`, `macos`, `winget` |
+| `@sapphire/app-identity` | the protocol: `isAppId`, `appIdKey`, the keys consumers compare by (`exeNameKey`, `identifierKey`, `pathKey`, `steamAppIdOfUrl`, `PROGRAM_FILE_PATTERN`), the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`), and the item type vocabulary (`ITEM_TYPES`, `itemTypeRecord`, `itemTypeLineage`, `itemTypeOfExtension`, `isItemType`); no app data |
+| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url` (`URL`), `android`, `ios`, `macos`, `winget` |
 | `@sapphire/app-identity/data` | `APP_IDENTITY_DATASET`, every part at once |
-| `@sapphire/app-identity/windows` | byte readers: `.lnk` (`parseShellLink`), `.url` (`parseInternetShortcut`), PE version resource (`readPeVersionInfo`); `programPathForms`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `withProgramVersion` |
+| `@sapphire/app-identity/windows` | byte readers: `.lnk` (`isShellLink`, `parseShellLink`), `.url` (`parseInternetShortcut`, `fileUrlPath`), PE version resource (`readPeVersionInfo`, `peVersionStrings`); `programPathForms`, `isShellParsingName`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `programVersionTarget`, `withProgramVersion`; the classifier `classifyEntry`, `classifyItem`, `itemTypeOfPath`, `itemTypeOfShellLocation`, `knownFolderPaths` |
 | `@sapphire/app-identity/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
+
+Helpers only the maintenance tools need (`GENERIC_EXECUTABLES`,
+`hasExeCondition`, `conditionKey`, `mappedValue`, …) are not exported; the
+tools import the modules directly.
+
+The `exports` map resolves the custom `source` condition and `development`
+to `src/*.ts` (workspace consumers compile the source: Sapphire's Vite and
+Vitest configs add `source`, and Vitest projects without it resolve through
+`development`); everything else gets the built `dist`, which `prepack` builds.
 
 Readers take bytes or a `RandomAccessFile` and never touch the file system
 themselves, so callers own size limits, timeouts, caching, and process
@@ -45,12 +54,18 @@ evidence, not a change of subject.
    its `arguments` for `args` conditions, and environment variables in its
    target (`%comspec%`) are expanded before the file name is taken.
    `file:` URLs become program evidence; other URLs stay in `urls`.
-3. **Path forms**: each program path is offered expanded and with its longest
-   known folder collapsed to a placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`,
-   …), so entries key portable paths.
-4. **Version strings** (`withProgramVersion`, `programVersionTarget`): the
-   target program's PE CompanyName, ProductName, and OriginalFilename — none
-   for an item reached through a launcher, whose target would be the launcher.
+3. **Path forms**: each program path is offered expanded and once per known
+   folder it lies in, collapsed to that placeholder, longest folder first
+   (`%LOCALAPPDATA%\X\x.exe`, `%USERPROFILE%\AppData\Local\X\x.exe`), so a
+   pattern anchored at any placeholder matches. A shortcut target that is only
+   a RelativePath is resolved against the shortcut's folder first, and
+   `exeNames` only ever hold program file names (a shortcut to a document or
+   a folder has none).
+4. **Version strings** (`withProgramVersion`, `programVersionTarget`,
+   `peVersionStrings`): the target program's PE CompanyName, ProductName, and
+   OriginalFilename, read from an absolute `.exe` target reached directly or
+   opened by `explorer.exe <program>` — none for an item reached through
+   another launcher, whose target would be the launcher.
 5. **Resolve** over the loaded recognition sources, in parallel:
    `windows-app` (exact AUMID, or the package family of a packaged AUMID —
    strong), `steam` (the app id of a `steam://rungameid|run|launch/<appId>`
@@ -60,7 +75,9 @@ evidence, not a change of subject.
    `windows-exe` (path patterns and the file name, else the
    OriginalFilename; the candidate with the most matched conditions wins —
    none weak, one medium, two or more strong — so a conditioned name can beat
-   a bare path). The strongest match wins; tie order in the README.
+   a bare path; a path pattern counts as a condition unless its program
+   segment is only a wildcard). The strongest match wins; tie order in the
+   README.
 
 The `.lnk` reader is a bounds-checked [MS-SHLLINK] byte parser (LinkInfo,
 string data, ID-list long names, property-store AUMID), not `IShellLinkW`
@@ -80,9 +97,12 @@ Everything is data only (CC0); every registry entry and source entry has an
 `origin` and a `reviewed` date, and nothing enters unverified. `node
 tools/app-identity.ts check` (and the package test) enforces the invariants:
 
-- **Registry**: one identity per product; ids follow the README. `variantOf`
-  only for a channel or edition the user sees as a distinct program; every
-  source entry points at a registered id (not an alias).
+- **Registry**: one identity per product; ids follow the README (casing
+  included: winget's spelling for a reused winget id, a code-host handle as
+  written, else PascalCase). `variantOf` only for a channel or edition the
+  user sees as a distinct program, naming a registered id (not an alias);
+  every source entry points at a registered id (not an alias); review dates
+  are real calendar dates.
 - **`windows-exe`** (the primary source): exactly one of `exe` (lowercase
   file name) and `path` (a path pattern, README); a name in
   `GENERIC_EXECUTABLES` (shared updaters and installers, generic names,
@@ -94,16 +114,25 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   script or batch file name (`spyder-script.py`, `vcvarsall.bat`), a product
   folder (`k-lite codec pack`), a switch (`/res`), or a WSL command
   (`-- tilix`), never a user's own path. `"args": ""` claims the host
-  launched with no arguments (`cmd.exe` → Command Prompt). `company` / `product` are distinctive fragments of the
-  PE strings (`Riot Games`, not `Inc.`). Prefer a path when the name is
+  launched with no arguments (`cmd.exe` → Command Prompt). `company` /
+  `product` are distinctive fragments of the PE strings (`Rockstar Games`,
+  not `Inc.`; `Claude Code`), taken from a real program or the product's own
+  version resource source — never guessed. Prefer a path when the name is
   generic and the install folder names the product (`英雄联盟\WeGameLauncher\
-  launcher.exe`, `baidu\infoflow\iLauncher.exe`): start from
-  `portablePathPattern` of a real install, keep one or two named folders, and
-  use `*` for version folders. Anchor a path at `%Folder%` only when the
-  product always installs there. Add a condition
-  when a name is short or common — the winget index shows how often names
-  repeat: `claude.exe` (also Claude Code CLI), `kimi.exe` (Kimi CLI),
-  `chrome.exe` (Dichromate), `arc.exe`, `calc.exe`, `cemu.exe`.
+  launcher.exe`, `baidu\infoflow\iLauncher.exe`, `Nilesoft Shell\shell.exe`):
+  start from `portablePathPattern` of a real install, an installer's default
+  folder, or a Scoop manifest's layout, keep one or two named folders, and
+  use `*` for version folders and versioned names (`bin\gimp-*.exe`). Anchor
+  a path at `%Folder%` only when the product always installs there
+  (`%SystemRoot%\System32\calc.exe`). A short or common name needs a
+  condition or a path even when it is not in `GENERIC_EXECUTABLES` — the
+  winget index and Scoop show how often names repeat: `claude.exe` is the
+  desktop app by its Squirrel folder and Claude Code by ProductName,
+  `chrome.exe` is Chrome by its install folder or ProductName (Dichromate
+  ships one too), `calc.exe` by `System32`, `cemu.exe` by ProductName
+  `Cemu` (the TI emulator CEmu has none). A name with no verifiable
+  condition stays out (`kimi.exe`: the Kimi CLIs; `arc.exe`: an archiver;
+  Arc itself is recognized by its package family).
 - **`windows-app`**: exactly one of `aumid` and `msix`. A packaged AUMID goes
   in as its package family name. `aumid` holds only stable Win32 AUMIDs: no
   installed version (`Zotero.Zotero.6.0.36`, `Mathworks.MATLAB.MATLAB.R2025b`),
@@ -120,8 +149,9 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   platform's stable app id, not a per-install value (Epic: the third,
   `appName` part of `apps/<namespace>:<catalogItem>:<appName>`, with `*` for
   the other two; Ubisoft: `uplay://launch/<gameId>`). A web address names
-  the product's own site or web app at the narrowest path that is still
-  the product (`https://music.youtube.com`, not `https://google.com`); never
+  the product's own site or web app at the narrowest host and path that is
+  still the product (`https://store.steampowered.com`, not
+  `https://*.steampowered.com`, which takes in the help site); never
   a support, download, donation, or documentation page — those are links
   about a product, not the product. Steam launch URLs belong in `steam`.
 - **Mapping sources** (`android`, `ios`, `macos`, `winget`): the product's own
@@ -165,6 +195,11 @@ SQLite schema v1 read through `node:sqlite`).
 
 Windows desktop recognition comes first; App Store ids are secondary.
 
+Nothing that names a person leaves the machine or enters the CC0 dataset:
+the prompt carries a sighting's install paths only as `%Folder%` placeholder
+forms or portable patterns, and `portablePathPattern` drops the profile
+folder under `Users`.
+
 `tools/enrich.ts` uses DeepSeek (`DEEPSEEK_API_KEY`) to decide, never to
 supply. A program sighting is an unresolved program from a `scan` (with its
 PE version strings; a generic executable name only with a CompanyName or an
@@ -176,8 +211,11 @@ the sighting's own executables, the winget index (by command and name),
 Google Play detail URLs in DeepSeek web-search hits (Play itself is not
 fetched), and with `--apple` Apple's iTunes Search API (US store, then the
 Chinese store) — and asks the model which candidates are the same product by
-the same vendor. Sightings run six at a time; Apple stays serialized at its
-~20 requests a minute. Each proposal records its failed gates:
+the same vendor. Sightings run six at a time (`--concurrency`); DeepSeek
+requests are spaced by their start and overlap, while Apple stays serialized
+at its ~20 requests a minute. `--limit` and `--concurrency` take positive
+whole numbers. Each proposal records its failed gates:
+
 
 - every executable must come from the sighting, and every Android package,
   App Store id, Mac app, and winget id from the candidates (an invented
@@ -289,6 +327,15 @@ rejections in the file (`failed`), so `accept` keeps them out.
   Tilix, Edge). The plain Command Prompt followed with the empty `args`
   condition (`cmd.exe` launched without arguments). Still out: the Ubuntu
   installer.
+- 2026-11-28, review round: short, shared, and versioned names got verified
+  conditions or install paths (`chrome.exe`, `claude.exe`, `calc.exe`,
+  `cemu.exe`, `mc.exe`, `shell.exe`, `configure.exe`, `gg.exe`, `pd.exe`,
+  `wp.exe`, `hm.exe`, `start_windows.exe`, `gimp-3.2.exe`,
+  `pcmeterv0.4.exe`); Claude Code joined as `Anthropic.ClaudeCode`; `kimi.exe`
+  and `arc.exe` left (no condition could be verified);
+  `Crytek.HuntShowdown1896` became `Crytek.HuntShowdown` (old id an alias).
+  The desktop scan kept every identity and type (103 / 115); Tuba Toolbox's
+  partial-wildcard path rose from weak to medium.
 
 ## Real-machine coverage
 

@@ -1,6 +1,6 @@
 /**
  * App ids: `Publisher.Product`, optionally a third or fourth segment
- * (`Google.Chrome`, `Google.Chrome.Canary`). Segments are ASCII letters,
+ * (`Google.Chrome`, `TeamViewer.TeamViewer.QuickSupport`). Segments are ASCII letters,
  * digits, and `-`, starting with a letter or digit. Ids compare
  * case-insensitively; the canonical spelling is kept for display.
  *

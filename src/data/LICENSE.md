@@ -1,7 +1,8 @@
 # Dataset license
 
-The app identity data in this directory (`ids.json` and `sources/*.json`) is dedicated to
-the public domain under the Creative Commons CC0 1.0 Universal Public Domain
+The data in this directory — the app identity registry and sources (`ids.json`,
+`sources/*.json`) and the item type vocabulary (`item-types.json`) — is
+dedicated to the public domain under the Creative Commons CC0 1.0 Universal Public Domain
 Dedication: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>.
 
 To the extent possible under law, the contributors have waived all copyright
@@ -11,8 +12,10 @@ permission.
 
 The data holds identifiers (program file names, install path patterns,
 launch argument fragments, AppUserModelIDs, package family names, Steam app
-ids, URL patterns, Android packages, store ids, winget ids) and product
-names. Third-party sources consulted while
+ids, URL patterns, Android packages, store ids, winget ids), product
+names, and item types with the standard identifiers that recognize them
+(file extensions, Windows KNOWNFOLDERIDs, shell CLSIDs and canonical names,
+freedesktop icon names). Third-party sources consulted while
 building them (winget-pkgs manifests, Scoop manifests, icon-pack appfilters,
 store listings, web search) were inputs only; no third-party dataset is
 redistributed here.

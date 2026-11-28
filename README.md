@@ -18,9 +18,9 @@ loads the ones it uses, and each entry records where it came from.
 
 ## Ids
 
-`Publisher.Product`, optionally a third or fourth segment (`Google.Chrome.Canary`);
-ASCII letters, digits, and `-` per segment, at most 128 characters, compared
-case-insensitively.
+`Publisher.Product`, optionally a third or fourth segment
+(`TeamViewer.TeamViewer.QuickSupport`); ASCII letters, digits, and `-` per
+segment, at most 128 characters, compared case-insensitively.
 
 - Publisher is the brand owner (the company or the project), not a
   distributor or packager (`Tencent.WeChat`, `Kong.Insomnia`).
@@ -30,8 +30,14 @@ case-insensitively.
   not (`Microsoft.VisualStudio.2022.Community` → `Microsoft.VisualStudio`,
   `Telegram.TelegramDesktop` → `Telegram.Telegram`). The `winget` source
   records winget ids either way.
-- Versions never appear in an id. A published id is never reused; a renamed
-  product keeps its former id in `aliases`.
+- Casing never tells two ids apart; the canonical spelling is the source's.
+  A reused winget id keeps winget's casing (`voidtools.Everything`,
+  `flux.flux`), and a project known by its code-host handle keeps the
+  handle as written (`qarmin.czkawka`, `gulbanana.gg`); any other id writes
+  each segment in PascalCase (`TeamCherry.HollowKnight`).
+- Versions and release years never appear in an id (`Crytek.HuntShowdown`
+  for *Hunt: Showdown 1896*). A published id is never reused; a renamed
+  product keeps its former id in `aliases` (`Crytek.HuntShowdown1896`).
 - Granularity is the product. A channel or edition gets its own id only when
   users see it as a distinct program, and names its product in `variantOf`;
   consumers fall back from a variant to its product.
@@ -48,7 +54,7 @@ vendor domain; Wikidata is a cross-reference hub, not a matching scheme.
 `src/data/ids.json` is the registry:
 
 ```json
-{ "id": "Tencent.WeChat", "name": "WeChat", "origin": "curated", "reviewed": "2026-11-24" }
+{ "id": "Crytek.HuntShowdown", "name": "Hunt: Showdown", "aliases": ["Crytek.HuntShowdown1896"], "origin": "steam-deepseek", "reviewed": "2026-11-28" }
 ```
 
 `src/data/sources/<source>.json` hold the entries, each pointing at an id
@@ -72,9 +78,9 @@ equivalent (a phone's own calculator for Windows Calculator), left out of
 ### `windows-exe` entries
 
 ```json
-{ "id": "Tencent.WeChat", "exe": "weixin.exe", "origin": "curated", "reviewed": "2026-11-24" }
-{ "id": "Riot.Client", "exe": "launcher.exe", "company": "Riot Games", "origin": "scan-deepseek", "reviewed": "2026-11-28" }
-{ "id": "Tencent.LeagueOfLegends", "path": "英雄联盟\\WeGameLauncher\\launcher.exe", "origin": "curated", "reviewed": "2026-11-29" }
+{ "id": "Tencent.WeChat", "exe": "weixin.exe", "origin": "curated", "reviewed": "2026-11-28" }
+{ "id": "Anthropic.ClaudeCode", "exe": "claude.exe", "product": "Claude Code", "origin": "curated", "reviewed": "2026-11-28" }
+{ "id": "RiotGames.LeagueOfLegends", "path": "英雄联盟\\WeGameLauncher\\launcher.exe", "origin": "curated", "reviewed": "2026-11-28" }
 ```
 
 An entry recognizes a program in one of two ways, then every named
@@ -88,10 +94,10 @@ condition must hold:
   and under any install root (`英雄联盟\WeGameLauncher\launcher.exe` matches
   `D:\WeGameApps\英雄联盟\WeGameLauncher\launcher.exe`); one that starts with
   a drive or a `%Folder%` placeholder (`%ProgramFiles%`, `%LOCALAPPDATA%`, …)
-  matches the whole path. `*` matches within one folder name (a version
-  folder: `XiaomiPCManager\*\XiaomiPcManager.exe`), and a whole `**` segment
-  matches any number of folders. Matching is case-insensitive and stops at
-  folder boundaries.
+  matches the whole path. `*` matches within one folder or file name (a
+  version folder, `AnthropicClaude\app-*\claude.exe`; a versioned program,
+  `bin\gimp-*.exe`), and a whole `**` segment matches any number of folders.
+  Matching is case-insensitive and stops at folder boundaries.
 
 `company` / `product` are text the PE CompanyName / ProductName contains
 (case-insensitive); `args` is text the launch arguments contain
@@ -102,36 +108,41 @@ it runs: `{ "exe": "pythonw.exe", "args": "spyder-script.py" }`,
 requires that the item passes no arguments (`cmd.exe` alone is Command
 Prompt). A path match counts as a condition, and more matched
 conditions mean a stronger match (none: weak, one: medium, two or more:
-strong). A pattern whose program segment is a wildcard covers a whole install
-folder (`Windows Kits\10\**\*.exe`): it adds no condition, and an exact
-program name wins a tie with it, so a product inside the folder (`windbg.exe`)
-keeps its own identity. A generic name (`launcher.exe`, `update.exe`, `electron.exe`, …) is
-allowed only with a condition or as a path, and two products may share a name
-when their conditions or paths differ. `portablePathPattern(path)` turns a
-real program path into a pattern that survives other drives and install roots
-(it stops at `Program Files`, `AppData`, and user folders and turns version
-folders into `*`); `pathPatternProblems` and `compilePathPattern` check and
-match patterns.
+strong); a program segment with a wildcard inside a name
+(`图吧工具箱*\图吧工具箱*.exe`) still names the program and counts like an
+exact name. A pattern whose program segment is only a wildcard (`*.exe`)
+covers a whole install folder (`Windows Kits\10\**\*.exe`): it adds no
+condition, and a program name wins a tie with it, so a product inside the
+folder (`windbg.exe`) keeps its own identity. A generic name
+(`launcher.exe`, `update.exe`, `electron.exe`, `shell.exe`, …) is allowed
+only with a condition or as a path, and two products may share a name when
+their conditions or paths differ. `portablePathPattern(path)` turns a real
+program path into a pattern that survives other drives and install roots (it
+stops at `Program Files`, `AppData`, user folders, and the user profile under
+`Users`, whose name never enters a pattern, and turns version folders into
+`*`); `pathPatternProblems` and `compilePathPattern` check and match
+patterns.
 
 ### `url` entries
 
 ```json
-{ "id": "Ubisoft.Connect", "url": "uplay://launch", "origin": "curated", "reviewed": "2026-11-28" }
-{ "id": "Google.YouTubeMusic", "url": "https://music.youtube.com", "origin": "curated", "reviewed": "2026-11-28" }
+{ "id": "Snapbreak.DoorsParadox", "url": "com.epicgames.launcher://apps/*:*:91e82f342ebf42309703e9ba363daedf", "origin": "curated", "reviewed": "2026-11-28" }
+{ "id": "Bilibili.Bilibili", "url": "https://bilibili.com", "origin": "curated", "reviewed": "2026-11-28" }
 ```
 
 A pattern is `scheme://host/segment/…`. Scheme and host compare
 case-insensitively, `http` equals `https`, and a leading `www.`, user info,
 ports, the query, and the fragment are ignored. The host is literal or `*.`
 plus a domain of two or more labels (every subdomain and the domain itself).
-Path segments are percent-decoded and match the URL's first segments (a
-prefix), with `*` inside a segment and a whole `**` segment for any number of
-segments, so `com.epicgames.launcher://apps/*:*:<appName>` matches Epic's
-launch shortcuts for one game. The most specific matching pattern wins; a
-launcher URI is a strong match, a web address medium (a site, not an
-installed program). Steam launch URLs belong in `steam`, and `file:` URLs
-are programs (`windows-exe`). `urlPatternProblems`, `compileUrlPattern`, and
-`normalizeUrl` check and match patterns.
+Path segments are percent-decoded, compare case-insensitively, and match the
+URL's first segments (a prefix), with `*` inside a segment and a whole `**`
+segment for any number of segments, so
+`com.epicgames.launcher://apps/*:*:<appName>` matches Epic's launch
+shortcuts for one game. The most specific matching pattern wins; a launcher
+URI is a strong match, a web address (`http`, `https`, `ftp`) medium (a site,
+not an installed program). Steam launch URLs belong in `steam`, and `file:`
+URLs are programs (`windows-exe`). `urlPatternProblems`, `compileUrlPattern`,
+and `normalizeUrl` check and match patterns.
 
 ## Resolution: one item, one identity
 
@@ -160,13 +171,15 @@ shortcut, not the file it points at.
 ## Item types
 
 Most of a desktop is not a product: folders, Downloads, the Recycle Bin, a
-drive, documents, pictures, a web link. Every item also gets exactly one
-**type** from a closed vocabulary (`src/data/item-types.json`), so a consumer
-— an icon pack, a launcher, a file grouping — can address all of it:
+drive, documents, pictures, a web link. Every item whose target is known gets
+exactly one **type** from a closed vocabulary (`src/data/item-types.json`),
+so a consumer — an icon pack, a launcher, a file grouping — can address all
+of it. The classifiers return null only when there is nothing to type: a
+shortcut that could not be read, or evidence that names nothing it opens.
 
 | Type | What | Recognized by |
 | --- | --- | --- |
-| `program` | software: a program file (`.exe`, `.msc`, `.cpl`), an AUMID, a non-web URI (`steam://…`, `ms-settings:`) | the evidence above |
+| `program` | software: a program file (`.exe`, `.msc`, `.cpl`), an AUMID or AppsFolder item (`shell:AppsFolder\<AUMID>`), a non-web URI (`steam://…`, `ms-settings:`) | the evidence above |
 | `web` | a web address (`http`, `https`, `ftp`) | the URL |
 | `place`, `place/computer`, `place/recycle-bin`, `place/network`, `place/control-panel`, `place/libraries`, `place/quick-access` | a shell location with no file-system path | shell CLSID (shortcut ID list, `::{…}`), `shell:` canonical name |
 | `drive`, `drive/system`, `drive/network` | a volume root, the Windows drive, a `\\server\share` root | the path |
@@ -190,14 +203,15 @@ drive, documents, pictures, a web link. Every item also gets exactly one
 
 ```ts
 import { ITEM_TYPES, itemTypeLineage } from "@sapphire/app-identity";
-import { classifyEntry, classifyItem, itemTypeOfShellLocation, knownFolderPaths } from "@sapphire/app-identity/windows";
+import { classifyEntry, classifyItem, itemTypeOfShellLocation, readItemEvidence } from "@sapphire/app-identity/windows";
 
 // One desktop entry: a shortcut by what it opens, anything else by itself.
 await classifyEntry(path, await readItemEvidence(path, readFile, process.env), { environment: process.env, isDirectory });
-// → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null
-classifyItem(evidence, { environment: process.env });                     // the same from evidence alone (no directory check)
-itemTypeOfShellLocation("::{645FF040-5081-101B-9F08-00AA002F954E}");     // → "place/recycle-bin"
-itemTypeLineage("folder/downloads");                                     // → ["folder/downloads", "folder"]
+// → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null for an unreadable shortcut
+classifyItem({ urls: ["https://bilibili.com"] }, { environment: process.env });  // → "web" (from evidence alone, no directory check)
+itemTypeOfShellLocation("::{645FF040-5081-101B-9F08-00AA002F954E}");             // → "place/recycle-bin"
+itemTypeOfShellLocation("shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"); // → "program"
+itemTypeLineage("folder/downloads");                                             // → ["folder/downloads", "folder"]
 ```
 
 Shell locations without a file-system path are Shell parsing names
@@ -207,7 +221,8 @@ item — and `itemTypeOfShellLocation` (which `itemTypeOfPath` uses) names them
 by their last `::{CLSID}` segment or `shell:` name, and something inside a
 `shell:` folder by its own name (`shell:Downloads\a.pdf` is a document); a
 location the vocabulary has no name for, including an unlisted `shell:` name,
-is `place`. `ITEM_TYPES` is the whole vocabulary. `knownFolderPaths(environment, resolve)` builds
+is `place`; an app inside AppsFolder is a `program`. `ITEM_TYPES` (root entry
+only) is the whole vocabulary. `knownFolderPaths(environment, resolve)` builds
 the machine's known folder paths once: `resolve` maps a KNOWNFOLDERID to its
 real path (`SHGetKnownFolderPath`, Electron `app.getPath`) in hosts that can
 ask Windows, on top of every type's default paths
@@ -225,33 +240,45 @@ import { createAppCatalog } from "@sapphire/app-identity";
 import { APP_IDS } from "@sapphire/app-identity/data/ids";
 import { WINDOWS_EXE } from "@sapphire/app-identity/data/windows-exe";
 import { WINDOWS_APP } from "@sapphire/app-identity/data/windows-app";
+import { STEAM } from "@sapphire/app-identity/data/steam";
+import { URL } from "@sapphire/app-identity/data/url";
 import { ANDROID } from "@sapphire/app-identity/data/android";
 
 const catalog = createAppCatalog({
   ids: APP_IDS,
-  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, android: ANDROID }
+  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, steam: STEAM, url: URL, android: ANDROID }
 });
 
 catalog.resolve({ exeNames: ["Weixin.exe"] });
 // → { id: "Tencent.WeChat", source: "windows-exe", rule: "exe", strength: "weak", conditions: [], … }
-catalog.resolve({ exeNames: ["launcher.exe"], version: { companyName: "Riot Games, Inc." } });
-// → { id: "Riot.Client", rule: "exe", strength: "medium", conditions: ["company"], … }
+catalog.resolve({ exeNames: ["claude.exe"], version: { companyName: "Anthropic PBC", productName: "Claude Code" } });
+// → { id: "Anthropic.ClaudeCode", rule: "exe", strength: "medium", conditions: ["product"], … }
 catalog.resolve({ exeNames: ["launcher.exe"], paths: ["D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"] });
-// → { id: "Tencent.LeagueOfLegends", rule: "path", strength: "medium", conditions: ["path"], … }
+// → { id: "RiotGames.LeagueOfLegends", rule: "path", strength: "medium", conditions: ["path"], … }
+catalog.resolve({ exeNames: ["pythonw.exe"], arguments: "C:\\ProgramData\\anaconda3\\Scripts\\spyder-script.py" });
+// → { id: "Spyder.Spyder", rule: "exe", strength: "medium", conditions: ["args"], … }
 catalog.resolve({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] });
 // → { id: "Spotify.Spotify", source: "windows-app", rule: "msix", strength: "strong", … }
-
 catalog.resolve({ urls: ["steam://rungameid/367520"] });
 // → { id: "TeamCherry.HollowKnight", source: "steam", rule: "steam", strength: "strong", … }
+catalog.resolve({ urls: ["https://www.bilibili.com/video/BV1"] });
+// → { id: "Bilibili.Bilibili", source: "url", rule: "url", strength: "medium", key: "https://bilibili.com", … }
 
-catalog.mapped("android", "Microsoft.Edge");          // → ["com.microsoft.emmx", …]
-catalog.byMapped("android", "com.tencent.mm");         // → [WeChat identity]
-catalog.lineage("Google.Chrome.Canary");               // → [Canary, Chrome] when Canary is a variant
+catalog.mapped("android", "Microsoft.Edge");                     // → ["com.microsoft.emmx", "com.microsoft.emmx.dev", …]
+catalog.mapped("android", "Microsoft.Calculator");               // → [] (only counterparts)
+catalog.mapped("android", "Microsoft.Calculator", { counterparts: true }); // → ["com.google.android.calculator", …]
+catalog.byMapped("android", "com.tencent.mm");                   // → [Tencent.WeChat]
+catalog.byMapped("android", "com.google.android.calculator", { counterparts: true }); // → [Microsoft.Calculator]
+catalog.lineage("TeamViewer.TeamViewer.QuickSupport");           // → [QuickSupport, TeamViewer]
+catalog.get("Crytek.HuntShowdown1896");                           // → Crytek.HuntShowdown (by alias)
 ```
 
 `@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
-once. `resolve` picks the strongest match over the loaded recognition
-sources (tie order above); `validateDataset` checks a dataset's invariants.
+once; `@sapphire/app-identity/data/<source>` (`ids`, `windows-exe`,
+`windows-app`, `steam`, `url`, `android`, `ios`, `macos`, `winget`) one part.
+`resolve` picks the strongest match over the loaded recognition sources (tie
+order above); `mapped` and `byMapped` leave counterparts out unless asked;
+`validateDataset` checks a dataset's invariants.
 
 ### Windows evidence
 
@@ -263,9 +290,15 @@ const withVersion = evidence && (await withProgramVersion(evidence, openRandomAc
 const identity = withVersion && catalog.resolve(withVersion);
 ```
 
+A host that caches version strings itself reads them with
+`readPeVersionInfo` for the file `programVersionTarget(evidence)` names and
+turns them into the evidence shape with `peVersionStrings(info)`.
+
 `@sapphire/app-identity/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
-target, arguments, AUMID, the parsing name of a single shell folder target),
-`.url` internet shortcuts, and PE version resources
+target, RelativePath, arguments, AUMID, the parsing name of a single shell
+folder target; `readItemEvidence` resolves a target that is only a
+RelativePath against the shortcut's folder),
+`.url` internet shortcuts (the first `URL=` counts), and PE version resources
 (`readPeVersionInfo` over a random-access source), and unwraps launchers:
 Squirrel `Update.exe --processStart X.exe`, `explorer.exe shell:AppsFolder\<AUMID>`,
 any other `explorer.exe <location>` (the path, Shell parsing name, or URI it
@@ -274,8 +307,10 @@ Chromium-family web-app shortcuts (`--app-id=`), which never resolve to
 their browser, `mmc.exe <console>.msc` (the console first), and Steam game shortcuts (`steam.exe -applaunch <appId>` or a
 `steam://` argument), which carry the game's launch URL instead of Steam.
 Non-file URLs (`.url` files, unwrapped Steam shortcuts) are evidence `urls`,
-and other shortcuts keep their `arguments`. Readers take bytes or a random-access source; callers own file
+and other shortcuts keep their `arguments`; `exeNames` only ever name program
+files. Readers take bytes or a random-access source; callers own file
 access, limits, timeouts, and caching.
+
 
 `@sapphire/app-identity/testing` builds synthetic `.lnk` bytes for tests.
 
