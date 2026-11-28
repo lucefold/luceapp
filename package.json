@@ -4,6 +4,15 @@
   "private": true,
   "description": "SaApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
+  "author": "Prizmlight",
+  "homepage": "https://github.com/prizmlight/saapp#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/prizmlight/saapp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/prizmlight/saapp/issues"
+  },
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

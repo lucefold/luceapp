@@ -15,6 +15,7 @@ loads the ones it uses, and each entry records where it came from.
 - Windows evidence (shortcuts, internet shortcuts, PE version resources) is
   read from bytes — no COM, no native code, no blocking calls.
 - Code: MIT. Dataset (`src/data/`): CC0.
+- Maintained by [Prizmlight](https://github.com/prizmlight) (棱镜折光).
 
 ## Ids
 
