@@ -26,10 +26,11 @@ Helpers only the maintenance tools need (`GENERIC_EXECUTABLES`,
 `hasExeCondition`, `conditionKey`, `mappedValue`, …) are not exported; the
 tools import the modules directly.
 
-The `exports` map resolves the custom `source` condition and `development`
-to `src/*.ts` (workspace consumers compile the source: Sapphire's Vite and
-Vitest configs add `source`, and Vitest projects without it resolve through
-`development`); everything else gets the built `dist`, which `prepack` builds.
+The `exports` map resolves the custom `source` condition to `src/*.ts`
+(workspace consumers compile the source: every Sapphire Vite, Vitest, and
+TypeScript config resolves `source` first); everything else gets the built
+`dist`, which `prepack` builds. There is no `development` condition: a
+consumer without `source` gets `dist`, never the source by accident.
 
 Readers take bytes or a `RandomAccessFile` and never touch the file system
 themselves, so callers own size limits, timeouts, caching, and process

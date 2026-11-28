@@ -10,19 +10,16 @@
   "exports": {
     ".": {
       "source": "./src/index.ts",
-      "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
     "./windows": {
       "source": "./src/windows/index.ts",
-      "development": "./src/windows/index.ts",
       "types": "./dist/windows/index.d.ts",
       "default": "./dist/windows/index.js"
     },
     "./data": {
       "source": "./src/data/index.ts",
-      "development": "./src/data/index.ts",
       "types": "./dist/data/index.d.ts",
       "default": "./dist/data/index.js"
     },
@@ -30,13 +27,11 @@
     "./data/item-types": null,
     "./data/*": {
       "source": "./src/data/*.ts",
-      "development": "./src/data/*.ts",
       "types": "./dist/data/*.d.ts",
       "default": "./dist/data/*.js"
     },
     "./testing": {
       "source": "./src/testing/index.ts",
-      "development": "./src/testing/index.ts",
       "types": "./dist/testing/index.d.ts",
       "default": "./dist/testing/index.js"
     }
