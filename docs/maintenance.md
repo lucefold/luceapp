@@ -193,6 +193,21 @@ The winget index is `Public/index.db` inside
 `https://cdn.winget.microsoft.com/cache/source.msix` (MIT data, ~22 MB,
 SQLite schema v1 read through `node:sqlite`).
 
+## Releasing
+
+`.github/workflows/publish.yml` runs typecheck, lint, tests, and `check` on
+Windows for every push to `main` and every pull request. A version tag also
+publishes: bump `version` in `package.json`, commit, then
+`git tag -a v<version> -m "luceapp <version>"` and `git push origin main v<version>`.
+The job refuses a tag that does not match `package.json`, and publishes with
+npm trusted publishing (OIDC: no npm token in the repository, no 2FA prompt,
+provenance attached). The npm side is configured once on npmjs.com: package
+`luceapp` → Settings → Trusted Publisher → GitHub Actions, organization
+`lucefold`, repository `luceapp`, workflow `publish.yml`, with `npm publish`
+allowed (otherwise a trusted publish lands in the staging area and waits for
+approval on npmjs.com). `publishConfig` pins the npm registry, so a machine
+whose npm installs from a mirror still publishes to npm.
+
 ## Enrichment
 
 Windows desktop recognition comes first; App Store ids are secondary.
