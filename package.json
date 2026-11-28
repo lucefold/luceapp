@@ -1,6 +1,6 @@
 {
   "name": "luceapp",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "LuceApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
   "author": "Lucefold",
