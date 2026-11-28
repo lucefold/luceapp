@@ -4,6 +4,7 @@ import { createAppCatalog, type AppIdentityDataset } from "../src/index.ts";
 import {
   acceptProposals,
   appleProposal,
+  newRecordPrompt,
   newRecordProposal,
   playPackages,
   programSightings,
@@ -151,7 +152,24 @@ const candidates: NewRecordCandidates = {
 };
 const sighting: ProgramSighting = { source: "scan", exes: ["potplayermini64.exe"], titles: ["PotPlayer"], paths: [], companyName: "Kakao", productName: "PotPlayer" };
 
+void test("the new-record prompt carries placeholder or portable install paths, never a user's own", () => {
+  const program: ProgramSighting = {
+    source: "scan",
+    exes: ["app.exe"],
+    titles: ["App"],
+    paths: ["C:\\Users\\alice\\AppData\\Local\\Vendor\\app.exe", "%LOCALAPPDATA%\\Vendor\\app.exe", "D:\\Users\\bob\\Tools\\Vendor\\app.exe"]
+  };
+  const prompt = newRecordPrompt(program, { winget: [], play: [], ios: [], mac: [] });
+  assert.deepEqual((JSON.parse(prompt) as { program: { paths: string[] } }).program.paths, [
+    "%LOCALAPPDATA%\\Vendor\\app.exe",
+    "Vendor\\app.exe",
+    "Tools\\Vendor\\app.exe"
+  ]);
+  assert.doesNotMatch(prompt, /alice|bob/);
+});
+
 void test("new-record proposals carry only candidate identifiers and report every failed gate", () => {
+
   const good = newRecordProposal(sighting, { skip: false, id: "Daum.PotPlayer", name: "PotPlayer", winget: ["Daum.PotPlayer"], confidence: "high" }, candidates, catalog);
   assert.equal(good?.kind, "new");
   assert.equal(good?.origin, "scan-deepseek");

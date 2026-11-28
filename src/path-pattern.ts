@@ -122,12 +122,15 @@ export interface PortablePathPatternOptions {
 /**
  * A suffix pattern for a program path that survives other drives and install
  * roots: the program and up to `depth` named folders above it, stopping at
- * drives, placeholders, and folders that only hold installs (`Program Files`,
- * `AppData`, user folders), with version numbers turned into `*` (a version
- * folder does not count toward `depth`):
+ * drives, placeholders, folders that only hold installs (`Program Files`,
+ * `AppData`, user folders), and a user profile (the folder under `Users`,
+ * which names a person, not the program — patterns go into a public
+ * dataset), with version numbers turned into `*` (a version folder does not
+ * count toward `depth`):
  * `D:\Program Files\MI\XiaomiPCManager\5.3.0.334\XiaomiPcManager.exe` →
  * `MI\XiaomiPCManager\*\XiaomiPcManager.exe`. Null when nothing above the
- * program names it (a program directly in `Program Files` or on the desktop).
+ * program names it (a program directly in `Program Files`, on the desktop, or
+ * in a user profile).
  */
 export function portablePathPattern(path: string, options: PortablePathPatternOptions = {}): string | null {
   const depth = Math.max(1, options.depth ?? 2);
@@ -139,7 +142,7 @@ export function portablePathPattern(path: string, options: PortablePathPatternOp
   for (let index = segments.length - 1; index >= 0 && named < depth; index -= 1) {
     const segment = segments[index] ?? "";
     const key = segment.toLowerCase();
-    if (DRIVE.test(key) || PLACEHOLDER.test(key) || CONTAINER_FOLDERS.has(key)) break;
+    if (DRIVE.test(key) || PLACEHOLDER.test(key) || CONTAINER_FOLDERS.has(key) || segments[index - 1]?.toLowerCase() === "users") break;
     const version = VERSION_SUFFIX.exec(segment);
     const folder = version ? `${version[1] ?? ""}*` : segment;
     folders.unshift(folder);

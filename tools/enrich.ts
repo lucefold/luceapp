@@ -383,10 +383,19 @@ export interface NewRecordCandidates {
   mac: AppleApp[];
 }
 
+/** The install paths a prompt may carry: only their `%Folder%` placeholder
+ *  forms (`%LOCALAPPDATA%\Vendor\app.exe`), else their portable pattern —
+ *  never a raw path, which can name the user (`C:\Users\<name>\…`). */
+export function promptPaths(paths: readonly string[]): string[] {
+  const placeholders = paths.filter((path) => path.startsWith("%"));
+  const portable = paths.filter((path) => !path.startsWith("%")).flatMap((path) => portablePathPattern(path) ?? []);
+  return [...new Set([...placeholders, ...portable])];
+}
+
 export function newRecordPrompt(sighting: ProgramSighting, candidates: NewRecordCandidates): string {
-  const { source: _source, ...program } = sighting;
+  const { source: _source, paths, ...program } = sighting;
   return JSON.stringify({
-    program,
+    program: { ...program, paths: promptPaths(paths) },
     wingetCandidates: candidates.winget,
     googlePlayCandidates: candidates.play,
     ...(candidates.ios.length > 0 ? { iosCandidates: appleCandidateView(candidates.ios) } : {}),
