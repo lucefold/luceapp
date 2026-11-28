@@ -86,7 +86,9 @@ function volumeItem(drive: string): Uint8Array {
   return concat(u16(data.length + 2), data);
 }
 
-/** A root folder item (type 0x1F) naming a shell folder by CLSID (`{…}`). */
+/** A root folder item (type 0x1F) naming a shell folder by CLSID (`{…}`).
+ *  The GUID bytes are built here, not with the parser's `guidBytes`, so a
+ *  byte-order bug in the parser cannot hide behind the same bug in its fixture. */
 function rootFolderItem(clsid: string): Uint8Array {
   const bytes = Uint8Array.from(clsid.replace(/[{}-]/g, "").match(/../g) ?? [], (pair) => Number.parseInt(pair, 16));
   const guid = concat(bytes.slice(0, 4).reverse(), bytes.slice(4, 6).reverse(), bytes.slice(6, 8).reverse(), bytes.slice(8));
