@@ -11695,10 +11695,13 @@
     "reviewed": "2026-11-28"
   },
   {
-    "id": "Crytek.HuntShowdown1896",
-    "name": "Hunt: Showdown 1896",
+    "id": "Crytek.HuntShowdown",
+    "name": "Hunt: Showdown",
     "origin": "steam-deepseek",
-    "reviewed": "2026-11-28"
+    "reviewed": "2026-11-28",
+    "aliases": [
+      "Crytek.HuntShowdown1896"
+    ]
   },
   {
     "id": "BattlestateGames.EscapeFromTarkov",
@@ -12015,6 +12018,12 @@
   {
     "id": "Microsoft.CommandPrompt",
     "name": "Command Prompt",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.ClaudeCode",
+    "name": "Claude Code",
     "origin": "curated",
     "reviewed": "2026-11-28"
   }

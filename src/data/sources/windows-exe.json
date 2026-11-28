@@ -1,7 +1,14 @@
 [
   {
     "id": "Google.Chrome",
+    "path": "Google\\Chrome\\Application\\chrome.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Google.Chrome",
     "exe": "chrome.exe",
+    "product": "Google Chrome",
     "origin": "curated",
     "reviewed": "2026-11-28"
   },
@@ -38,12 +45,6 @@
   {
     "id": "Vivaldi.Vivaldi",
     "exe": "vivaldi.exe",
-    "origin": "curated",
-    "reviewed": "2026-11-28"
-  },
-  {
-    "id": "TheBrowserCompany.Arc",
-    "exe": "arc.exe",
     "origin": "curated",
     "reviewed": "2026-11-28"
   },
@@ -571,13 +572,13 @@
   },
   {
     "id": "Anthropic.Claude",
-    "exe": "claude.exe",
+    "path": "AnthropicClaude\\app-*\\claude.exe",
     "origin": "curated",
     "reviewed": "2026-11-28"
   },
   {
-    "id": "MoonshotAI.Kimi",
-    "exe": "kimi.exe",
+    "id": "Anthropic.Claude",
+    "path": "AnthropicClaude\\Update.exe",
     "origin": "curated",
     "reviewed": "2026-11-28"
   },
@@ -721,9 +722,15 @@
   },
   {
     "id": "Microsoft.Calculator",
-    "exe": "calc.exe",
+    "path": "%SystemRoot%\\System32\\calc.exe",
     "origin": "curated",
-    "reviewed": "2026-11-24"
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Calculator",
+    "path": "%SystemRoot%\\SysWOW64\\calc.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Microsoft.FileExplorer",
@@ -860,8 +867,9 @@
   {
     "id": "Cemu.Cemu",
     "exe": "cemu.exe",
+    "product": "Cemu",
     "origin": "scoop-lawnicons",
-    "reviewed": "2026-11-25"
+    "reviewed": "2026-11-28"
   },
   {
     "id": "Cisco.Webex",
@@ -4981,7 +4989,13 @@
   },
   {
     "id": "gulbanana.gg",
-    "exe": "gg.exe",
+    "path": "gg\\gg.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "gulbanana.gg",
+    "path": "gg\\*\\gg.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -5011,7 +5025,7 @@
   },
   {
     "id": "GIMP.GIMP",
-    "exe": "gimp-3.2.exe",
+    "path": "bin\\gimp-*.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -5485,7 +5499,7 @@
   },
   {
     "id": "Abelhadigital.HostsMan",
-    "exe": "hm.exe",
+    "path": "hostsman\\*\\hm.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -6782,6 +6796,13 @@
   {
     "id": "MidnightCommander.MC",
     "exe": "mc.exe",
+    "product": "GNU Midnight Commander",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MidnightCommander.MC",
+    "path": "Midnight Commander\\mc.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -7423,7 +7444,13 @@
   },
   {
     "id": "Nilesoft.Shell",
-    "exe": "shell.exe",
+    "path": "Nilesoft Shell\\shell.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Nilesoft.Shell",
+    "path": "nilesoft-shell\\*\\shell.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -8035,7 +8062,13 @@
   },
   {
     "id": "AddGadgets.PCMeter",
-    "exe": "pcmeterv0.4.exe",
+    "path": "PCMeterV*\\PCMeterV*.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "AddGadgets.PCMeter",
+    "path": "pcmeter\\*\\PCMeterV*.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -8293,7 +8326,13 @@
   },
   {
     "id": "WarmPlace.PixiTracker",
-    "exe": "start_windows.exe",
+    "path": "pixitracker\\start_windows.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "WarmPlace.PixiTracker",
+    "path": "pixitracker\\*\\start_windows.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -8527,7 +8566,13 @@
   },
   {
     "id": "MillerPuckette.PureData",
-    "exe": "pd.exe",
+    "path": "pd-*\\bin\\pd.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MillerPuckette.PureData",
+    "path": "pure-data\\*\\bin\\pd.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -9367,7 +9412,13 @@
   },
   {
     "id": "SearchDeflector.SearchDeflector",
-    "exe": "configure.exe",
+    "path": "Search Deflector\\configure.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "SearchDeflector.SearchDeflector",
+    "path": "search-deflector\\*\\configure.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -11335,7 +11386,13 @@
   },
   {
     "id": "Francesco149.Weebp",
-    "exe": "wp.exe",
+    "path": "weebp-*\\wp.exe",
+    "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Francesco149.Weebp",
+    "path": "weebp\\*\\wp.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
   },
@@ -12648,6 +12705,13 @@
     "id": "Microsoft.CommandPrompt",
     "exe": "cmd.exe",
     "args": "",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.ClaudeCode",
+    "exe": "claude.exe",
+    "product": "Claude Code",
     "origin": "curated",
     "reviewed": "2026-11-28"
   }

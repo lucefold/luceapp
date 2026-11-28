@@ -7096,5 +7096,11 @@
     "packageId": "Anaconda.Anaconda3",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.ClaudeCode",
+    "packageId": "Anthropic.ClaudeCode",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
   }
 ]

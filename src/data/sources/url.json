@@ -25,7 +25,7 @@
   },
   {
     "id": "Valve.Steam",
-    "url": "https://*.steampowered.com",
+    "url": "https://store.steampowered.com",
     "origin": "curated",
     "reviewed": "2026-11-28"
   },
