@@ -1,6 +1,6 @@
 # Dataset license
 
-The data in this directory — the app identity registry and sources (`ids.json`,
+The data in this directory — the SaApp registry and sources (`ids.json`,
 `sources/*.json`) and the item type vocabulary (`item-types.json`) — is
 dedicated to the public domain under the Creative Commons CC0 1.0 Universal Public Domain
 Dedication: <https://creativecommons.org/publicdomain/zero/1.0/legalcode>.

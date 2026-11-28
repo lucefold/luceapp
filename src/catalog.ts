@@ -52,7 +52,7 @@ export interface ProgramFacts {
  * the second layer of that item's evidence: a shortcut to `pythonw.exe`
  * that runs Spyder is Spyder, not Python. Evidence of two items is never
  * merged; each resolves on its own. The collectors in
- * `@sapphire/app-identity/windows` produce it from shortcuts, internet
+ * `saapp/windows` produce it from shortcuts, internet
  * shortcuts, program paths, and PE version resources.
  */
 export interface AppEvidence extends ItemFacts, ProgramFacts {}

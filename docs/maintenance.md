@@ -16,11 +16,11 @@ and consumers of the built `dist` need nothing.
 
 | Entry | Owns |
 | --- | --- |
-| `@sapphire/app-identity` | the protocol: `isAppId`, `appIdKey`, the keys consumers compare by (`exeNameKey`, `identifierKey`, `pathKey`, `steamAppIdOfUrl`, `PROGRAM_FILE_PATTERN`), the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`), and the item type vocabulary (`ITEM_TYPES`, `itemTypeRecord`, `itemTypeLineage`, `itemTypeOfExtension`, `isItemType`); no app data |
-| `@sapphire/app-identity/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url` (`URL`), `android`, `ios`, `macos`, `winget` |
-| `@sapphire/app-identity/data` | `APP_IDENTITY_DATASET`, every part at once |
-| `@sapphire/app-identity/windows` | byte readers: `.lnk` (`isShellLink`, `parseShellLink`), `.url` (`parseInternetShortcut`, `fileUrlPath`), PE version resource (`readPeVersionInfo`, `peVersionStrings`); `programPathForms`, `isShellParsingName`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `programVersionTarget`, `withProgramVersion`; the classifier `classifyEntry`, `classifyItem`, `itemTypeOfPath`, `itemTypeOfShellLocation`, `knownFolderPaths` |
-| `@sapphire/app-identity/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
+| `saapp` | the protocol: `isAppId`, `appIdKey`, the keys consumers compare by (`exeNameKey`, `identifierKey`, `pathKey`, `steamAppIdOfUrl`, `PROGRAM_FILE_PATTERN`), the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`), and the item type vocabulary (`ITEM_TYPES`, `itemTypeRecord`, `itemTypeLineage`, `itemTypeOfExtension`, `isItemType`); no app data |
+| `saapp/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url` (`URL`), `android`, `ios`, `macos`, `winget` |
+| `saapp/data` | `APP_IDENTITY_DATASET`, every part at once |
+| `saapp/windows` | byte readers: `.lnk` (`isShellLink`, `parseShellLink`), `.url` (`parseInternetShortcut`, `fileUrlPath`), PE version resource (`readPeVersionInfo`, `peVersionStrings`); `programPathForms`, `isShellParsingName`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `programVersionTarget`, `withProgramVersion`; the classifier `classifyEntry`, `classifyItem`, `itemTypeOfPath`, `itemTypeOfShellLocation`, `knownFolderPaths` |
+| `saapp/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
 
 Helpers only the maintenance tools need (`GENERIC_EXECUTABLES`,
 `hasExeCondition`, `conditionKey`, `mappedValue`, …) are not exported; the
@@ -96,7 +96,7 @@ read it per item should cache by path and modification time.
 
 Everything is data only (CC0); every registry entry and source entry has an
 `origin` and a `reviewed` date, and nothing enters unverified. `node
-tools/app-identity.ts check` (and the package test) enforces the invariants:
+tools/saapp.ts check` (and the package test) enforces the invariants:
 
 - **Registry**: one identity per product; ids follow the README (casing
   included: winget's spelling for a reused winget id, a code-host handle as
@@ -174,7 +174,7 @@ record it came from.
 
 ## Maintenance tools
 
-`node tools/app-identity.ts` (`pnpm tool`) writes review lists to `tmp/`;
+`node tools/saapp.ts` (`pnpm tool`) writes review lists to `tmp/`;
 only `accept` writes the dataset.
 
 | Command | Does |
@@ -342,7 +342,7 @@ rejections in the file (`failed`), so `accept` keeps them out.
 
 Coverage is measured on the desktops (the user's and Public), each entry one
 item as the shell shows it, over launchable items only: type `program` or
-`web` (`node tools/app-identity.ts scan`, which also counts the items per
+`web` (`node tools/saapp.ts scan`, which also counts the items per
 type). On the development machine, 2026-11-28, after the rounds above:
 **115 / 129 launchable desktop items (89%)** — 80 by
 executable name, 3 by path, 12 by AUMID, 1 by package family, 17 Steam, 2
@@ -387,5 +387,5 @@ one input, so its gain there is partly self-measured.
 pnpm typecheck
 pnpm test
 pnpm lint
-node tools/app-identity.ts check
+node tools/saapp.ts check
 ```

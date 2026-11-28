@@ -1,6 +1,6 @@
 /**
  * Minimal, allocation-light reader for Windows Shell Link (`.lnk`) files
- * ([MS-SHLLINK]). App identity only needs a shortcut's identity — its target
+ * ([MS-SHLLINK]). SaApp only needs a shortcut's identity — its target
  * path, its command-line arguments (launcher unwrapping), and its
  * AppUserModelID (Store apps, AppsFolder links) — so it reads the file bytes
  * directly instead of calling `IShellLinkW` through COM: no blocking call,

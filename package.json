@@ -1,8 +1,8 @@
 {
-  "name": "@sapphire/app-identity",
+  "name": "saapp",
   "version": "0.1.0",
   "private": true,
-  "description": "Software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
+  "description": "SaApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -51,7 +51,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run && node --test \"tools/**/*.test.ts\"",
     "lint": "eslint .",
-    "tool": "node tools/app-identity.ts"
+    "tool": "node tools/saapp.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

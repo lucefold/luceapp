@@ -1,6 +1,6 @@
-# app-identity
+# SaApp
 
-One stable id per software product, and parallel sources that recognize it on
+SaApp gives one stable id per software product, and parallel sources that recognize it on
 a real machine or map it to other platforms — plus one type per item for
 everything on a desktop that is not a product (folders, known folders, shell
 locations, drives, files by category, web links).
@@ -202,8 +202,8 @@ shortcut that could not be read, or evidence that names nothing it opens.
   the same vocabulary.
 
 ```ts
-import { ITEM_TYPES, itemTypeLineage } from "@sapphire/app-identity";
-import { classifyEntry, classifyItem, itemTypeOfShellLocation, readItemEvidence } from "@sapphire/app-identity/windows";
+import { ITEM_TYPES, itemTypeLineage } from "saapp";
+import { classifyEntry, classifyItem, itemTypeOfShellLocation, readItemEvidence } from "saapp/windows";
 
 // One desktop entry: a shortcut by what it opens, anything else by itself.
 await classifyEntry(path, await readItemEvidence(path, readFile, process.env), { environment: process.env, isDirectory });
@@ -236,13 +236,13 @@ only where the type depends on it.
 Build a catalog from the registry and the sources you use:
 
 ```ts
-import { createAppCatalog } from "@sapphire/app-identity";
-import { APP_IDS } from "@sapphire/app-identity/data/ids";
-import { WINDOWS_EXE } from "@sapphire/app-identity/data/windows-exe";
-import { WINDOWS_APP } from "@sapphire/app-identity/data/windows-app";
-import { STEAM } from "@sapphire/app-identity/data/steam";
-import { URLS } from "@sapphire/app-identity/data/url";
-import { ANDROID } from "@sapphire/app-identity/data/android";
+import { createAppCatalog } from "saapp";
+import { APP_IDS } from "saapp/data/ids";
+import { WINDOWS_EXE } from "saapp/data/windows-exe";
+import { WINDOWS_APP } from "saapp/data/windows-app";
+import { STEAM } from "saapp/data/steam";
+import { URLS } from "saapp/data/url";
+import { ANDROID } from "saapp/data/android";
 
 const catalog = createAppCatalog({
   ids: APP_IDS,
@@ -273,8 +273,8 @@ catalog.lineage("TeamViewer.TeamViewer.QuickSupport");           // → [QuickSu
 catalog.get("Crytek.HuntShowdown1896");                           // → Crytek.HuntShowdown (by alias)
 ```
 
-`@sapphire/app-identity/data` exports `APP_IDENTITY_DATASET`, every source at
-once; `@sapphire/app-identity/data/<source>` (`ids`, `windows-exe`,
+`saapp/data` exports `APP_IDENTITY_DATASET`, every source at
+once; `saapp/data/<source>` (`ids`, `windows-exe`,
 `windows-app`, `steam`, `url`, `android`, `ios`, `macos`, `winget`) one part.
 `resolve` picks the strongest match over the loaded recognition sources (tie
 order above); `mapped` and `byMapped` leave counterparts out unless asked;
@@ -283,7 +283,7 @@ order above); `mapped` and `byMapped` leave counterparts out unless asked;
 ### Windows evidence
 
 ```ts
-import { readItemEvidence, withProgramVersion } from "@sapphire/app-identity/windows";
+import { readItemEvidence, withProgramVersion } from "saapp/windows";
 
 const evidence = await readItemEvidence(path, (file) => fs.readFile(file), process.env);
 const withVersion = evidence && (await withProgramVersion(evidence, openRandomAccess));
@@ -294,7 +294,7 @@ A host that caches version strings itself reads them with
 `readPeVersionInfo` for the file `programVersionTarget(evidence)` names and
 turns them into the evidence shape with `peVersionStrings(info)`.
 
-`@sapphire/app-identity/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
+`saapp/windows` reads `.lnk` files ([MS-SHLLINK] byte parser:
 target, RelativePath, arguments, AUMID, the parsing name of a single shell
 folder target; `readItemEvidence` resolves a target that is only a
 RelativePath against the shortcut's folder),
@@ -312,18 +312,18 @@ files. Readers take bytes or a random-access source; callers own file
 access, limits, timeouts, and caching.
 
 
-`@sapphire/app-identity/testing` builds synthetic `.lnk` bytes for tests.
+`saapp/testing` builds synthetic `.lnk` bytes for tests.
 
 ## Maintaining the data
 
 ```powershell
 pnpm install
 pnpm test                      # package tests + tool tests, includes dataset validation
-node tools/app-identity.ts check
-node tools/app-identity.ts scan --out tmp/scan.json
-node tools/app-identity.ts enrich new --scan tmp/scan.json --scoop <scoop bucket>... --index <winget index.db> --out tmp/new.json   # needs DEEPSEEK_API_KEY
-node tools/app-identity.ts enrich msix --index <winget index.db> --out tmp/msix.json
-node tools/app-identity.ts accept tmp/new.json tmp/msix.json
+node tools/saapp.ts check
+node tools/saapp.ts scan --out tmp/scan.json
+node tools/saapp.ts enrich new --scan tmp/scan.json --scoop <scoop bucket>... --index <winget index.db> --out tmp/new.json   # needs DEEPSEEK_API_KEY
+node tools/saapp.ts enrich msix --index <winget index.db> --out tmp/msix.json
+node tools/saapp.ts accept tmp/new.json tmp/msix.json
 ```
 
 `windows-exe` is the primary source. Every tool, the review workflow, the
