@@ -43,6 +43,13 @@ export interface NormalizedUrl {
 }
 
 const URL_SHAPE = /^([a-z][a-z0-9+.-]*):\/\/([^/?#]*)([^?#]*)/i;
+const WEB_SCHEMES: ReadonlySet<string> = new Set(["http", "https", "ftp"]);
+
+/** True for a web scheme (`http`, `https`, `ftp`, any case): a site, as
+ *  opposed to a launcher URI that starts an installed program. */
+export function isWebScheme(scheme: string): boolean {
+  return WEB_SCHEMES.has(scheme.toLowerCase());
+}
 
 function decode(value: string): string {
   try {

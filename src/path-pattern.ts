@@ -15,16 +15,22 @@ import { PATH_PLACEHOLDERS } from "./windows/paths.ts";
  *   placeholder (`%ProgramFiles%\Vendor\app.exe`) and matches the whole path;
  *   evidence offers every path expanded and with its folder collapsed.
  * - `*` inside a segment matches any characters within that segment
- *   (`XiaomiPCManager\*\XiaomiPcManager.exe` for a version folder); a whole
- *   `**` segment matches any number of segments.
+ *   (`XiaomiPCManager\*\XiaomiPcManager.exe` for a version folder,
+ *   `图吧工具箱*\图吧工具箱*.exe` for a year-named program); a whole `**`
+ *   segment matches any number of segments. A program segment that is only a
+ *   wildcard (`Windows Kits\10\**\*.exe`) covers a whole install folder.
  */
 export interface PathPattern {
   /** The normalized pattern (lowercase, backslashes). */
   readonly key: string;
   /** Whether the pattern starts at a drive or `%Folder%` placeholder. */
   readonly anchored: boolean;
-  /** The program file name when the last segment has no wildcard. */
+  /** The program file name when the program segment has no wildcard: how
+   *  entries are indexed; a pattern without one is tested against every path. */
   readonly exe: string | null;
+  /** Whether the program segment is only a wildcard (`*.exe`): the pattern
+   *  covers a whole install folder instead of naming a program. */
+  readonly wholeFolder: boolean;
   /** Whether a full program path (any form) matches. */
   test(path: string): boolean;
 }
@@ -83,6 +89,7 @@ export function compilePathPattern(pattern: string): PathPattern {
     key: segments.join("\\"),
     anchored,
     exe: last.includes("*") ? null : last,
+    wholeFolder: /^\*(?:\.[^.*]+)?$/.test(last),
     test: (path) => expression.test(pathKey(path))
   };
 }

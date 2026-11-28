@@ -58,6 +58,8 @@ describe("item type helpers", () => {
     expect(itemTypeOfExtension(".PNG")).toBe("file/image");
     expect(itemTypeOfExtension("ts")).toBe("file/code");
     expect(itemTypeOfExtension("xyz")).toBe("file");
+    expect(itemTypeOfExtension("EXE")).toBe("program");
+    expect(itemTypeOfExtension(".msc")).toBe("program");
   });
 });
 
@@ -87,6 +89,9 @@ describe("itemTypeOfPath", () => {
     expect(itemTypeOfShellLocation("shell:Downloads\\a.PDF")).toBe("file/document");
     expect(itemTypeOfShellLocation("shell:SendTo\\tool.exe")).toBe("program");
     expect(itemTypeOfPath("shell:NoSuchFolder", context)).toBe("place");
+    expect(itemTypeOfPath("shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", context)).toBe("program");
+    expect(itemTypeOfShellLocation("::{4234D49B-0245-4DF3-B780-3893943456E1}\\Chrome")).toBe("program");
+    expect(itemTypeOfShellLocation("shell:::{4234D49B-0245-4DF3-B780-3893943456E1}\\Chrome")).toBe("program");
   });
 
   it("names programs, folders, and files, trusting a directory check over the extension", () => {
@@ -141,6 +146,8 @@ describe("classifyItem", () => {
     expect(classifyItem({ aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"] }, { environment })).toBe("program");
     expect(classifyItem({ urls: ["steam://rungameid/570"] }, { environment })).toBe("program");
     expect(classifyItem({ urls: ["https://example.com/"] }, { environment })).toBe("web");
+    expect(classifyItem({ urls: ["FTP://files.example.com/"] }, { environment })).toBe("web");
+
     expect(classify({ target: "C:\\Tools\\tool.exe" })).toBe("program");
     expect(classify({ target: "D:\\Media\\clip.mov" })).toBe("file/video");
     expect(classify({ target: "D:\\Games\\云更新" }, true)).toBe("folder");

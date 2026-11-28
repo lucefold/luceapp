@@ -10,6 +10,12 @@ export function exeNameKey(value: string): string {
  *  consoles (`.msc`) and Control Panel applets (`.cpl`) Windows opens as tools. */
 export const PROGRAM_FILE_PATTERN = /\.(?:exe|msc|cpl)$/i;
 
+/** The extension of a path's last segment (without the dot, as written), or
+ *  undefined when it has none. */
+export function extensionOf(path: string): string | undefined {
+  return /\.([^.\\/]+)$/.exec(path.trim())?.[1];
+}
+
 /** Key of a case-insensitive identifier: AppUserModelID, package family
  *  name, Android package, iOS or macOS id. */
 export function identifierKey(value: string): string {

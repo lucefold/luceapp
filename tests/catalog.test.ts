@@ -73,6 +73,7 @@ describe("validateDataset", () => {
           identity("C.Three", { variantOf: "No.Such" }),
           identity("D.Four", { variantOf: "D.Four" }),
           identity("E.Five", { origin: "Hand Made", reviewed: "2999-01-01" }),
+          identity("F.Six", { variantOf: "A.Old", reviewed: "2026-02-30" }),
           identity("NoDot")
         ],
         sources: {}
@@ -86,8 +87,11 @@ describe("validateDataset", () => {
       `"C.Three": variantOf "No.Such" is not registered`,
       `"D.Four": an identity cannot be a variant of itself`,
       `"E.Five": origin "Hand Made" must be a lowercase slug`,
-      `"E.Five": reviewed date 2999-01-01 is in the future`
+      `"E.Five": reviewed date 2999-01-01 is in the future`,
+      `"F.Six": reviewed must be a YYYY-MM-DD date`,
+      `"F.Six": variantOf "A.Old" is an alias of "A.One"`
     ]);
+
   });
 
   it("reports source problems: references, formats, generic names, and conflicts", () => {
@@ -263,6 +267,27 @@ describe("createAppCatalog", () => {
     expect(catalog.resolve({ exeNames: ["services.msc"] })?.id).toBe("Os.Services");
   });
 
+  it("counts a partial-wildcard program segment as a path condition, like an exact name", () => {
+    const toolbox = createAppCatalog({
+      ids: [identity("Tuba.Toolbox"), identity("By.Name")],
+      sources: {
+        "windows-exe": [
+          { id: "Tuba.Toolbox", path: "图吧工具箱*\\图吧工具箱*.exe", ...provenance },
+          { id: "By.Name", exe: "图吧工具箱2025.exe", company: "Tuba", ...provenance }
+        ]
+      }
+    });
+    expect(toolbox.resolve({ paths: ["D:\\Tools\\图吧工具箱2025\\图吧工具箱2025.exe"] })).toMatchObject({
+      id: "Tuba.Toolbox",
+      rule: "path",
+      strength: "medium",
+      conditions: ["path"]
+    });
+    expect(
+      toolbox.resolve({ exeNames: ["图吧工具箱2025.exe"], paths: ["D:\\Tools\\图吧工具箱2025\\图吧工具箱2025.exe"], version: { companyName: "Tuba" } })?.id
+    ).toBe("Tuba.Toolbox");
+  });
+
   it("breaks ties between sources in favor of the item's own declarations", () => {
     const tie = createAppCatalog({
       ids: [identity("Item.Declared"), identity("Program.Named")],
@@ -272,6 +297,20 @@ describe("createAppCatalog", () => {
       }
     });
     expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." } })?.id).toBe("Item.Declared");
+  });
+
+  it("rates a web address medium whatever its web scheme, and a launcher URI strong", () => {
+    const sites = createAppCatalog({
+      ids: [identity("Site.Files"), identity("Game.Launcher")],
+      sources: {
+        url: [
+          { id: "Site.Files", url: "ftp://files.example.com", ...provenance },
+          { id: "Game.Launcher", url: "game://launch", ...provenance }
+        ]
+      }
+    });
+    expect(sites.resolve({ urls: ["ftp://files.example.com/pub"] })).toMatchObject({ id: "Site.Files", strength: "medium", key: "ftp://files.example.com" });
+    expect(sites.resolve({ urls: ["game://launch/42"] })).toMatchObject({ id: "Game.Launcher", strength: "strong" });
   });
 
   it("lets a path naming the exact program win a tie with an equally conditioned name", () => {

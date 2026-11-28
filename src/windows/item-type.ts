@@ -1,16 +1,16 @@
 import { ITEM_TYPES } from "../data/item-types.ts";
 import { itemTypeOfExtension, type ItemType } from "../item-type.ts";
-import { pathKey, PROGRAM_FILE_PATTERN } from "../keys.ts";
+import { extensionOf, pathKey, PROGRAM_FILE_PATTERN } from "../keys.ts";
+import { isWebScheme } from "../url-pattern.ts";
 import type { WindowsItemEvidence } from "./evidence.ts";
-import { expandEnvironmentPath, isShellParsingName, type WindowsEnvironment } from "./paths.ts";
+import { appsFolderAumid, expandEnvironmentPath, isAbsolutePath, isShellParsingName, type WindowsEnvironment } from "./paths.ts";
 
 /** Known folder paths of one machine (`pathKey` form) → their type. */
 export type KnownFolderPaths = ReadonlyMap<string, ItemType>;
 
 const BY_CLSID = new Map(ITEM_TYPES.flatMap((record) => (record.windows?.clsids ?? []).map((clsid) => [clsid.toUpperCase(), record.type] as const)));
 const BY_SHELL_NAME = new Map(ITEM_TYPES.flatMap((record) => (record.windows?.shellNames ?? []).map((name) => [name.toLowerCase(), record.type] as const)));
-const WEB_URL = /^(?:https?|ftp):/i;
-const ABSOLUTE_PATH = /^[a-z]:\\|^\\\\/i;
+const URL_SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 /** The last segment of a `::{CLSID}` parsing name (`::{A}\::{B}` → B). */
 const LAST_CLSID_SEGMENT = /(?:^|\\)::(\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\})$/i;
 const SHELL_NAME = /^shell:([^\\]+)(\\.*)?$/i;
@@ -26,7 +26,7 @@ export function knownFolderPaths(environment: WindowsEnvironment, resolve?: (kno
   const paths = new Map<string, ItemType>();
   const add = (path: string, type: ItemType): void => {
     const key = pathKey(path);
-    if (ABSOLUTE_PATH.test(path) && !path.includes("%") && !paths.has(key)) paths.set(key, type);
+    if (isAbsolutePath(path) && !path.includes("%") && !paths.has(key)) paths.set(key, type);
   };
   for (const record of ITEM_TYPES) for (const id of record.windows?.knownFolders ?? []) add(resolve?.(id) ?? "", record.type);
   for (const record of ITEM_TYPES) for (const path of record.windows?.paths ?? []) add(expandEnvironmentPath(path, environment), record.type);
@@ -56,23 +56,23 @@ export interface ItemTypeContext {
 }
 
 /**
- * The type of a Shell parsing name: the last `::{CLSID}` segment's type
- * (`::{20D04FE0-…}\::{21EC2020-…}` is Control Panel); a `shell:` known folder
- * by its canonical name; something inside a `shell:` folder by its own name
- * (`shell:Downloads\a.pdf` is a document, `shell:Downloads\Sub` a folder);
- * else `place` — a shell location the vocabulary has no name for, including
- * `shell:` names it does not list.
+ * The type of a Shell parsing name: `program` for an app inside AppsFolder
+ * (`shell:AppsFolder\<AUMID>`, `::{4234D49B-…}\<AUMID>`); the last
+ * `::{CLSID}` segment's type (`::{20D04FE0-…}\::{21EC2020-…}` is Control
+ * Panel); a `shell:` known folder by its canonical name; something inside a
+ * `shell:` folder by its own name (`shell:Downloads\a.pdf` is a document,
+ * `shell:Downloads\Sub` a folder); else `place` — a shell location the
+ * vocabulary has no name for, including `shell:` names it does not list.
  */
 export function itemTypeOfShellLocation(location: string): ItemType {
+  if (appsFolderAumid(location) !== null) return "program";
   const name = location.trim().replace(/^shell:(?=::)/i, "");
   const clsid = LAST_CLSID_SEGMENT.exec(name)?.[1];
   if (clsid !== undefined) return BY_CLSID.get(clsid.toUpperCase()) ?? "place";
   const shell = SHELL_NAME.exec(name);
   if (shell?.[1] === undefined) return "place";
   if (shell[2] !== undefined) {
-    const inner = shell[2].replace(/\\+$/, "");
-    if (PROGRAM_FILE_PATTERN.test(inner)) return "program";
-    const extension = /\.([^.\\]+)$/.exec(inner)?.[1];
+    const extension = extensionOf(shell[2].replace(/\\+$/, ""));
     return extension === undefined ? "folder" : itemTypeOfExtension(extension);
   }
   return BY_SHELL_NAME.get(shell[1].toLowerCase()) ?? "place";
@@ -86,9 +86,9 @@ function withoutDevicePrefix(path: string): string {
 /**
  * The type of a path: a Shell parsing name (`::{CLSID}`, `shell:Downloads`),
  * a drive root (`drive/system` for the Windows drive, `drive/network` for a
- * `\\server\share` root), a known folder, a program file (`.exe`, `.msc`,
- * `.cpl`), a folder, or a file by its extension (`file` when the vocabulary
- * has no category for it).
+ * `\\server\share` root), a known folder, a folder, or a file by its
+ * extension (`itemTypeOfExtension`: `program` for `.exe`, `.msc`, `.cpl`;
+ * `file` when the vocabulary has no category for it).
  */
 export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType {
   const expanded = withoutDevicePrefix(expandEnvironmentPath(path.trim(), context.environment)).replace(/\\+$/, "");
@@ -100,8 +100,7 @@ export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType
   }
   const known = knownFoldersOf(context).get(pathKey(expanded));
   if (known !== undefined) return known;
-  if (PROGRAM_FILE_PATTERN.test(expanded)) return "program";
-  const extension = /\.([^.\\/]+)$/.exec(expanded)?.[1];
+  const extension = extensionOf(expanded);
   if (context.directory === true || ((context.directory === undefined || context.directory === null) && extension === undefined)) return "folder";
   return extension === undefined ? "file" : itemTypeOfExtension(extension);
 }
@@ -109,15 +108,15 @@ export function itemTypeOfPath(path: string, context: ItemTypeContext): ItemType
 /**
  * The type of ONE item from its evidence (the same item `resolve` takes):
  * `program` for an item that declares an AUMID or opens a non-web URI
- * (`steam://`, `ms-settings:`), `web` for a web address, else the type of
- * what it opens (`itemTypeOfPath`). Null when the evidence names nothing it
- * opens. The type is a fallback name for the item, never an identity: a
- * consumer uses the item's app id first.
+ * (`steam://`, `ms-settings:`), `web` for a web address (`isWebScheme`), else
+ * the type of what it opens (`itemTypeOfPath`). Null when the evidence names
+ * nothing it opens. The type is a fallback name for the item, never an
+ * identity: a consumer uses the item's app id first.
  */
 export function classifyItem(evidence: WindowsItemEvidence, context: ItemTypeContext): ItemType | null {
   if ((evidence.aumids?.length ?? 0) > 0) return "program";
   const url = evidence.urls?.[0];
-  if (url !== undefined) return WEB_URL.test(url) ? "web" : "program";
+  if (url !== undefined) return isWebScheme(URL_SCHEME.exec(url)?.[1] ?? "") ? "web" : "program";
   return evidence.target === undefined ? null : itemTypeOfPath(evidence.target, context);
 }
 
@@ -143,6 +142,6 @@ export async function classifyEntry(path: string, evidence: WindowsItemEvidence 
   }
   if (evidence === null) return null;
   const target = evidence.target;
-  const probe = target !== undefined && !isShellParsingName(target) && !/\.[^.\\/]+$/.test(target);
+  const probe = target !== undefined && !isShellParsingName(target) && extensionOf(target) === undefined;
   return classifyItem(evidence, { ...base, directory: probe ? await isDirectory(target) : null });
 }

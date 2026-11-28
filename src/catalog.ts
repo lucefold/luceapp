@@ -1,7 +1,7 @@
 import { appIdKey, type AppId } from "./id.ts";
 import { conditionKey, exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
 import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
-import { compileUrlPattern, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
+import { compileUrlPattern, isWebScheme, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
 import {
   mappedValue,
   type AppIdentity,
@@ -73,11 +73,14 @@ export interface AppResolution {
   readonly source: RecognitionSource;
   readonly rule: AppMatchRule;
   readonly strength: AppMatchStrength;
-  /** The normalized evidence key that matched. */
+  /** The normalized evidence key that matched: the AUMID, package family,
+   *  Steam app id, program path, or file name — for a `url` match the
+   *  matching pattern's key. */
   readonly key: string;
   /** The `windows-exe` conditions that held; their number is the strength
-   *  (none weak, one medium, two or more strong). A path naming the exact
-   *  program is the `path` condition; a whole-folder path is none. */
+   *  (none weak, one medium, two or more strong). A path pattern is the
+   *  `path` condition unless it covers a whole install folder (its program
+   *  segment is only a wildcard, `*.exe`). */
   readonly conditions: readonly ExeCondition[];
 }
 
@@ -139,6 +142,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   }
   const exes = new Map<string, WindowsExeEntry[]>();
   const pathsByProgram = new Map<string, { entry: WindowsExeEntry; pattern: PathPattern }[]>();
+  /** Patterns whose program segment has a wildcard, which no file name indexes. */
   const wildcardPaths: { entry: WindowsExeEntry; pattern: PathPattern }[] = [];
   for (const entry of dataset.sources["windows-exe"] ?? []) {
     if (entry.path !== undefined) {
@@ -210,7 +214,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       }
     }
     if (!best) return null;
-    return resolution(best.id, "url", "url", best.pattern.scheme === "https" ? "medium" : "strong", best.pattern.key);
+    return resolution(best.id, "url", "url", isWebScheme(best.pattern.scheme) ? "medium" : "strong", best.pattern.key);
   };
 
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
@@ -235,9 +239,9 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       return conditions;
     };
     type Candidate = { entry: WindowsExeEntry; conditions: ExeCondition[]; key: string; rule: AppMatchRule; tie: number };
-    /** More matched conditions win; on a tie a path naming the exact program
-     *  (tie 2) beats a file name (1), which beats a whole-folder path (0). The
-     *  first candidate keeps a full tie. */
+    /** More matched conditions win; on a tie a path pattern naming the
+     *  program (tie 2) beats a file name (1), which beats a whole-folder path
+     *  (0). The first candidate keeps a full tie. */
     const outranks = (next: Candidate, best: Candidate | null) =>
       !best || next.conditions.length > best.conditions.length || (next.conditions.length === best.conditions.length && next.tie > best.tie);
 
@@ -247,8 +251,9 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
         if (!pattern.test(path)) continue;
         const conditions = conditionsOf(entry);
         if (conditions === null) continue;
-        const exact = pattern.exe !== null;
-        const candidate: Candidate = { entry, conditions: exact ? ["path", ...conditions] : conditions, key: path, rule: "path", tie: exact ? 2 : 0 };
+        const candidate: Candidate = pattern.wholeFolder
+          ? { entry, conditions, key: path, rule: "path", tie: 0 }
+          : { entry, conditions: ["path", ...conditions], key: path, rule: "path", tie: 2 };
         if (outranks(candidate, byPath)) byPath = candidate;
       }
     }
@@ -262,7 +267,7 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       }
       return best;
     };
-    // The first file name with any entry decides (a Squirrel shortcut names the started program before Update.exe).
+    // The first file name with a matching entry decides (a Squirrel shortcut names the started program before Update.exe).
     let byExe: Candidate | null = null;
     for (const name of (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0)) {
       byExe = byName(name, "exe");

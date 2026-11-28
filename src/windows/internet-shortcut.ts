@@ -17,7 +17,9 @@ function decode(bytes: Uint8Array): string {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
-/** Parses a `.url` file; null when it has no `[InternetShortcut]` section. */
+/** Parses a `.url` file (an INI file; the first `URL=` in its
+ *  `[InternetShortcut]` section counts, as `GetPrivateProfileString` reads
+ *  it); null when it has no `[InternetShortcut]` section. */
 export function parseInternetShortcut(bytes: Uint8Array): InternetShortcutInfo | null {
   const text = decode(bytes.subarray(0, MAX_INTERNET_SHORTCUT_BYTES));
   let inSection = false;
@@ -34,7 +36,7 @@ export function parseInternetShortcut(bytes: Uint8Array): InternetShortcutInfo |
     if (!inSection) continue;
     const separator = line.indexOf("=");
     if (separator <= 0) continue;
-    if (line.slice(0, separator).trim().toLowerCase() === "url") {
+    if (info.url === undefined && line.slice(0, separator).trim().toLowerCase() === "url") {
       const url = line.slice(separator + 1).trim();
       if (url.length > 0) info.url = url;
     }

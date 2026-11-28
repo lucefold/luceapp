@@ -12,10 +12,14 @@
 
 /** What a shortcut points at, however it was read. */
 export interface ShellLinkInfo {
-  /** The best-effort target path (absolute when LinkInfo carries one), or
+  /** The best-effort target path (absolute when LinkInfo, the environment
+   *  block, or the ID list carries one; else the RelativePath as stored), or
    *  the Shell parsing name (`::{CLSID}`) of a target that is a single shell
    *  folder with no file-system path: This PC, the Recycle Bin, Control Panel. */
   targetPath?: string | undefined;
+  /** The RelativePath string data: the target relative to the `.lnk` file's
+   *  folder (`..\Tools\app.exe`). */
+  relativePath?: string | undefined;
   arguments?: string | undefined;
   /** AppUserModelID from the property store, or the AppsFolder item. */
   appUserModelId?: string | undefined;
@@ -74,8 +78,9 @@ class Reader {
     if (!this.has(offset, expected.length)) return false;
     return expected.every((value, index) => this.bytes[offset + index] === value);
   }
-  /** NUL-terminated single-byte string (ASCII-safe; non-ASCII bytes are
-   *  decoded as Latin-1 because the ANSI code page is unknowable here). */
+  /** NUL-terminated single-byte string (ASCII-safe; other bytes decode as
+   *  windows-1252, which is what `TextDecoder("latin1")` is, because the ANSI
+   *  code page that wrote them is unknowable here). */
   ansiz(offset: number, limit: number): string | null {
     if (!this.has(offset, 1)) return null;
     const end = Math.min(this.bytes.byteLength, offset + limit);
@@ -129,10 +134,10 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
 
   let linkInfo: LinkInfoPath | null = null;
   if (flags & HAS_LINK_INFO) {
-    const linkInfoSize = reader.u32(offset);
-    if (linkInfoSize === null || linkInfoSize < 0x1c) return finish({}, idListAppId);
-    linkInfo = readLinkInfoPath(reader, offset, linkInfoSize);
-    offset += linkInfoSize;
+    // A malformed LinkInfo is skipped; the string data and extra blocks after it still count.
+    const linkInfoSize = reader.u32(offset) ?? 0;
+    if (linkInfoSize >= 0x1c) linkInfo = readLinkInfoPath(reader, offset, linkInfoSize);
+    offset += Math.max(linkInfoSize, 4);
   }
 
   const unicode = (flags & IS_UNICODE) !== 0;
@@ -174,18 +179,24 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
   }
 
   const info: ShellLinkInfo = {};
-  // Unicode sources first: an ANSI LinkInfo path holding non-ASCII bytes was
-  // written in a code page this process cannot know, so it is the last resort.
+  // Absolute Unicode sources first. An ANSI LinkInfo path holding non-ASCII
+  // bytes was written in a code page this process cannot know, so after
+  // them come the Unicode RelativePath (resolved against the `.lnk` folder by
+  // `readItemEvidence`) and an ID list that does not start at a volume; the
+  // undecodable ANSI path is the last resort.
   const ansiIsAscii = linkInfo !== null && linkInfo.unicode === false && isAscii(linkInfo.path);
+  const idListIsAbsolute = idListPath !== undefined && /^[a-z]:\\/i.test(idListPath);
   const targetPath =
     (linkInfo?.unicode ? linkInfo.path : undefined) ??
     environmentTarget ??
     (ansiIsAscii ? linkInfo?.path : undefined) ??
-    idListPath ??
+    (idListIsAbsolute ? idListPath : undefined) ??
     relativePath ??
+    idListPath ??
     linkInfo?.path ??
     shellFolder;
   if (targetPath !== undefined && targetPath.length > 0) info.targetPath = targetPath;
+  if (relativePath !== undefined && relativePath.length > 0) info.relativePath = relativePath;
   if (args !== undefined && args.length > 0) info.arguments = args;
   return finish(info, propertyAppId ?? idListAppId);
 }
@@ -320,10 +331,11 @@ function readLinkInfoPath(reader: Reader, start: number, size: number): LinkInfo
       const netNameOffset = reader.u32(networkStart + 8);
       if (netNameOffset !== null) {
         const unicodeNameOffset = netNameOffset > 0x14 ? reader.u32(networkStart + 0x14) : null;
-        const netName = unicodeNameOffset
+        const unicodeName = unicodeNameOffset !== null && unicodeNameOffset > 0;
+        const netName = unicodeName
           ? reader.utf16z(networkStart + unicodeNameOffset, limit - networkStart - unicodeNameOffset)
           : reader.ansiz(networkStart + netNameOffset, limit - networkStart - netNameOffset);
-        if (netName) return { path: joinPath(netName, suffix ?? ""), unicode: unicode && unicodeNameOffset !== null };
+        if (netName) return { path: joinPath(netName, suffix ?? ""), unicode: unicode && unicodeName };
       }
     }
   }

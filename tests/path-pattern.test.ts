@@ -4,14 +4,20 @@ import { compilePathPattern, pathPatternProblems, portablePathPattern } from "..
 describe("path patterns", () => {
   it("match suffixes on segment boundaries, any case, either separator", () => {
     const pattern = compilePathPattern("Baidu/Infoflow\\iLauncher.exe");
-    expect(pattern).toMatchObject({ key: "baidu\\infoflow\\ilauncher.exe", anchored: false, exe: "ilauncher.exe" });
+    expect(pattern).toMatchObject({ key: "baidu\\infoflow\\ilauncher.exe", anchored: false, exe: "ilauncher.exe", wholeFolder: false });
     expect(pattern.test("D:\\Program Files\\baidu\\infoflow\\iLauncher.exe")).toBe(true);
     expect(pattern.test("baidu\\infoflow\\ilauncher.exe")).toBe(true);
     expect(pattern.test("D:\\notbaidu\\infoflow\\iLauncher.exe")).toBe(false);
     expect(pattern.test("D:\\baidu\\infoflow\\x\\iLauncher.exe")).toBe(false);
   });
 
+  it("tell a program segment with a wildcard from one that covers a whole folder", () => {
+    expect(compilePathPattern("图吧工具箱*\\图吧工具箱*.exe")).toMatchObject({ exe: null, wholeFolder: false });
+    expect(compilePathPattern("Windows Kits\\10\\**\\*.exe")).toMatchObject({ exe: null, wholeFolder: true });
+  });
+
   it("expand * within one segment and ** across segments, and anchor at drives and placeholders", () => {
+
     expect(compilePathPattern("Steam\\steamapps\\common\\*\\*.exe").test("E:\\Steam\\steamapps\\common\\Hollow Knight\\hollow_knight.exe")).toBe(true);
     expect(compilePathPattern("Steam\\steamapps\\common\\*\\*.exe").test("E:\\Steam\\steamapps\\common\\A\\bin\\a.exe")).toBe(false);
     expect(compilePathPattern("Steam\\steamapps\\common\\**\\*.exe").test("E:\\Steam\\steamapps\\common\\A\\bin\\a.exe")).toBe(true);

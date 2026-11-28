@@ -1,4 +1,5 @@
 import { ITEM_TYPES } from "./data/item-types.ts";
+import { PROGRAM_FILE_PATTERN } from "./keys.ts";
 
 /**
  * Item types: what kind of thing an item is when it is not (only) a product —
@@ -59,7 +60,10 @@ export function itemTypeLineage(type: ItemType): ItemType[] {
 }
 
 /** The type of a file by its extension (with or without the dot, any case):
- *  its `file/…` category, or `file` when the vocabulary has none. */
+ *  `program` for a program file (`.exe`, `.msc`, `.cpl`), else its `file/…`
+ *  category, or `file` when the vocabulary has none. */
 export function itemTypeOfExtension(extension: string): ItemType {
-  return BY_EXTENSION.get(extension.trim().replace(/^\./, "").toLowerCase()) ?? "file";
+  const dotted = `.${extension.trim().replace(/^\./, "")}`;
+  if (PROGRAM_FILE_PATTERN.test(dotted)) return "program";
+  return BY_EXTENSION.get(dotted.slice(1).toLowerCase()) ?? "file";
 }

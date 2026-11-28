@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildShellLink } from "../src/testing/index.ts";
+import { createAppCatalog } from "../src/index.ts";
 import {
   fileUrlPath,
   internetShortcutEvidence,
@@ -8,9 +9,12 @@ import {
   parseShellLink,
   programEvidence,
   programPathForms,
+  programVersionTarget,
   readItemEvidence,
   shortcutEvidence
 } from "../src/windows/index.ts";
+import { appsFolderAumid, resolvePath } from "../src/windows/paths.ts";
+
 
 const environment = {
   ProgramFiles: "C:\\Program Files",
@@ -51,6 +55,24 @@ describe("parseShellLink", () => {
       expect(() => parseShellLink(bytes.slice(0, length))).not.toThrow();
     }
   });
+
+  it("skips a malformed LinkInfo and keeps reading the arguments and AUMID", () => {
+    const valid = buildShellLink({ args: "--flag", appId: "App" });
+    const header = valid.slice(0, 0x4c);
+    const view = new DataView(header.buffer);
+    view.setUint32(20, view.getUint32(20, true) | 0x2, true);
+    const brokenLinkInfo = new Uint8Array(8);
+    new DataView(brokenLinkInfo.buffer).setUint32(0, 8, true);
+    const bytes = new Uint8Array([...header, ...brokenLinkInfo, ...valid.slice(0x4c)]);
+    expect(parseShellLink(bytes)).toEqual({ arguments: "--flag", appUserModelId: "App" });
+  });
+
+  it("keeps the RelativePath apart and prefers an absolute source for the target", () => {
+    expect(parseShellLink(buildShellLink({ target: "C:\\Apps\\app.exe", relativePath: "..\\Apps\\app.exe" }))).toEqual({
+      targetPath: "C:\\Apps\\app.exe",
+      relativePath: "..\\Apps\\app.exe"
+    });
+  });
 });
 
 describe("programPathForms", () => {
@@ -61,8 +83,24 @@ describe("programPathForms", () => {
     ]);
     expect(programPathForms("c:/users/me/AppData/Local/Programs/app/app.exe", environment)).toEqual([
       "c:\\users\\me\\AppData\\Local\\Programs\\app\\app.exe",
-      "%LOCALAPPDATA%\\Programs\\app\\app.exe"
+      "%LOCALAPPDATA%\\Programs\\app\\app.exe",
+      "%USERPROFILE%\\AppData\\Local\\Programs\\app\\app.exe"
     ]);
+  });
+
+  it("offers every enclosing known folder, so a pattern anchored at any of them matches", () => {
+    const forms = programPathForms("C:\\Users\\me\\AppData\\Local\\Vendor\\app.exe", environment);
+    expect(createAppCatalog({ ids: [{ id: "Vendor.App", name: "App", origin: "curated", reviewed: "2026-11-28" }], sources: {
+      "windows-exe": [{ id: "Vendor.App", path: "%USERPROFILE%\\AppData\\Local\\Vendor\\app.exe", origin: "curated", reviewed: "2026-11-28" }]
+    } }).resolve({ paths: forms })).toMatchObject({ id: "Vendor.App", conditions: ["path"] });
+  });
+
+  it("resolves a relative path against a folder, never above its root", () => {
+    expect(resolvePath("C:\\Users\\me\\Desktop", "..\\..\\Tools\\app.exe")).toBe("C:\\Users\\Tools\\app.exe");
+    expect(resolvePath("C:\\Users\\me\\Desktop", ".\\app.exe")).toBe("C:\\Users\\me\\Desktop\\app.exe");
+    expect(resolvePath("D:\\a", "..\\..\\..\\x.exe")).toBe("D:\\x.exe");
+    expect(resolvePath("\\\\nas\\share\\d", "..\\..\\x.exe")).toBe("\\\\nas\\share\\x.exe");
+    expect(resolvePath("D:\\a", "E:\\x.exe")).toBe("E:\\x.exe");
   });
 
   it("expands %Var% input, keeps unknown paths expanded only, and ignores relative paths", () => {
@@ -92,7 +130,7 @@ describe("shortcutEvidence", () => {
     ).toEqual({
       target: "C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe",
       launcher: "squirrel",
-      paths: ["C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe", "%LOCALAPPDATA%\\Discord\\Update.exe"],
+      paths: ["C:\\Users\\me\\AppData\\Local\\Discord\\Update.exe", "%LOCALAPPDATA%\\Discord\\Update.exe", "%USERPROFILE%\\AppData\\Local\\Discord\\Update.exe"],
       exeNames: ["discord.exe", "update.exe"]
     });
     expect(shortcutEvidence({ targetPath: "C:\\x\\Update.exe", arguments: "--processStart=Slack.exe --flag" }, {}).exeNames).toEqual([
@@ -112,6 +150,19 @@ describe("shortcutEvidence", () => {
       ).aumids
     ).toEqual(["Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"]);
     expect(shortcutEvidence({ targetPath: "C:\\Windows\\explorer.exe" }, environment).exeNames).toEqual(["explorer.exe"]);
+    expect(appsFolderAumid('"shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"')).toBe("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App");
+    expect(appsFolderAumid("::{4234D49B-0245-4DF3-B780-3893943456E1}\\Chrome")).toBe("Chrome");
+    expect(appsFolderAumid("shell:Downloads\\a.exe")).toBeNull();
+  });
+
+  it("gives exeNames only to program files", () => {
+    expect(shortcutEvidence({ targetPath: "D:\\Docs\\report.pdf", arguments: "/p" }, environment)).toEqual({
+      target: "D:\\Docs\\report.pdf",
+      paths: ["D:\\Docs\\report.pdf"],
+      arguments: "/p"
+    });
+    expect(shortcutEvidence({ targetPath: "D:\\Projects" }, environment).exeNames).toBeUndefined();
+    expect(shortcutEvidence({ targetPath: "C:\\x\\Update.exe", arguments: '--processStart "notes.txt"' }, {}).exeNames).toEqual(["update.exe"]);
   });
 
   it("gives web-app shortcuts no browser identity", () => {
@@ -176,6 +227,8 @@ describe("shortcutEvidence", () => {
 describe("readItemEvidence", () => {
   const files: Record<string, Uint8Array> = {
     "C:\\d\\Chrome.lnk": buildShellLink({ target: "C:\\Apps\\chrome.exe" }),
+    "C:\\Users\\me\\Desktop\\Tool.lnk": buildShellLink({ relativePath: "..\\Tools\\tool.exe" }),
+    "C:\\Users\\me\\Desktop\\图吧.lnk": buildShellLink({ target: "D:\\图吧\\图吧.exe", ansiTarget: true, relativePath: "..\\..\\..\\图吧\\图吧.exe" }),
     "C:\\d\\Dota.url": new TextEncoder().encode("[InternetShortcut]\nURL=steam://rungameid/570\n"),
     "C:\\d\\broken.lnk": new Uint8Array([1, 2, 3])
   };
@@ -189,6 +242,25 @@ describe("readItemEvidence", () => {
     expect(await readItemEvidence("C:\\d\\missing.url", readFile, {})).toBeNull();
     expect(await readItemEvidence("C:\\d\\notes.txt", readFile, {})).toBeNull();
   });
+
+  it("resolves a target that is only a RelativePath against the shortcut's folder", async () => {
+    expect(await readItemEvidence("C:\\Users\\me\\Desktop\\Tool.lnk", readFile, {})).toEqual({
+      target: "C:\\Users\\me\\Tools\\tool.exe",
+      paths: ["C:\\Users\\me\\Tools\\tool.exe"],
+      exeNames: ["tool.exe"]
+    });
+    expect((await readItemEvidence("C:\\Users\\me\\Desktop\\图吧.lnk", readFile, {}))?.target).toBe("C:\\图吧\\图吧.exe");
+  });
+});
+
+describe("programVersionTarget", () => {
+  it("names an absolute .exe target reached directly or opened by explorer.exe, never another launcher's", () => {
+    expect(programVersionTarget({ target: "C:\\Tools\\tool.exe" })).toBe("C:\\Tools\\tool.exe");
+    expect(programVersionTarget({ target: "C:\\Tools\\tool.exe", launcher: "explorer" })).toBe("C:\\Tools\\tool.exe");
+    expect(programVersionTarget({ target: "C:\\x\\Update.exe", launcher: "squirrel" })).toBeNull();
+    expect(programVersionTarget({ target: "..\\Tools\\tool.exe" })).toBeNull();
+    expect(programVersionTarget({ target: "C:\\Tools\\tool.msc" })).toBeNull();
+  });
 });
 
 describe("internet shortcuts", () => {
@@ -198,6 +270,9 @@ describe("internet shortcuts", () => {
     expect(parseInternetShortcut(new TextEncoder().encode("[Other]\nURL=x"))).toBeNull();
     const utf16 = new Uint8Array([0xff, 0xfe, ...new Uint8Array(Buffer.from("[InternetShortcut]\nURL=https://example.com/\n", "utf16le"))]);
     expect(parseInternetShortcut(utf16)).toEqual({ url: "https://example.com/" });
+    expect(parseInternetShortcut(new TextEncoder().encode("[InternetShortcut]\nURL=https://first.example/\nURL=https://second.example/\n"))).toEqual({
+      url: "https://first.example/"
+    });
   });
 
   it("turns file: URLs into program evidence and keeps other URLs", () => {

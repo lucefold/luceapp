@@ -13,6 +13,16 @@ export const PATH_PLACEHOLDERS = [
   "PUBLIC"
 ] as const;
 
+/** {4234D49B-0245-4DF3-B780-3893943456E1} — the shell AppsFolder (every
+ *  installed app, by AUMID). */
+export const APPS_FOLDER_CLSID = "{4234D49B-0245-4DF3-B780-3893943456E1}";
+
+/** An app inside AppsFolder: `shell:AppsFolder\<AUMID>` or
+ *  `[shell:]::{AppsFolder CLSID}\<AUMID>`, the AUMID quoted or not. */
+const APPS_FOLDER_ITEM = new RegExp(`(?:shell:AppsFolder|(?:shell:)?::${APPS_FOLDER_CLSID.replace(/[{}]/g, "\\$&")})\\\\("[^"]+"|[^\\s"]+)`, "i");
+
+const ABSOLUTE_PATH = /^[a-z]:\\|^\\\\/i;
+
 function environmentValue(environment: WindowsEnvironment, name: string): string | undefined {
   const wanted = name.toLowerCase();
   for (const [key, value] of Object.entries(environment)) {
@@ -26,35 +36,56 @@ export function expandEnvironmentPath(path: string, environment: WindowsEnvironm
   return path.replace(/%([^%\\/]+)%/g, (whole, name: string) => environmentValue(environment, name) ?? whole).replace(/\//g, "\\");
 }
 
+/** True for a full Windows path: a drive path (`C:\…`) or a network path (`\\server\…`). */
+export function isAbsolutePath(path: string): boolean {
+  return ABSOLUTE_PATH.test(path.replace(/\//g, "\\"));
+}
+
 /** True for a Shell parsing name rather than a file-system path:
  *  `::{CLSID}` (This PC, the Recycle Bin, …) or `shell:<Known folder>`. */
 export function isShellParsingName(path: string): boolean {
   return /^(?:shell:|::\{)/i.test(path.trim());
 }
 
+/** The AUMID of an AppsFolder item named in `text` (a parsing name or
+ *  `explorer.exe` arguments), or null. */
+export function appsFolderAumid(text: string): string | null {
+  return APPS_FOLDER_ITEM.exec(text)?.[1]?.replace(/^"|"$/g, "") ?? null;
+}
+
+/** `relative` resolved against the absolute folder `base` (`.` and `..`
+ *  segments applied, never above the drive or share root); an absolute
+ *  `relative` is returned as is. */
+export function resolvePath(base: string, relative: string): string {
+  const path = relative.replace(/\//g, "\\");
+  if (isAbsolutePath(path)) return path;
+  const parts = base.replace(/\//g, "\\").replace(/\\+$/, "").split("\\");
+  const root = parts[0] === "" ? 4 : 1;
+  for (const segment of path.split("\\")) {
+    if (segment === "" || segment === ".") continue;
+    if (segment !== "..") parts.push(segment);
+    else if (parts.length > root) parts.pop();
+  }
+  return parts.length === 1 ? `${parts[0] ?? ""}\\` : parts.join("\\");
+}
+
 /**
  * The full-path forms a program may be identified by: the expanded path, then
- * the same path with its longest known folder collapsed to a `%Name%`
- * placeholder (`%ProgramFiles%\Vendor\App\app.exe`), so datasets and packs can
- * key portable paths. Relative paths have no forms.
+ * the same path with each known folder it lies in collapsed to a `%Name%`
+ * placeholder, longest folder first (`%LOCALAPPDATA%\X\x.exe`, then
+ * `%USERPROFILE%\AppData\Local\X\x.exe`), so a pattern anchored at any of
+ * those placeholders matches. Relative paths have no forms.
  */
 export function programPathForms(path: string | undefined, environment: WindowsEnvironment): string[] {
   if (path === undefined || path.length === 0) return [];
   const expanded = expandEnvironmentPath(path, environment);
-  if (!/^[a-z]:\\|^\\\\/i.test(expanded)) return [];
-  const forms = [expanded];
+  if (!isAbsolutePath(expanded)) return [];
   const lower = expanded.toLowerCase();
-  const prefixes = PATH_PLACEHOLDERS.map((name) => {
+  const forms = PATH_PLACEHOLDERS.flatMap((name) => {
     const value = environmentValue(environment, name)?.replace(/[\\/]+$/, "");
-    return value === undefined ? null : { name, value };
+    return value !== undefined && lower.startsWith(`${value.toLowerCase()}\\`) ? [{ length: value.length, form: `%${name}%${expanded.slice(value.length)}` }] : [];
   })
-    .filter((entry): entry is { name: (typeof PATH_PLACEHOLDERS)[number]; value: string } => entry !== null)
-    .sort((left, right) => right.value.length - left.value.length);
-  for (const { name, value } of prefixes) {
-    if (lower.startsWith(`${value.toLowerCase()}\\`)) {
-      forms.push(`%${name}%${expanded.slice(value.length)}`);
-      break;
-    }
-  }
-  return forms;
+    .sort((left, right) => right.length - left.length)
+    .map((entry) => entry.form);
+  return [...new Set([expanded, ...forms])];
 }

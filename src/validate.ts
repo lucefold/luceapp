@@ -2,7 +2,7 @@ import { appIdKey, isAppId } from "./id.ts";
 import { conditionKey, exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { compileUrlPattern, urlPatternProblems } from "./url-pattern.ts";
-import { MAPPING_SOURCES, mappedValue, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
+import { MAPPING_SOURCES, mappedValue, type AppIdentity, type AppIdentityDataset, type Provenance, type WindowsExeEntry } from "./model.ts";
 
 /**
  * Executable names that never identify one product on their own: shared
@@ -57,6 +57,13 @@ const BUNDLE_ID = /^[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+$/;
 const WINGET_ID = /^[^.\s]+(?:\.[^.\s]+)+$/;
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/** True for a real calendar date written YYYY-MM-DD (`2026-02-30` is not). */
+function isCalendarDate(value: string): boolean {
+  if (!ISO_DATE.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
+}
+
 export interface ValidateOptions {
   /** Review dates after this ISO date are rejected. */
   today: string;
@@ -89,8 +96,16 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
   const problems: string[] = [];
   const checkProvenance = (where: string, entry: Provenance) => {
     if (!ORIGIN_SLUG.test(entry.origin)) problems.push(`${where}: origin "${entry.origin}" must be a lowercase slug`);
-    if (!ISO_DATE.test(entry.reviewed) || Number.isNaN(Date.parse(entry.reviewed))) problems.push(`${where}: reviewed must be YYYY-MM-DD`);
+    if (!isCalendarDate(entry.reviewed)) problems.push(`${where}: reviewed must be a YYYY-MM-DD date`);
     else if (entry.reviewed > options.today) problems.push(`${where}: reviewed date ${entry.reviewed} is in the future`);
+  };
+  /** Claims `key` for `id` in `owners`: a second claim is a duplicate (same
+   *  id) or a conflict (another id). */
+  const claim = (owners: Map<string, string>, key: string, id: string, where: string, conflict = "already identifies") => {
+    const owner = owners.get(key);
+    if (owner === undefined) owners.set(key, id);
+    else if (owner === id) problems.push(`${where}: duplicate entry`);
+    else problems.push(`${where}: ${conflict} "${owner}"`);
   };
 
   // Registry
@@ -100,21 +115,21 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
       if (!isAppId(id)) problems.push(`"${identity.id}": "${id}" is not an app id`);
       const owner = idOwner.get(appIdKey(id));
       if (owner !== undefined) problems.push(`"${identity.id}": id "${id}" is already used by "${owner}"`);
-      idOwner.set(appIdKey(id), identity.id);
+      else idOwner.set(appIdKey(id), identity.id);
     }
   }
-  const canonical = new Set(dataset.ids.map((identity) => appIdKey(identity.id)));
+  const canonical = new Map<string, AppIdentity>();
+  for (const identity of dataset.ids) if (!canonical.has(appIdKey(identity.id))) canonical.set(appIdKey(identity.id), identity);
   for (const identity of dataset.ids) {
     const where = `"${identity.id}"`;
     if (identity.name.trim().length === 0) problems.push(`${where}: empty name`);
     checkProvenance(where, identity);
     if (identity.variantOf !== undefined) {
-      const product = idOwner.get(appIdKey(identity.variantOf));
-      if (product === undefined) problems.push(`${where}: variantOf "${identity.variantOf}" is not registered`);
-      else if (product === identity.id) problems.push(`${where}: an identity cannot be a variant of itself`);
-      else if (dataset.ids.find((candidate) => candidate.id === product)?.variantOf !== undefined) {
-        problems.push(`${where}: variantOf "${identity.variantOf}" is itself a variant`);
-      }
+      const product = canonical.get(appIdKey(identity.variantOf));
+      const aliasOf = idOwner.get(appIdKey(identity.variantOf));
+      if (product === undefined) problems.push(`${where}: variantOf "${identity.variantOf}" is ${aliasOf === undefined ? "not registered" : `an alias of "${aliasOf}"`}`);
+      else if (product === identity) problems.push(`${where}: an identity cannot be a variant of itself`);
+      else if (product.variantOf !== undefined) problems.push(`${where}: variantOf "${identity.variantOf}" is itself a variant`);
     }
   }
   const reference = (where: string, id: string) => {
@@ -145,15 +160,8 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     byProgram.set(program, [...(byProgram.get(program) ?? []), entry]);
   }
   for (const [program, entries] of byProgram) {
-    const seen = new Map<string, string>();
-    for (const entry of entries) {
-      const key = exeConditionKey(entry);
-      const owner = seen.get(key);
-      const where = `windows-exe "${entry.path ?? program}" → "${entry.id}"`;
-      if (owner === undefined) seen.set(key, entry.id);
-      else if (owner === entry.id) problems.push(`${where}: duplicate entry`);
-      else problems.push(`${where}: the same conditions already identify "${owner}"`);
-    }
+    const owners = new Map<string, string>();
+    for (const entry of entries) claim(owners, exeConditionKey(entry), entry.id, `windows-exe "${entry.path ?? program}" → "${entry.id}"`, "the same conditions already identify");
   }
 
   // windows-app
@@ -170,11 +178,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
       if (GENERIC_AUMIDS.has(identifierKey(entry.aumid))) problems.push(`${where}: generic aumid is ambiguous`);
     }
     if (entry.msix !== undefined && !PACKAGE_FAMILY_NAME_PATTERN.test(entry.msix)) problems.push(`${where}: invalid package family name`);
-    const key = `${entry.aumid !== undefined ? "aumid" : "msix"}:${identifierKey(value)}`;
-    const owner = appOwner.get(key);
-    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
-    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
-    else appOwner.set(key, entry.id);
+    claim(appOwner, `${entry.aumid !== undefined ? "aumid" : "msix"}:${identifierKey(value)}`, entry.id, where);
   }
 
   // steam
@@ -184,10 +188,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     reference(where, entry.id);
     checkProvenance(where, entry);
     if (!isSteamAppId(entry.appId)) problems.push(`${where}: invalid Steam app id`);
-    const owner = steamOwner.get(entry.appId);
-    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
-    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
-    else steamOwner.set(entry.appId, entry.id);
+    claim(steamOwner, entry.appId, entry.id, where);
   }
 
   // url
@@ -198,18 +199,13 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     checkProvenance(where, entry);
     const urlProblems = urlPatternProblems(entry.url);
     for (const problem of urlProblems) problems.push(`${where}: ${problem}`);
-    if (urlProblems.length > 0) continue;
-    const key = compileUrlPattern(entry.url).key;
-    const owner = urlOwner.get(key);
-    if (owner === entry.id) problems.push(`${where}: duplicate entry`);
-    else if (owner !== undefined) problems.push(`${where}: already identifies "${owner}"`);
-    else urlOwner.set(key, entry.id);
+    if (urlProblems.length === 0) claim(urlOwner, compileUrlPattern(entry.url).key, entry.id, where);
   }
 
   // Mapping sources
   const patterns: Record<(typeof MAPPING_SOURCES)[number], RegExp> = { android: ANDROID_PACKAGE, ios: IOS_APP_ID, macos: BUNDLE_ID, winget: WINGET_ID };
   for (const kind of MAPPING_SOURCES) {
-    const seen = new Set<string>();
+    const seen = new Map<string, string>();
     for (const entry of dataset.sources[kind] ?? []) {
       const value = mappedValue(kind, entry);
       const where = `${kind} "${value}" → "${entry.id}"`;
@@ -220,8 +216,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
         problems.push(`${where}: relation must be "same-product" or "counterpart"`);
       }
       const key = `${appIdKey(entry.id)}|${identifierKey(value)}`;
-      if (seen.has(key)) problems.push(`${where}: duplicate entry`);
-      seen.add(key);
+      claim(seen, key, entry.id, where);
     }
   }
   return problems;
