@@ -4,14 +4,14 @@
   "private": true,
   "description": "SaApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
-  "author": "Prizmlight",
-  "homepage": "https://github.com/prizmlight/saapp#readme",
+  "author": "Lucefold",
+  "homepage": "https://github.com/lucefold/saapp#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/prizmlight/saapp.git"
+    "url": "git+https://github.com/lucefold/saapp.git"
   },
   "bugs": {
-    "url": "https://github.com/prizmlight/saapp/issues"
+    "url": "https://github.com/lucefold/saapp/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
