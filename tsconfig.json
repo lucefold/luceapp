@@ -20,6 +20,7 @@
     "types": [],
     "rootDir": "src",
     "outDir": "dist",
+    "tsBuildInfoFile": "dist/.tsbuildinfo",
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true,
