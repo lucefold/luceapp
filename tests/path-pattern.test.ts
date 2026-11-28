@@ -53,6 +53,7 @@ describe("path patterns", () => {
     expect(portablePathPattern("C:\\Users\\alice\\Tools\\x.exe")).toBe("Tools\\x.exe");
     expect(portablePathPattern("D:\\Users\\alice\\x.exe")).toBeNull();
     expect(portablePathPattern("C:\\Users\\alice\\.local\\bin\\claude.exe")).toBe(".local\\bin\\claude.exe");
+    expect(portablePathPattern("C:\\Documents and Settings\\alice\\Tools\\x.exe")).toBe("Tools\\x.exe");
 
     expect(portablePathPattern("C:\\Program Files\\1.2.3\\tool.exe")).toBeNull();
     expect(portablePathPattern("D:\\app.exe")).toBeNull();

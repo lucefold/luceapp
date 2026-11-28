@@ -578,6 +578,12 @@
   },
   {
     "id": "Anthropic.Claude",
+    "path": "claude\\*\\claude.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Anthropic.Claude",
     "path": "AnthropicClaude\\Update.exe",
     "origin": "curated",
     "reviewed": "2026-11-28"
@@ -861,13 +867,6 @@
   {
     "id": "Celestia.Celestia",
     "exe": "celestia.exe",
-    "origin": "scoop-lawnicons",
-    "reviewed": "2026-11-28"
-  },
-  {
-    "id": "Cemu.Cemu",
-    "exe": "cemu.exe",
-    "product": "Cemu",
     "origin": "scoop-lawnicons",
     "reviewed": "2026-11-28"
   },
@@ -5499,6 +5498,12 @@
   },
   {
     "id": "Abelhadigital.HostsMan",
+    "path": "HostsMan\\hm.exe",
+    "origin": "curated",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Abelhadigital.HostsMan",
     "path": "hostsman\\*\\hm.exe",
     "origin": "scoop-deepseek",
     "reviewed": "2026-11-28"
@@ -8568,6 +8573,12 @@
     "id": "MillerPuckette.PureData",
     "path": "pd-*\\bin\\pd.exe",
     "origin": "scoop-deepseek",
+    "reviewed": "2026-11-28"
+  },
+  {
+    "id": "MillerPuckette.PureData",
+    "path": "Pd\\bin\\pd.exe",
+    "origin": "curated",
     "reviewed": "2026-11-28"
   },
   {

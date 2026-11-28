@@ -607,7 +607,6 @@ async function main(): Promise<number> {
     const items = args.appfilter.flatMap((file) => parseAppFilterItems(readFileSync(file, "utf8")));
     const shortcuts = readScoopApps(args.scoop).flatMap(({ app, shortcuts }) => shortcuts.map((shortcut) => ({ app, ...shortcut })));
     const candidates = proposeCandidates(shortcuts, items, known);
-
     writeReview(candidates, args.out, candidates.length, "candidate(s)");
     return 0;
   }

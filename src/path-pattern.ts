@@ -121,8 +121,13 @@ const CONTAINER_FOLDERS: ReadonlySet<string> = new Set([
   "common files",
   "desktop",
   "downloads",
-  "documents"
+  "documents",
+  "documents and settings"
 ]);
+
+/** Folders whose children are user profiles: the profile folder names a
+ *  person, so a portable pattern never keeps it. */
+const USER_ROOTS: ReadonlySet<string> = new Set(["users", "documents and settings"]);
 
 const VERSION_SUFFIX = /^(.*?)v?\d+(?:\.\d+){1,3}$/i;
 
@@ -154,7 +159,7 @@ export function portablePathPattern(path: string, options: PortablePathPatternOp
   for (let index = segments.length - 1; index >= 0 && named < depth; index -= 1) {
     const segment = segments[index] ?? "";
     const key = segment.toLowerCase();
-    if (DRIVE.test(key) || PLACEHOLDER.test(key) || CONTAINER_FOLDERS.has(key) || segments[index - 1]?.toLowerCase() === "users") break;
+    if (DRIVE.test(key) || PLACEHOLDER.test(key) || CONTAINER_FOLDERS.has(key) || USER_ROOTS.has(segments[index - 1]?.toLowerCase() ?? "")) break;
     const version = VERSION_SUFFIX.exec(segment);
     const folder = version ? `${version[1] ?? ""}*` : segment;
     folders.unshift(folder);

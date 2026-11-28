@@ -241,12 +241,12 @@ import { APP_IDS } from "@sapphire/app-identity/data/ids";
 import { WINDOWS_EXE } from "@sapphire/app-identity/data/windows-exe";
 import { WINDOWS_APP } from "@sapphire/app-identity/data/windows-app";
 import { STEAM } from "@sapphire/app-identity/data/steam";
-import { URL } from "@sapphire/app-identity/data/url";
+import { URLS } from "@sapphire/app-identity/data/url";
 import { ANDROID } from "@sapphire/app-identity/data/android";
 
 const catalog = createAppCatalog({
   ids: APP_IDS,
-  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, steam: STEAM, url: URL, android: ANDROID }
+  sources: { "windows-exe": WINDOWS_EXE, "windows-app": WINDOWS_APP, steam: STEAM, url: URLS, android: ANDROID }
 });
 
 catalog.resolve({ exeNames: ["Weixin.exe"] });

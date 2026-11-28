@@ -169,7 +169,6 @@ void test("the new-record prompt carries placeholder or portable install paths, 
 });
 
 void test("new-record proposals carry only candidate identifiers and report every failed gate", () => {
-
   const good = newRecordProposal(sighting, { skip: false, id: "Daum.PotPlayer", name: "PotPlayer", winget: ["Daum.PotPlayer"], confidence: "high" }, candidates, catalog);
   assert.equal(good?.kind, "new");
   assert.equal(good?.origin, "scan-deepseek");

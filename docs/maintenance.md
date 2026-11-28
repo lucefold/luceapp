@@ -130,10 +130,11 @@ tools/app-identity.ts check` (and the package test) enforces the invariants:
   winget index and Scoop show how often names repeat: `claude.exe` is the
   desktop app by its Squirrel folder and Claude Code by ProductName,
   `chrome.exe` is Chrome by its install folder or ProductName (Dichromate
-  ships one too), `calc.exe` by `System32`, `cemu.exe` by ProductName
-  `Cemu` (the TI emulator CEmu has none). A name with no verifiable
+  ships one too), `calc.exe` by `System32`. A name with no verifiable
   condition stays out (`kimi.exe`: the Kimi CLIs; `arc.exe`: an archiver;
-  Arc itself is recognized by its package family).
+  Arc itself is recognized by its package family; `cemu.exe`: the TI
+  emulator CEmu's qmake build carries ProductName `CEmu`, which a `Cemu`
+  condition also matches, and no install folder could be verified).
 - **`windows-app`**: exactly one of `aumid` and `msix`. A packaged AUMID goes
   in as its package family name. `aumid` holds only stable Win32 AUMIDs: no
   installed version (`Zotero.Zotero.6.0.36`, `Mathworks.MATLAB.MATLAB.R2025b`),
@@ -216,7 +217,6 @@ the same vendor. Sightings run six at a time (`--concurrency`); DeepSeek
 requests are spaced by their start and overlap, while Apple stays serialized
 at its ~20 requests a minute. `--limit` and `--concurrency` take positive
 whole numbers. Each proposal records its failed gates:
-
 
 - every executable must come from the sighting, and every Android package,
   App Store id, Mac app, and winget id from the candidates (an invented
