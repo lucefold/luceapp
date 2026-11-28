@@ -14,7 +14,7 @@ export { ANDROID, APP_IDS, IOS, MACOS, STEAM, URLS, WINDOWS_APP, WINDOWS_EXE, WI
 /**
  * The whole bundled dataset: the registry and every source. Consumers that
  * need only some sources import them one by one
- * (`saapp/data/windows-exe`, …) and build their catalog
+ * (`luceapp/data/windows-exe`, …) and build their catalog
  * from those.
  */
 export const APP_IDENTITY_DATASET: AppIdentityDataset = {

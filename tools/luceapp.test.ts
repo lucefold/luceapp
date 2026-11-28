@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { buildShellLink } from "../src/testing/index.ts";
-import { countFlag, parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./saapp.ts";
+import { countFlag, parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./luceapp.ts";
 import { nameKey } from "./enrich.ts";
 
 void test("candidates pair Scoop shortcuts with appfilter names, skipping known and generic executables", () => {
@@ -74,7 +74,7 @@ void test("winget review reports listed ids the index lacks and unlisted matches
 });
 
 void test("scan resolves shortcuts, internet shortcuts, and programs in the given folders", async () => {
-  const root = await mkdtemp(join(tmpdir(), "saapp-scan-"));
+  const root = await mkdtemp(join(tmpdir(), "luceapp-scan-"));
   try {
     await mkdir(join(root, "Programs", "Tencent"), { recursive: true });
     await writeFile(join(root, "Chrome.lnk"), buildShellLink({ target: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", appId: "Chrome" }));
@@ -105,7 +105,7 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
 });
 
 void test("scan of a desktop takes every entry as one item and classifies what it is", async () => {
-  const root = await mkdtemp(join(tmpdir(), "saapp-desktop-"));
+  const root = await mkdtemp(join(tmpdir(), "luceapp-desktop-"));
   try {
     await mkdir(join(root, "Projects", "Inner"), { recursive: true });
     await writeFile(join(root, "Projects", "Inner", "Tool.lnk"), buildShellLink({ target: "D:\\Tools\\tool.exe" }));

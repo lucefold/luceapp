@@ -40,28 +40,28 @@ import {
 import { appleClient, deepSeekClient, steamClient } from "./services.ts";
 
 /**
- * Maintenance tool for the SaApp dataset (the registry
+ * Maintenance tool for the LuceApp dataset (the registry
  * src/data/ids.json and the sources src/data/sources/*.json; rules in
  * docs/maintenance.md).
  *
- *   node tools/saapp.ts check [--appfilter <file>...]
+ *   node tools/luceapp.ts check [--appfilter <file>...]
  *     Validates the dataset; with appfilters, also lists identities whose
  *     Android packages none of the given packs cover (informational).
  *
- *   node tools/saapp.ts candidates --scoop <bucket-dir>...
+ *   node tools/luceapp.ts candidates --scoop <bucket-dir>...
  *       --appfilter <file>... [--out <file>]
  *     Proposes Windows↔Android pairs: Scoop manifest shortcuts (exe + display
  *     name) whose normalized name equals an appfilter item `name` (Lawnicons
  *     and Arcticons carry them).
  *
- *   node tools/saapp.ts winget --index <index.db> [--out <file>]
+ *   node tools/luceapp.ts winget --index <index.db> [--out <file>]
  *     Cross-references identities with the winget source index (`Public/index.db`
  *     inside https://cdn.winget.microsoft.com/cache/source.msix): `winget`
  *     source entries missing from the index, and winget packages matching an
  *     identity by package family name, command (portable executable), or
  *     normalized name that its `winget` entries do not list yet.
  *
- *   node tools/saapp.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
+ *   node tools/luceapp.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
  *     Resolves and classifies every item on this machine's desktops (or in
  *     the given folders, each entry one item; with --start-menu also every
  *     shortcut in both Start Menu trees) and prints the coverage of
@@ -69,11 +69,11 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     resolution, and the version strings of unresolved programs) holds
  *     local paths, so write it under tmp/.
  *
- *   node tools/saapp.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
+ *   node tools/luceapp.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
  *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
- *   node tools/saapp.ts enrich msix --index <index.db> --out <file>
- *   node tools/saapp.ts enrich fill [--limit <n>] --out <file>
- *   node tools/saapp.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--concurrency <n>] [--limit <n>] --out <file>
+ *   node tools/luceapp.ts enrich msix --index <index.db> --out <file>
+ *   node tools/luceapp.ts enrich fill [--limit <n>] --out <file>
+ *   node tools/luceapp.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--concurrency <n>] [--limit <n>] --out <file>
  *     Proposals (tools/enrich.ts): identities for programs no entry covers
  *     (seen by scan or listed by Scoop shortcuts; DeepSeek, needs
  *     DEEPSEEK_API_KEY), package family names from the winget index (no
@@ -84,7 +84,7 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     winget index, Google Play URLs in DeepSeek search hits, or Apple's
  *     iTunes API returned; each proposal lists its failed gates.
  *
- *   node tools/saapp.ts accept <proposals.json>...
+ *   node tools/luceapp.ts accept <proposals.json>...
  *     Merges the proposals that passed every gate with high confidence into
  *     the registry and the sources, validates the result, and writes it;
  *     prints what it kept out.
@@ -690,7 +690,7 @@ async function main(): Promise<number> {
   }
   console.error(
     [
-      "Usage: node tools/saapp.ts <command>",
+      "Usage: node tools/luceapp.ts <command>",
       "  check [--appfilter <file>...]",
       "  candidates --scoop <dir>... --appfilter <file>... [--out <file>]",
       "  winget --index <index.db> [--out <file>]",

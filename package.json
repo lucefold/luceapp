@@ -1,17 +1,17 @@
 {
-  "name": "saapp",
+  "name": "luceapp",
   "version": "0.1.0",
   "private": true,
-  "description": "SaApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
+  "description": "LuceApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
   "license": "MIT",
   "author": "Lucefold",
-  "homepage": "https://github.com/lucefold/saapp#readme",
+  "homepage": "https://github.com/lucefold/luceapp#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/lucefold/saapp.git"
+    "url": "git+https://github.com/lucefold/luceapp.git"
   },
   "bugs": {
-    "url": "https://github.com/lucefold/saapp/issues"
+    "url": "https://github.com/lucefold/luceapp/issues"
   },
   "type": "module",
   "main": "./dist/index.js",
@@ -60,7 +60,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run && node --test \"tools/**/*.test.ts\"",
     "lint": "eslint .",
-    "tool": "node tools/saapp.ts"
+    "tool": "node tools/luceapp.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

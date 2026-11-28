@@ -1,5 +1,5 @@
 /**
- * SaApp: one stable id per software product (`Publisher.Product`) in
+ * LuceApp: one stable id per software product (`Publisher.Product`) in
  * an identity registry, and parallel sources that recognize or map it —
  * Windows programs (by file name or install path pattern, with PE version
  * strings and launch arguments), AppUserModelIDs and package families, Steam
@@ -9,9 +9,9 @@
  * (`folder/downloads`, `place/recycle-bin`, `file/image`).
  *
  * The core carries no app data: build a catalog from the registry and the
- * sources you use (`saapp/data/<source>`). The item type
+ * sources you use (`luceapp/data/<source>`). The item type
  * vocabulary is part of the protocol and built in. Windows evidence readers
- * and the item classifier live in `saapp/windows`.
+ * and the item classifier live in `luceapp/windows`.
  */
 export { appIdKey, isAppId, type AppId } from "./id.ts";
 export { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord, type ItemType, type ItemTypeRecord } from "./item-type.ts";
