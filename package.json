@@ -58,6 +58,7 @@
   "engines": {
     "node": ">=22.18"
   },
+  "packageManager": "pnpm@9.15.9",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
