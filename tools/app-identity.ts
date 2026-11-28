@@ -73,7 +73,7 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
  *   node tools/app-identity.ts enrich msix --index <index.db> --out <file>
  *   node tools/app-identity.ts enrich fill [--limit <n>] --out <file>
- *   node tools/app-identity.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--limit <n>] --out <file>
+ *   node tools/app-identity.ts enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--concurrency <n>] [--limit <n>] --out <file>
  *     Proposals (tools/enrich.ts): identities for programs no entry covers
  *     (seen by scan or listed by Scoop shortcuts; DeepSeek, needs
  *     DEEPSEEK_API_KEY), package family names from the winget index (no
@@ -90,7 +90,7 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     prints what it kept out.
  *
  * Other output is a review list for tmp/, never data: a person checks each
- * candidate before adding it with its `source` and today's `reviewed` date.
+ * candidate before adding it with its `origin` and today's `reviewed` date.
  * Scoop buckets (MIT/Unlicense manifests), Lawnicons (Apache-2.0), and the
  * winget index (MIT) are inputs only; nothing from them is copied besides
  * reviewed identifiers.
@@ -158,6 +158,15 @@ function parseArguments(argv: readonly string[]): Arguments {
     }
   }
   return parsed;
+}
+
+/** The positive integer a count flag holds, `fallback` when it is absent;
+ *  anything else is an error naming the flag. */
+export function countFlag(name: string, value: string | undefined, fallback: number): number {
+  if (value === undefined) return fallback;
+  const count = Number(value);
+  if (!/^\d+$/.test(value.trim()) || !Number.isSafeInteger(count) || count < 1) throw new Error(`--${name} needs a positive whole number, got "${value}"`);
+  return count;
 }
 
 const DATA_DIRECTORY = fileURLToPath(new URL("../src/data/", import.meta.url));
@@ -624,7 +633,8 @@ async function main(): Promise<number> {
   if (args.command === "enrich") {
     const mode = args.positional[0];
     if (!args.out) throw new Error("enrich needs --out <file> (under tmp/)");
-    const limit = args.limit === undefined ? Number.POSITIVE_INFINITY : Number(args.limit);
+    const limit = countFlag("limit", args.limit, Number.POSITIVE_INFINITY);
+    const concurrency = countFlag("concurrency", args.concurrency, 6);
     const progress = (done: number, total: number, label: string) => {
       if (done % 10 === 0 || done === total) console.log(`  ${done}/${total} ${label}`);
     };
@@ -643,7 +653,7 @@ async function main(): Promise<number> {
       const sightings = [...scanned, ...listed.filter((sighting) => !sighting.exes.some((exe) => claimed.has(exe)))].slice(0, limit);
       console.log(`  ${sightings.length} program(s) to propose (${scanned.length} scanned, ${listed.length} from Scoop)`);
       const deepseek = deepSeekClient();
-      const options = { ...(args.apple ? { apple: appleClient() } : {}), concurrency: args.concurrency === undefined ? 6 : Number(args.concurrency) };
+      const options = { ...(args.apple ? { apple: appleClient() } : {}), concurrency };
       const run = (winget: WingetLookup) => proposeNewRecords(sightings, { deepseek, winget, catalog }, options, progress);
       proposals =
         args.index === undefined
@@ -656,8 +666,7 @@ async function main(): Promise<number> {
       const appIds = [...new Set([...scanned, ...args.appid, ...(args.top ? await steam.mostPlayed() : [])])].slice(0, limit);
       if (appIds.length === 0) throw new Error("enrich steam needs --scan <scan.json>, --top, and/or --appid <id>...");
       console.log(`  ${appIds.length} Steam app(s) to look up`);
-      const options = { concurrency: args.concurrency === undefined ? 6 : Number(args.concurrency) };
-      proposals = await proposeSteam(appIds, { deepseek: deepSeekClient(), steam, catalog }, options, progress);
+      proposals = await proposeSteam(appIds, { deepseek: deepSeekClient(), steam, catalog }, { concurrency }, progress);
     } else {
       throw new Error('enrich needs a mode: "new", "msix", "fill", or "steam"');
     }
@@ -681,7 +690,18 @@ async function main(): Promise<number> {
     return 0;
   }
   console.error(
-    "Usage: node tools/app-identity.ts check [--appfilter <file>...] | candidates --scoop <dir>... --appfilter <file>... [--out <file>] | winget --index <index.db> [--out <file>] | scan [--dir <folder>...] [--start-menu] [--out <file>] | enrich fill|new|steam [--scan <scan.json>] [--top] [--appid <id>...] [--index <index.db>] [--limit <n>] --out <file> | accept <proposals.json>..."
+    [
+      "Usage: node tools/app-identity.ts <command>",
+      "  check [--appfilter <file>...]",
+      "  candidates --scoop <dir>... --appfilter <file>... [--out <file>]",
+      "  winget --index <index.db> [--out <file>]",
+      "  scan [--dir <folder>...] [--start-menu] [--out <file>]",
+      "  enrich new [--scan <scan.json>] [--scoop <dir>...] [--index <index.db>] [--apple] [--concurrency <n>] [--limit <n>] --out <file>",
+      "  enrich msix --index <index.db> --out <file>",
+      "  enrich fill [--limit <n>] --out <file>",
+      "  enrich steam [--scan <scan.json>] [--top] [--appid <id>...] [--concurrency <n>] [--limit <n>] --out <file>",
+      "  accept <proposals.json>..."
+    ].join("\n")
   );
   return 2;
 }

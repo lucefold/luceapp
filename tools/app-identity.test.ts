@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
 import { buildShellLink } from "../src/testing/index.ts";
-import { parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./app-identity.ts";
+import { countFlag, parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./app-identity.ts";
 import { nameKey } from "./enrich.ts";
 
 void test("candidates pair Scoop shortcuts with appfilter names, skipping known and generic executables", () => {
@@ -127,4 +127,10 @@ void test("scan of a desktop takes every entry as one item and classifies what i
   } finally {
     await rm(root, { recursive: true, force: true });
   }
+});
+
+void test("count flags take positive whole numbers and name the flag otherwise", () => {
+  assert.equal(countFlag("limit", undefined, 7), 7);
+  assert.equal(countFlag("concurrency", "3", 6), 3);
+  for (const value of ["0", "-1", "1.5", "six", ""]) assert.throws(() => countFlag("concurrency", value, 6), /--concurrency needs a positive whole number/);
 });

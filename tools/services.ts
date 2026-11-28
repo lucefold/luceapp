@@ -1,9 +1,10 @@
 /**
  * Minimal clients for the services the enrichment pipeline uses: DeepSeek
  * chat (JSON output) and web search, Apple's public iTunes Search API, and
- * Steam's public store and charts APIs.
- * Requests per service are serialized and spaced to stay under each
- * service's rate limit; only 408, 429, and 5xx responses are retried.
+ * Steam's public store and charts APIs. DeepSeek requests are spaced by
+ * their start and run concurrently; Apple and Steam requests are serialized
+ * and spaced to stay under each service's rate limit. Only 408, 429, and 5xx
+ * responses are retried.
  *
  * The DeepSeek key comes from DEEPSEEK_API_KEY and is never logged.
  */
@@ -18,7 +19,8 @@ export class ServiceError extends Error {
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** Serializes calls and keeps at least `spacingMs` between their starts. */
+/** Serializes calls and keeps at least `spacingMs` between their starts:
+ *  one request in flight at a time (services with tight per-minute limits). */
 export function rateLimiter(spacingMs: number): <T>(task: () => Promise<T>) => Promise<T> {
   let chain: Promise<unknown> = Promise.resolve();
   let last = 0;
@@ -31,6 +33,18 @@ export function rateLimiter(spacingMs: number): <T>(task: () => Promise<T>) => P
     });
     chain = run.catch(() => undefined);
     return run;
+  };
+}
+
+/** Spaces call starts at least `spacingMs` apart without waiting for earlier
+ *  calls to finish, so several requests run concurrently. */
+export function startSpacer(spacingMs: number): <T>(task: () => Promise<T>) => Promise<T> {
+  let next = 0;
+  return async <T>(task: () => Promise<T>) => {
+    const start = Math.max(Date.now(), next);
+    next = start + spacingMs;
+    if (start > Date.now()) await sleep(start - Date.now());
+    return task();
   };
 }
 
@@ -67,8 +81,8 @@ export interface DeepSeekClient {
 export function deepSeekClient(apiKey: string | undefined = process.env.DEEPSEEK_API_KEY): DeepSeekClient {
   if (!apiKey) throw new Error("DEEPSEEK_API_KEY is not set.");
   const headers = { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" };
-  const searchLimit = rateLimiter(250);
-  const chatLimit = rateLimiter(100);
+  const searchLimit = startSpacer(250);
+  const chatLimit = startSpacer(100);
   return {
     search: (query, count = 10) =>
       searchLimit(async () => {
