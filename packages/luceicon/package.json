@@ -29,8 +29,11 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tests && tsc --noEmit -p preview",
+    "test": "vitest run",
     "dev": "vite serve preview",
-    "build:preview": "vite build preview"
+    "build:preview": "vite build preview",
+    "icons:win11": "pwsh -NoProfile -File tools/windows-11-icons.ps1"
   },
   "peerDependencies": {
     "luceapp": "^0.2.0"

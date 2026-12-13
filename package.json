@@ -61,9 +61,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "prepack": "npm run build",
-    "icons": "pnpm --filter luceicon dev",
-    "icons:win11": "pwsh -NoProfile -File tools/windows-11-icons.ps1",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p packages/luceicon && tsc --noEmit -p packages/luceicon/preview && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run && node --test \"tools/**/*.test.ts\"",
     "lint": "eslint .",
     "tool": "node tools/luceapp.ts"

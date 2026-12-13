@@ -5,8 +5,9 @@ if (!$IsWindows -or [Environment]::OSVersion.Version.Build -lt 22000) {
 }
 
 $root = Split-Path -Parent $PSScriptRoot
-$destination = Join-Path $root 'packages/luceicon/windows-11'
-$typesDestination = Join-Path $root 'packages/luceicon/windows-11-types'
+$repository = Split-Path -Parent (Split-Path -Parent $root)
+$destination = Join-Path $root 'windows-11'
+$typesDestination = Join-Path $root 'windows-11-types'
 $system = [Environment]::SystemDirectory
 
 function Export-WindowsIcon([string]$Path, [string]$Source, [int]$Resource = 0) {
@@ -41,7 +42,7 @@ function Save-IconPack([string]$Directory, [string]$Name, [Collections.IDictiona
 }
 
 $families = @{}
-foreach ($entry in (Get-Content -Raw -LiteralPath (Join-Path $root 'src/data/sources/windows-app.json') | ConvertFrom-Json)) {
+foreach ($entry in (Get-Content -Raw -LiteralPath (Join-Path $repository 'src/data/sources/windows-app.json') | ConvertFrom-Json)) {
     if ($entry.msix) { $families[$entry.id] = $entry.msix }
 }
 $installed = @{}

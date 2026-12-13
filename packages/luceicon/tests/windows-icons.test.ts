@@ -1,12 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BUILTIN_IDS, createAppCatalog, fileIdOfName } from "../src/index.ts";
-import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
-import { createIconPack } from "../packages/luceicon/src/index.ts";
+import { BUILTIN_IDS, createAppCatalog, fileIdOfName } from "luceapp";
+import { APP_IDENTITY_DATASET } from "luceapp/data";
+import { createIconPack } from "../src/index.ts";
 import resources from "../tools/windows-11-icons.json" with { type: "json" };
 
-const reference = new URL("../packages/luceicon/windows-11-types/manifest.json", import.meta.url);
-const everyday = new URL("../packages/luceicon/windows-11/manifest.json", import.meta.url);
+const reference = new URL("../windows-11-types/manifest.json", import.meta.url);
+const everyday = new URL("../windows-11/manifest.json", import.meta.url);
 const catalog = createAppCatalog(APP_IDENTITY_DATASET);
 const expected = Object.entries(resources).flatMap(([id, source]) =>
   [id, ...("also" in source ? source.also : [])].map((key) => [key, `icons/${id}.png`] as const)

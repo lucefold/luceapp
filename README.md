@@ -333,7 +333,7 @@ access, limits, timeouts, and caching.
 [LuceIcon](packages/luceicon/README.md) is a separate workspace package that
 matches static SVG and PNG artwork to a single LuceApp ID. In the Aurora
 example `pack.resolve("File.PDF")` returns `icons/File.PDF.svg`.
-Run `pnpm install` and `pnpm icons --open` from this repository to
+Run `pnpm install` and `pnpm --filter luceicon dev --open` from this repository to
 preview Aurora or local Windows 11 icons, open your own artwork folder and
 export a `manifest.json`.
 

@@ -11,9 +11,9 @@ function prepareWindowsExample(): void {
     const path = new URL(`../${name}/manifest.json`, import.meta.url);
     return existsSync(path) && JSON.parse(readFileSync(path, "utf8")).format === "luceicon/2";
   })) return;
-  const script = fileURLToPath(new URL("../../../tools/windows-11-icons.ps1", import.meta.url));
+  const script = fileURLToPath(new URL("../tools/windows-11-icons.ps1", import.meta.url));
   const result = spawnSync("pwsh", ["-NoProfile", "-File", script], { stdio: "inherit" });
-  if (result.status !== 0) console.warn(`Windows 11 example unavailable: ${result.error?.message ?? `exit ${result.status}`}. Run pnpm icons:win11 to retry.`);
+  if (result.status !== 0) console.warn(`Windows 11 example unavailable: ${result.error?.message ?? `exit ${result.status}`}. Run pnpm --filter luceicon icons:win11 to retry.`);
 }
 
 export default defineConfig(({ command, isPreview }) => {

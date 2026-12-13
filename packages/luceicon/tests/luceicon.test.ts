@@ -1,12 +1,12 @@
 import { readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { createAppCatalog, fileIdOfExtension, fileIdOfName } from "../src/index.ts";
-import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
-import { buildShellLink } from "../src/testing/index.ts";
-import { readItemEvidence } from "../src/windows/index.ts";
-import { createIconPack, iconPackFromFiles } from "../packages/luceicon/src/index.ts";
-import example from "../packages/luceicon/example/manifest.json" with { type: "json" };
-import schema from "../packages/luceicon/manifest.schema.json" with { type: "json" };
+import { createAppCatalog, fileIdOfExtension, fileIdOfName } from "luceapp";
+import { APP_IDENTITY_DATASET } from "luceapp/data";
+import { buildShellLink } from "luceapp/testing";
+import { readItemEvidence } from "luceapp/windows";
+import { createIconPack, iconPackFromFiles } from "../src/index.ts";
+import example from "../example/manifest.json" with { type: "json" };
+import schema from "../manifest.schema.json" with { type: "json" };
 
 const catalog = createAppCatalog(APP_IDENTITY_DATASET);
 const pack = createIconPack(example, catalog);
@@ -68,7 +68,7 @@ describe("static icon packs", () => {
   });
 
   it("round-trips the Aurora pack and accepts its IDs in the schema", () => {
-    const files = readdirSync(new URL("../packages/luceicon/example/", import.meta.url), { recursive: true, encoding: "utf8" });
+    const files = readdirSync(new URL("../example/", import.meta.url), { recursive: true, encoding: "utf8" });
     const generated = iconPackFromFiles(example.name, files, catalog);
     expect(generated.manifest).toEqual(example);
     expect(createIconPack(JSON.parse(JSON.stringify(generated.manifest)), catalog).manifest).toEqual(example);

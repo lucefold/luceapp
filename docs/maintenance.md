@@ -101,10 +101,17 @@ same format. Compound suffixes such as `tar.gz` take priority. Record known
 folder IDs, shell names, CLSIDs and default paths on the corresponding built-in
 record. Product IDs and aliases cannot claim a built-in provider prefix.
 
-Add the ID to `tools/windows-11-icons.json` under its own resource or an existing
-resource's `also` list. This controls only the Windows example's artwork.
-`pnpm icons:win11` refreshes local examples. The tests check provider ownership,
-suffix uniqueness, Windows identifiers and the example mappings.
+Add the ID to `packages/luceicon/tools/windows-11-icons.json` under its own
+resource or an existing resource's `also` list. This controls only the Windows
+example's artwork. `pnpm --filter luceicon icons:win11` refreshes local
+examples. `pnpm test` checks provider ownership, suffix uniqueness and Windows
+identifiers; `pnpm --filter luceicon test` checks the example mappings.
+
+LuceIcon (`packages/luceicon`) has its own `typecheck`, `test`, `build`,
+`build:preview`, `dev` and `icons:win11` scripts (`pnpm --filter luceicon
+<script>`). The root scripts cover `luceapp` alone, so a consumer that checks
+the package out as a workspace member (Luce's submodule) runs them without
+LuceIcon's dependencies.
 
 ## Dataset rules
 
@@ -210,7 +217,7 @@ SQLite schema v1 read through `node:sqlite`).
 ## Releasing
 
 `.github/workflows/publish.yml` runs typecheck, lint, tests, `check`, and
-`build` (both packages and the LuceIcon preview) on Windows for every push to
+`build` for both packages (and the LuceIcon preview) on Windows for every push to
 `main` and every pull request. A version tag also publishes `luceapp` and
 `luceicon`, which share one version: bump `version` in `package.json` and
 `packages/luceicon/package.json` (and LuceIcon's `luceapp` peer range on a

@@ -4,7 +4,7 @@ LuceIcon looks up SVG and PNG artwork by a single [LuceApp](https://github.com/l
 
 ## Make a pack
 
-Run `pnpm icons --open` from the repository root after installing dependencies. Pick [Aurora](example/manifest.json) to try its 12 SVGs. Search for `Microsoft.Clock`, `.pdf` or `report.pdf`. Try `Drive.System` to see the fallback to `Drive.Default`. Select an icon to check it at 16, 24, 32, 48 and 64 pixels against a light or dark background.
+Run `pnpm --filter luceicon dev --open` from the repository root after installing dependencies. Pick [Aurora](example/manifest.json) to try its 12 SVGs. Search for `Microsoft.Clock`, `.pdf` or `report.pdf`. Try `Drive.System` to see the fallback to `Drive.Default`. Select an icon to check it at 16, 24, 32, 48 and 64 pixels against a light or dark background.
 
 1. Create a folder named after your pack. Save each image directly under `icons/` as `<Provider.Name>.svg` or `<Provider.Name>.png`. Use a [product ID](https://github.com/lucefold/luceapp/blob/main/src/data/ids.json) or a built-in LuceApp ID. Keep artwork square with a transparent margin around the subject.
 
@@ -87,8 +87,8 @@ A match contains the original manifest key and relative path. A miss, `null` or 
 
 ## Windows 11 examples
 
-On Windows 11 with PowerShell 7.2 or later, `pnpm icons` prepares the local examples. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-types/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
+On Windows 11 with PowerShell 7.2 or later, the preview prepares the local examples when it starts. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-types/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
 
-Run `pnpm icons:win11` to refresh both packs after system updates. Keep custom artwork in a separate folder. The [resource list](https://github.com/lucefold/luceapp/blob/main/tools/windows-11-icons.json) records system files, resource IDs and shared images. The PDF example uses the local Microsoft Edge PDF icon when available, otherwise the Windows document image.
+Run `pnpm --filter luceicon icons:win11` to refresh both packs after system updates. Keep custom artwork in a separate folder. The [resource list](tools/windows-11-icons.json) records system files, resource IDs and shared images. The PDF example uses the local Microsoft Edge PDF icon when available, otherwise the Windows document image.
 
 Native artwork belongs to Microsoft and is subject to its own terms. Generated images and manifests stay out of Git and both npm packages. Local preview builds include the examples present at build time.

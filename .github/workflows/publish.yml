@@ -37,8 +37,10 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       - run: pnpm typecheck
+      - run: pnpm --filter luceicon typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm --filter luceicon test
       - run: node tools/luceapp.ts check
       - run: pnpm build && pnpm --filter luceicon build && pnpm --filter luceicon build:preview
 
