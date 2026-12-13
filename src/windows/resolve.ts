@@ -1,4 +1,4 @@
-import { builtinResolution, type AppCatalog, type AppResolution } from "../catalog.ts";
+import { builtinResolution, createAppCatalog, type AppCatalog, type AppResolution } from "../catalog.ts";
 import type { AppId } from "../id.ts";
 import { extensionOf, pathKey, PROGRAM_FILE_PATTERN } from "../keys.ts";
 import { BUILTIN_IDS, fileIdOfName } from "../providers.ts";
@@ -15,6 +15,7 @@ const URL_SCHEME = /^([a-z][a-z0-9+.-]*):/i;
 /** The last segment of a `::{CLSID}` parsing name (`::{A}\::{B}` → B). */
 const LAST_CLSID_SEGMENT = /(?:^|\\)::(\{[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\})$/i;
 const SHELL_NAME = /^shell:([^\\]+)(\\.*)?$/i;
+const BUILTIN_CATALOG = createAppCatalog({ ids: [], sources: {} });
 
 /** Paths reported for KNOWNFOLDERIDs take precedence over environment defaults
  *  when Windows or OneDrive has moved a folder. */
@@ -51,7 +52,8 @@ export interface PathContext {
 }
 
 export interface ItemContext extends PathContext {
-  readonly catalog: AppCatalog;
+  /** Products to resolve first. Without one, only built-in IDs resolve. */
+  readonly catalog?: AppCatalog;
 }
 
 export interface EntryContext extends ItemContext {
@@ -102,7 +104,8 @@ function resolveLaunch(evidence: WindowsItemEvidence, context: ItemContext): App
   const direct = !facts.launcher || facts.launcher === "explorer";
   const program = direct && target && !facts.exeNames && PROGRAM_FILE_PATTERN.test(target)
     ? programEvidence(target, context.environment) : undefined;
-  const app = context.catalog.resolve({
+  const catalog = context.catalog ?? BUILTIN_CATALOG;
+  const app = catalog.resolve({
     ...program, ...facts,
     ...(aumid ? { aumids: [...(facts.aumids ?? []), aumid] } : {})
   });
@@ -111,7 +114,7 @@ function resolveLaunch(evidence: WindowsItemEvidence, context: ItemContext): App
   const url = facts.urls?.[0];
   if (url !== undefined) return builtinResolution(isWebScheme(URL_SCHEME.exec(url)?.[1] ?? "") ? "Shell.Web" : "Shell.Program");
   if (!target && facts.exeNames?.length) return builtinResolution("Shell.Program");
-  if (!target && (fileName || extension) && !/\.(?:lnk|url)$/i.test(fileName ?? "")) return context.catalog.resolve(evidence);
+  if (!target && (fileName || extension) && !/\.(?:lnk|url)$/i.test(fileName ?? "")) return catalog.resolve(evidence);
   return null;
 }
 
@@ -138,6 +141,6 @@ export async function resolveEntry(path: string, evidence: WindowsItemEvidence |
   const known = locationId(expanded, context);
   if (known !== undefined) return builtinResolution(known);
   let directory: boolean | null | undefined = shortcut ? null : context.directory;
-  if (directory == null && !evidence?.version && /^[a-z]:\\/i.test(expanded)) directory = await context.isDirectory(expanded);
+  if (directory == null && !evidence?.version && !PROGRAM_FILE_PATTERN.test(expanded) && /^[a-z]:\\/i.test(expanded)) directory = await context.isDirectory(expanded);
   return builtinResolution(leafId(expanded, directory));
 }

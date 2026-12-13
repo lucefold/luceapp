@@ -220,6 +220,10 @@ files together. It prefers the product that a shortcut launches and uses
 the target's built-in ID otherwise. `resolveItem` accepts collected evidence
 without probing the filesystem. Unknown programs and web links get
 `Shell.Program` and `Shell.Web`. Unreadable shortcuts return `null`.
+Without a `catalog` in the context, both resolve built-in IDs only, which
+suits a consumer that resolves the product separately. `resolveEntry` asks
+`isDirectory` about local targets that are neither program files nor known
+locations.
 `knownFolderPaths(environment, resolve)` accepts a callback that maps
 KNOWNFOLDERIDs to real paths, including relocated folders. Pass `directory`
 when known to distinguish a dotted folder from a file. Without that fact,
@@ -231,7 +235,7 @@ when known to distinguish a dotted folder from a file. Without that fact,
   with `idOfPath` and `itemTypeOfShellLocation` with `idOfShellLocation`.
   Use `catalog.get(id)` and `catalog.lineage(id)` for metadata and fallback.
 - Replace `classifyEntry` and `classifyItem` with `resolveEntry` and
-  `resolveItem`. Supply `catalog` in the context and use the result's `id`.
+  `resolveItem` and use the result's `id`. Supply `catalog` in the context to resolve products first.
 - Replace `folder/downloads` with `Folder.Downloads` and `place/recycle-bin`
   with `Shell.RecycleBin`. For `file/document`, assign the relevant formats
   separately, such as `File.PDF` and `File.DOCX`. Use `File.Default` for

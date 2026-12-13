@@ -165,11 +165,20 @@ describe("resolveEntry", () => {
     expect((await resolveEntry("D:\\App.lnk", { aumids: ["Vendor.App.Win32"], target: "D:\\app.exe" }, entry))?.id).toBe(product.id);
     expect((await resolveEntry("shell:AppsFolder\\Vendor.App.Win32", null, entry))?.id).toBe(product.id);
     expect((await resolveEntry("D:\\Unknown.lnk", { target: "D:\\app.exe", version: { companyName: "Other" } }, entry))?.id).toBe("Shell.Program");
+    expect((await resolveEntry("D:\\Tool.lnk", { target: "D:\\tool.exe" }, entry))?.id).toBe("Shell.Program");
     expect((await resolveEntry("D:\\Home.lnk", { target: "%USERPROFILE%" }, entry))?.id).toBe("Folder.Home");
     expect((await resolveEntry("D:\\Remote.lnk", { target: "\\\\?\\UNC\\nas\\share\\a.pdf" }, entry))?.id).toBe("File.PDF");
     expect((await resolveEntry("D:\\Bin.lnk", { target: "::{645FF040-5081-101B-9F08-00AA002F954E}" }, entry))?.id).toBe("Shell.RecycleBin");
     expect((await resolveEntry("::{20D04FE0-3AEA-1069-A2D8-08002B30309D}", null, entry))?.id).toBe("Shell.Computer");
     expect(await resolveEntry("D:\\Broken.lnk", null, entry)).toBeNull();
     expect(await resolveEntry("D:\\Broken.url", {}, entry)).toBeNull();
+  });
+
+  it("resolves built-in IDs only without a catalog", async () => {
+    const { catalog: _catalog, ...builtinOnly } = { ...context, isDirectory: () => Promise.resolve(false) };
+    expect((await resolveEntry("D:\\App.lnk", { aumids: ["Vendor.App.Win32"] }, builtinOnly))?.id).toBe("Shell.Program");
+    expect((await resolveEntry("D:\\Site.url", { urls: ["https://example.com/"] }, builtinOnly))?.id).toBe("Shell.Web");
+    expect((await resolveEntry("D:\\Report.lnk", { target: "D:\\report.pdf" }, builtinOnly))?.id).toBe("File.PDF");
+    expect(resolveItem({ fileName: "notes.docx" }, builtinOnly)?.id).toBe("File.DOCX");
   });
 });
