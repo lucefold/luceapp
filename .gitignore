@@ -3,4 +3,4 @@ dist/
 tmp/
 *.tsbuildinfo
 /packages/luceicon/windows-11/
-/packages/luceicon/windows-11-types/
+/packages/luceicon/windows-11-providers/

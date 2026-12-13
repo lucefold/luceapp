@@ -5,7 +5,7 @@ import { APP_IDENTITY_DATASET } from "luceapp/data";
 import { createIconPack } from "../src/index.ts";
 import resources from "../tools/windows-11-icons.json" with { type: "json" };
 
-const reference = new URL("../windows-11-types/manifest.json", import.meta.url);
+const reference = new URL("../windows-11-providers/manifest.json", import.meta.url);
 const everyday = new URL("../windows-11/manifest.json", import.meta.url);
 const catalog = createAppCatalog(APP_IDENTITY_DATASET);
 const expected = Object.entries(resources).flatMap(([id, source]) =>

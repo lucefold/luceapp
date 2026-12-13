@@ -7,7 +7,7 @@ if (!$IsWindows -or [Environment]::OSVersion.Version.Build -lt 22000) {
 $root = Split-Path -Parent $PSScriptRoot
 $repository = Split-Path -Parent (Split-Path -Parent $root)
 $destination = Join-Path $root 'windows-11'
-$typesDestination = Join-Path $root 'windows-11-types'
+$providersDestination = Join-Path $root 'windows-11-providers'
 $system = [Environment]::SystemDirectory
 
 function Export-WindowsIcon([string]$Path, [string]$Source, [int]$Resource = 0) {
@@ -71,7 +71,7 @@ foreach ($entry in $resources.PSObject.Properties) {
     $relative = "icons/$id.png"
     $providers.Add($id, $relative)
     foreach ($other in $source.also) { $providers.Add($other, $relative) }
-    $path = Join-Path $typesDestination $relative
+    $path = Join-Path $providersDestination $relative
     $library = Join-Path $system $source.file
     $index = -$source.id
     if ($source.registered) {
@@ -91,4 +91,4 @@ foreach ($entry in $resources.PSObject.Properties) {
     }
 }
 Save-IconPack $destination 'Windows 11' $icons
-Save-IconPack $typesDestination 'Windows 11 · Providers' $providers
+Save-IconPack $providersDestination 'Windows 11 · Providers' $providers

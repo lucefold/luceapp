@@ -3,8 +3,8 @@ import { APP_IDS } from "luceapp/data/ids";
 import { createIconPack, iconPackFromFiles, type IconMatch, type IconPack } from "luceicon";
 
 const catalog = createAppCatalog({ ids: APP_IDS, sources: {} });
-const manifests = import.meta.glob("../{example,windows-11,windows-11-types}/manifest.json", { eager: true, import: "default" });
-const assets = import.meta.glob<string>("../{example,windows-11,windows-11-types}/**/*.{svg,png}", { eager: true, query: "?url", import: "default" });
+const manifests = import.meta.glob("../{example,windows-11,windows-11-providers}/manifest.json", { eager: true, import: "default" });
+const assets = import.meta.glob<string>("../{example,windows-11,windows-11-providers}/**/*.{svg,png}", { eager: true, query: "?url", import: "default" });
 const examples = document.querySelector<HTMLSelectElement>("#examples")!;
 const grid = document.querySelector("#grid")!;
 const search = document.querySelector<HTMLInputElement>("#search")!;
@@ -139,7 +139,7 @@ function loadExample(): void {
 }
 
 examples.onchange = loadExample;
-const preferred = ["../windows-11/manifest.json", "../windows-11-types/manifest.json", "../example/manifest.json"].find((path) => packs.has(path));
+const preferred = ["../windows-11/manifest.json", "../windows-11-providers/manifest.json", "../example/manifest.json"].find((path) => packs.has(path));
 if (preferred) {
   examples.value = preferred;
   loadExample();

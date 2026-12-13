@@ -87,7 +87,7 @@ A match contains the original manifest key and relative path. A miss, `null` or 
 
 ## Windows 11 examples
 
-On Windows 11 with PowerShell 7.2 or later, the preview prepares the local examples when it starts. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-types/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
+On Windows 11 with PowerShell 7.2 or later, the preview prepares the local examples when it starts. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-providers/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
 
 Run `pnpm --filter luceicon icons:win11` to refresh both packs after system updates. Keep custom artwork in a separate folder. The [resource list](tools/windows-11-icons.json) records system files, resource IDs and shared images. The PDF example uses the local Microsoft Edge PDF icon when available, otherwise the Windows document image.
 

@@ -6,7 +6,7 @@ import { defaultClientConditions, defineConfig } from "vite";
 
 function prepareWindowsExample(): void {
   if (process.platform !== "win32" || Number(release().split(".")[2]) < 22000) return;
-  const packs = ["windows-11", "windows-11-types"];
+  const packs = ["windows-11", "windows-11-providers"];
   if (packs.every((name) => {
     const path = new URL(`../${name}/manifest.json`, import.meta.url);
     return existsSync(path) && JSON.parse(readFileSync(path, "utf8")).format === "luceicon/2";
