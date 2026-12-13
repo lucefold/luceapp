@@ -1,5 +1,5 @@
 export { appIdKey, isAppId, type AppId } from "./id.ts";
-export { BUILTIN_IDS, BUILTIN_PROVIDERS, fileIdOfExtension, fileIdOfName, type BuiltinProvider } from "./providers.ts";
+export { BUILTIN_IDS, BUILTIN_PROVIDERS, builtinIdentity, fileIdOfExtension, fileIdOfName, type BuiltinProvider } from "./providers.ts";
 export { exeNameKey, identifierKey, PROGRAM_FILE_PATTERN, pathKey, steamAppIdOfUrl } from "./keys.ts";
 export {
   SOURCE_KINDS,

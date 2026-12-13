@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  appIdKey, BUILTIN_IDS, BUILTIN_PROVIDERS, createAppCatalog, fileIdOfExtension, fileIdOfName, isAppId, validateDataset
+  appIdKey, BUILTIN_IDS, BUILTIN_PROVIDERS, builtinIdentity, createAppCatalog, fileIdOfExtension, fileIdOfName, isAppId, validateDataset
 } from "../src/index.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 
@@ -18,9 +18,11 @@ describe("Provider.Name", () => {
         expect(isAppId(identity.id)).toBe(true);
         expect(identity.id.split(".")[0]).toBe(name);
         expect(catalog.get(identity.id.toLowerCase())).toBe(identity);
+        expect(builtinIdentity(identity.id.toUpperCase())).toBe(identity);
       }
     }
     for (const old of ["file/document", "folder/downloads", ".pdf", "File.Document"]) expect(catalog.get(old)).toBeUndefined();
+    expect(builtinIdentity("Tencent.WeChat")).toBeUndefined();
     expect(catalog.lineage("FiLe.PdF").map(({ id }) => id)).toEqual(["File.PDF", "File.Default"]);
     expect(catalog.lineage("File.Default")).toHaveLength(1);
     expect(catalog.lineage("Shell.Web")).toHaveLength(1);

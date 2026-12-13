@@ -175,7 +175,8 @@ shortcut, not the file it points at.
 Every catalog includes the [built-in IDs](src/data/providers.json), even
 when the caller supplies an empty product registry. `catalog.identities`
 enumerates both. `BUILTIN_PROVIDERS` groups the built-ins by provider and
-`BUILTIN_IDS` lists their records. The same `catalog.get`, `catalog.resolve`
+`BUILTIN_IDS` lists their records. `builtinIdentity(id)` looks one up
+case-insensitively without a catalog. The same `catalog.get`, `catalog.resolve`
 and `catalog.lineage` APIs work for software and files.
 
 | Provider | Examples | Recognition |
