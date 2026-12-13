@@ -2,3 +2,5 @@ node_modules/
 dist/
 tmp/
 *.tsbuildinfo
+/packages/luceicon/windows-11/
+/packages/luceicon/windows-11-types/

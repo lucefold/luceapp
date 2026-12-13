@@ -4,19 +4,19 @@ import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
 import {
+  BUILTIN_IDS,
   createAppCatalog,
   SOURCE_KINDS,
   validateDataset,
   type AppCatalog,
   type AppIdentityDataset,
-  type AppResolution,
-  type ItemType
+  type AppResolution
 } from "../src/index.ts";
 import { GENERIC_EXECUTABLES } from "../src/validate.ts";
 import { APP_IDENTITY_DATASET } from "../src/data/index.ts";
 import {
-  classifyEntry,
   readItemEvidence,
+  resolveEntry,
   withProgramVersion,
   type RandomAccessFile,
   type WindowsEnvironment,
@@ -62,12 +62,10 @@ import { appleClient, deepSeekClient, steamClient } from "./services.ts";
  *     normalized name that its `winget` entries do not list yet.
  *
  *   node tools/luceapp.ts scan [--dir <folder>...] [--start-menu] [--out <file>]
- *     Resolves and classifies every item on this machine's desktops (or in
- *     the given folders, each entry one item; with --start-menu also every
- *     shortcut in both Start Menu trees) and prints the coverage of
- *     launchable items and the items per type; the report (evidence, type,
- *     resolution, and the version strings of unresolved programs) holds
- *     local paths, so write it under tmp/.
+ *     Resolves every item on this machine's desktops (or in the given folders,
+ *     each entry one item; with --start-menu also every shortcut in both Start
+ *     Menu trees) and prints product coverage of launchable items and counts
+ *     by id. The report includes evidence with local paths, so write it under tmp/.
  *
  *   node tools/luceapp.ts enrich new [--scan <scan.json>] [--scoop <bucket-dir>...] [--index <index.db>]
  *       [--apple] [--concurrency <n>] [--limit <n>] --out <file>
@@ -424,8 +422,6 @@ function readWingetIndex(db: DatabaseSync): WingetIndex {
 
 export interface ScanItem {
   file: string;
-  /** The item's type (`classifyItem`), null when nothing it opens is known. */
-  type: ItemType | null;
   /** The item's evidence, with its program's PE version strings. */
   evidence: WindowsItemEvidence;
   identity: Pick<AppResolution, "id" | "source" | "rule" | "strength" | "conditions"> | null;
@@ -433,17 +429,24 @@ export interface ScanItem {
 
 export interface ScanReport {
   scanned: number;
-  /** Items that launch software or a site: type `program` or `web`. */
+  /** Product matches plus Shell.Program and Shell.Web. */
   launchable: number;
+  /** Product matches only. */
   resolved: number;
-  /** Items per type (`none` when the type is unknown). */
-  byType: Record<string, number>;
+  /** Items per id (`none` for unreadable or empty shortcuts). */
+  byId: Record<string, number>;
   byRule: Record<string, number>;
   byLauncher: Record<string, number>;
   urls: number;
   /** Executable names that more than one distinct program path uses. */
   sharedExecutables: { exe: string; paths: string[] }[];
   items: ScanItem[];
+}
+
+export function readScanItems(file: string): ScanItem[] {
+  const report = JSON.parse(readFileSync(file, "utf8")) as ScanReport;
+  if (!report.byId) throw new Error(`Missing byId in ${file}. Please rerun node tools/luceapp.ts scan --out "${file}" with the original scan options.`);
+  return report.items;
 }
 
 /** A folder to scan: a desktop shows each entry as one item (`items`); a
@@ -498,8 +501,9 @@ async function listEntries(folder: ScanFolder, path = folder.path, depth = 0): P
 }
 
 /** Evidence of a file with its program's version strings (local programs only). */
-async function scanEvidence(file: string, environment: WindowsEnvironment): Promise<WindowsItemEvidence> {
-  const evidence = (await readItemEvidence(file, async (path) => new Uint8Array(await readFile(path)), environment)) ?? {};
+async function scanEvidence(file: string, environment: WindowsEnvironment): Promise<WindowsItemEvidence | null> {
+  const evidence = await readItemEvidence(file, async (path) => new Uint8Array(await readFile(path)), environment);
+  if (!evidence) return null;
   const handles: FileHandle[] = [];
   try {
     return await withProgramVersion(evidence, async (path): Promise<RandomAccessFile | null> => {
@@ -521,16 +525,7 @@ async function scanEvidence(file: string, environment: WindowsEnvironment): Prom
   }
 }
 
-/** Whether a local path is a directory; null when it cannot be checked. */
-async function isDirectory(path: string): Promise<boolean | null> {
-  if (!/^[a-z]:\\/i.test(path)) return null;
-  return stat(path).then(
-    (info) => info.isDirectory(),
-    () => null
-  );
-}
-
-/** Resolves and classifies every item in the given folders. */
+/** Resolves every item in the given folders. */
 export async function scanFolders(
   folders: readonly ScanFolder[],
   environment: WindowsEnvironment,
@@ -540,13 +535,18 @@ export async function scanFolders(
   for (const entry of (await Promise.all(folders.map((folder) => listEntries(folder)))).flat()) byPath.set(entry.path, entry);
   const entries = [...byPath.values()].sort((left, right) => left.path.localeCompare(right.path));
   const items: ScanItem[] = [];
+  const isDirectory = async (path: string) =>
+    byPath.get(path)?.directory ??
+    stat(path).then(
+      (info) => info.isDirectory(),
+      () => null
+    );
   for (const entry of entries) {
-    const evidence = entry.directory ? {} : await scanEvidence(entry.path, environment);
-    const resolution = catalog.resolve(evidence);
+    const evidence = entry.directory ? null : await scanEvidence(entry.path, environment);
+    const resolution = await resolveEntry(entry.path, evidence, { environment, catalog, isDirectory, directory: entry.directory });
     items.push({
       file: entry.path,
-      type: await classifyEntry(entry.path, evidence, { environment, isDirectory }),
-      evidence,
+      evidence: evidence ?? {},
       identity: resolution
         ? { id: resolution.id, source: resolution.source, rule: resolution.rule, strength: resolution.strength, conditions: resolution.conditions }
         : null
@@ -558,19 +558,24 @@ export async function scanFolders(
     return counts;
   };
   const pathsByExe = new Map<string, Set<string>>();
+  let resolved = 0;
   for (const item of items) {
+    if (!item.identity) continue;
+    if (item.identity.source !== "builtin") resolved++;
+    else if (item.identity.id !== "Shell.Program") continue;
     const exe = item.evidence.exeNames?.[0];
     const path = item.evidence.paths?.[0];
-    if (item.type !== "program" || exe === undefined || path === undefined) continue;
+    if (exe === undefined || path === undefined) continue;
     const paths = pathsByExe.get(exe) ?? new Set<string>();
     paths.add(path.toLowerCase());
     pathsByExe.set(exe, paths);
   }
+  const byId = count(items.map((item) => item.identity?.id ?? "none"));
   return {
     scanned: items.length,
-    launchable: items.filter((item) => item.type === "program" || item.type === "web").length,
-    resolved: items.filter((item) => item.identity !== null).length,
-    byType: count(items.map((item) => item.type ?? "none")),
+    launchable: resolved + (byId["Shell.Program"] ?? 0) + (byId["Shell.Web"] ?? 0),
+    resolved,
+    byId,
     byRule: count(items.map((item) => item.identity?.rule)),
     byLauncher: count(items.map((item) => item.evidence.launcher)),
     urls: items.filter((item) => (item.evidence.urls?.length ?? 0) > 0).length,
@@ -598,7 +603,7 @@ async function main(): Promise<number> {
       for (const [id, packages] of uncovered) console.log(`  uncovered: ${id} (${packages.join(", ")})`);
     }
     const counts = SOURCE_KINDS.map((kind) => `${kind} ${APP_IDENTITY_DATASET.sources[kind]?.length ?? 0}`).join(", ");
-    console.log(problems.length === 0 ? `✓ ${APP_IDENTITY_DATASET.ids.length} identities and their sources pass (${counts}).` : `${problems.length} problem(s).`);
+    console.log(problems.length === 0 ? `✓ ${APP_IDENTITY_DATASET.ids.length} products and their sources pass (${counts}). ${BUILTIN_IDS.length} built-in IDs.` : `${problems.length} problem(s).`);
     return problems.length === 0 ? 0 : 1;
   }
   if (args.command === "candidates") {
@@ -623,7 +628,7 @@ async function main(): Promise<number> {
     console.log(
       `${report.resolved}/${report.launchable} launchable items resolved (${percent}%) in ${folders.length} folder(s); ${report.scanned - report.launchable} other item(s).`
     );
-    console.log(`  by type: ${JSON.stringify(report.byType)}`);
+    console.log(`  by id: ${JSON.stringify(report.byId)}`);
     console.log(`  by rule: ${JSON.stringify(report.byRule)}; launchers: ${JSON.stringify(report.byLauncher)}; URLs: ${report.urls}`);
     console.log(`  executables shared by several programs: ${report.sharedExecutables.map((entry) => entry.exe).join(", ") || "none"}`);
     if (args.out) writeReview(report, args.out, report.items.length, "scanned item(s)");
@@ -646,7 +651,7 @@ async function main(): Promise<number> {
     } else if (mode === "new") {
       if (args.scan === undefined && args.scoop.length === 0) throw new Error("enrich new needs --scan <scan.json> and/or --scoop <bucket-dir>...");
       const catalog = createAppCatalog(APP_IDENTITY_DATASET);
-      const scanned = args.scan === undefined ? [] : programSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items, catalog);
+      const scanned = args.scan === undefined ? [] : programSightings(readScanItems(args.scan), catalog);
       const listed = scoopSightings(readScoopApps(args.scoop), catalog);
       const claimed = new Set(scanned.flatMap((sighting) => sighting.exes));
       const sightings = [...scanned, ...listed.filter((sighting) => !sighting.exes.some((exe) => claimed.has(exe)))].slice(0, limit);
@@ -661,7 +666,7 @@ async function main(): Promise<number> {
     } else if (mode === "steam") {
       const catalog = createAppCatalog(APP_IDENTITY_DATASET);
       const steam = steamClient();
-      const scanned = args.scan === undefined ? [] : steamSightings((JSON.parse(readFileSync(args.scan, "utf8")) as ScanReport).items, catalog);
+      const scanned = args.scan === undefined ? [] : steamSightings(readScanItems(args.scan), catalog);
       const appIds = [...new Set([...scanned, ...args.appid, ...(args.top ? await steam.mostPlayed() : [])])].slice(0, limit);
       if (appIds.length === 0) throw new Error("enrich steam needs --scan <scan.json>, --top, and/or --appid <id>...");
       console.log(`  ${appIds.length} Steam app(s) to look up`);

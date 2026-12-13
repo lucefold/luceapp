@@ -8,11 +8,16 @@ export interface Provenance {
   readonly reviewed: string;
 }
 
-/**
- * One product in the identity registry: the only thing an app id names.
- * Everything that recognizes or maps the product lives in sources.
- */
+/** One Provider.Name identity in the catalog. */
 export interface AppIdentity extends Provenance {
+  readonly extensions?: readonly string[];
+  readonly freedesktop?: string;
+  readonly windows?: {
+    readonly knownFolders?: readonly string[];
+    readonly clsids?: readonly string[];
+    readonly shellNames?: readonly string[];
+    readonly paths?: readonly string[];
+  };
   readonly id: AppId;
   /** English display name. */
   readonly name: string;

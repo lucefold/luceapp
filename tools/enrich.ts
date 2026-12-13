@@ -36,6 +36,7 @@ import {
 } from "../src/index.ts";
 import { conditionKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN } from "../src/keys.ts";
 import { mappedValue } from "../src/model.ts";
+import { usesBuiltinProvider } from "../src/providers.ts";
 import { GENERIC_EXECUTABLES, hasExeCondition } from "../src/validate.ts";
 import type { AppleApp, AppleClient, DeepSeekClient, SearchHit, SteamApp, SteamClient } from "./services.ts";
 
@@ -147,7 +148,7 @@ async function mapConcurrent<T, R>(items: readonly T[], concurrency: number, tas
 // ---------------------------------------------------------------------------
 
 export const APPLE_SYSTEM_PROMPT = `You map software products to their official Apple App Store listings.
-You get one product — its app id (Publisher.Product), display name, Android package names, Windows executables, and winget ids — and candidate apps from the iPhone/iPad App Store and the Mac App Store.
+You get one product — its app id (Provider.Name), display name, Android package names, Windows executables, and winget ids — and candidate apps from the iPhone/iPad App Store and the Mac App Store.
 Pick the candidate that is the SAME product published by the SAME vendor:
 - "ios": the official iPhone/iPad app of this product, or null.
 - "macos": the official Mac App Store app of this product, or null.
@@ -283,7 +284,7 @@ function isUnclaimed(exe: string, companyName: string | undefined, paths: readon
 
 interface ScanItemLike {
   readonly file: string;
-  readonly identity: unknown;
+  readonly identity: { readonly id: string } | null;
   readonly evidence: {
     readonly exeNames?: readonly string[];
     readonly paths?: readonly string[];
@@ -296,7 +297,7 @@ interface ScanItemLike {
 export function programSightings(items: readonly ScanItemLike[], catalog: AppCatalog): ProgramSighting[] {
   const byExe = new Map<string, ProgramSighting>();
   for (const item of items) {
-    if (item.identity !== null || (item.evidence.urls?.length ?? 0) > 0) continue;
+    if (item.identity?.id !== "Shell.Program" || (item.evidence.urls?.length ?? 0) > 0) continue;
     const exe = item.evidence.exeNames?.[0];
     const version = item.evidence.version;
     const paths = item.evidence.paths ?? [];
@@ -366,7 +367,7 @@ export const NEW_RECORD_SYSTEM_PROMPT = `You maintain an open dataset that gives
 You get one Windows program — its executables, shortcut titles, install paths, version strings, and for package-manager listings a description and homepage — plus candidates: winget packages, Google Play apps (from web search), and possibly App Store apps.
 Decide whether it is a software product a user launches (not an uninstaller, updater, helper, driver panel, crash reporter, or a game's internal launcher). If it is not, answer {"skip": true, "reason": "..."}.
 Otherwise describe the product:
-- "id": "Publisher.Product" — ASCII letters, digits, and "-" per segment, 2-4 segments. Reuse a winget candidate's id verbatim when that winget package is this product itself; never use an installer, architecture, language, region, or platform-edition id (drop suffixes like ".x64", ".CN", ".Mainland", "Desktop", "Portable"). Publisher is the brand owner (the company or the project). Never put a version in the id.
+- "id": "Provider.Name" — ASCII letters, digits, and "-" per segment, 2-4 segments. Reuse a winget candidate's id verbatim when that winget package is this product itself; never use an installer, architecture, language, region, or platform-edition id (drop suffixes like ".x64", ".CN", ".Mainland", "Desktop", "Portable"). Provider is the brand owner (the company or the project). Never put a version in the id.
 - "name": the product's English display name.
 - "exe": the executables from the given list that launch THIS product (leave out bundled tools that are separate products, consoles, and helpers).
 - "android", "ios", "macos": ONLY candidate values for the same product by the same vendor (Android package names, iOS trackIds, Mac trackIds); empty lists otherwise. Never a third-party client, lookalike, or companion app.
@@ -426,6 +427,7 @@ export function newRecordProposal(sighting: ProgramSighting, answer: unknown, ca
   const macIds = within("macos", stringList(reply.macos), new Set(candidates.mac.map((app) => String(app.trackId))));
   const winget = within("winget", stringList(reply.winget), new Set(candidates.winget.map((entry) => entry.id)));
   const existing = isAppId(id) ? catalog.get(id) : undefined;
+  if (usesBuiltinProvider(id)) failed.push(`"${id}" uses a reserved built-in provider`);
   const path = exe.length === 1 && exe[0] !== undefined ? pathPatternFor(exe[0], sighting.paths) : undefined;
   const fields: ProposedFields = {
     ...(existing ? {} : { name }),
@@ -506,7 +508,7 @@ export const STEAM_PRODUCT_TYPES: ReadonlySet<string> = new Set(["game", "applic
 export function steamSightings(items: readonly ScanItemLike[], catalog: AppCatalog): string[] {
   const ids = new Set<string>();
   for (const item of items) {
-    if (item.identity !== null) continue;
+    if (item.identity?.id !== "Shell.Program") continue;
     for (const url of item.evidence.urls ?? []) {
       const appId = steamAppIdOfUrl(url);
       if (appId !== null && catalog.resolve({ urls: [url] }) === null) ids.add(appId);
@@ -519,7 +521,7 @@ export const STEAM_SYSTEM_PROMPT = `You maintain an open dataset that gives ever
 You get one Steam app — its app id, store name, developers, and publishers — plus registered identities whose names resemble it.
 If one registered identity is this same product, answer with its id verbatim.
 Otherwise describe a new identity:
-- "id": "Publisher.Product" — ASCII letters, digits, and "-" per segment, 2-4 segments, words joined in PascalCase. Publisher is the brand owner: the developer studio, or the publisher when it owns the franchise. Product is the game or app name without edition, cut, remaster, year, or platform suffixes ("Disco Elysium - The Final Cut" by ZA/UM → "ZAUM.DiscoElysium"); a numbered sequel keeps its number ("Slay the Spire 2" → "MegaCrit.SlayTheSpire2"). Use the official English name for a non-English title. Never put a version in the id.
+- "id": "Provider.Name" — ASCII letters, digits, and "-" per segment, 2-4 segments, words joined in PascalCase. Provider is the brand owner: the developer studio, or the publisher when it owns the franchise. Name is the game or app name without edition, cut, remaster, year, or platform suffixes ("Disco Elysium - The Final Cut" by ZA/UM → "ZAUM.DiscoElysium"); a numbered sequel keeps its number ("Slay the Spire 2" → "MegaCrit.SlayTheSpire2"). Use the official English name for a non-English title. Never put a version in the id.
 - "name": the product's English display name without edition suffixes.
 - "confidence": "high" only when you are sure what the product is and who owns it.
 If the app is not a product a user launches (a dedicated server, SDK, soundtrack, or tool for another game), answer {"skip": true, "reason": "..."}.
@@ -531,6 +533,7 @@ export function steamIdentityCandidates(name: string, catalog: AppCatalog): AppI
   if (key.length === 0) return [];
   return catalog.identities
     .filter((identity) => {
+      if (identity.origin === "builtin") return false;
       const other = nameKey(identity.name);
       return other === key || (Math.min(other.length, key.length) >= 4 && (other.startsWith(key) || key.startsWith(other)));
     })
@@ -546,6 +549,7 @@ export function steamProposal(app: SteamApp, answer: unknown, candidates: readon
   const name = typeof reply.name === "string" ? reply.name.trim() : "";
   if (!isAppId(id)) failed.push(`"${id}" is not an app id`);
   if (name.length === 0) failed.push("no name");
+  if (usesBuiltinProvider(id)) failed.push(`"${id}" uses a reserved built-in provider`);
   const chosen = candidates.find((identity) => appIdKey(identity.id) === appIdKey(id));
   const registered = isAppId(id) ? catalog.get(id) : undefined;
   if (!chosen && registered) failed.push(`"${id}" already names "${registered.name}", which is not a candidate`);
@@ -676,6 +680,10 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
   for (const proposal of proposals) {
     if (proposal.failed.length > 0 || proposal.confidence !== "high") {
       rejected.push(proposal);
+      continue;
+    }
+    if (usesBuiltinProvider(proposal.id)) {
+      rejected.push({ ...proposal, failed: [`"${proposal.id}" uses a reserved built-in provider`] });
       continue;
     }
     const existing = ids.find((identity) => appIdKey(identity.id) === appIdKey(proposal.id));

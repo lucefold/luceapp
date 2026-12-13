@@ -1,9 +1,9 @@
 # LuceApp
 
-LuceApp gives one stable id per software product, and parallel sources that recognize it on
-a real machine or map it to other platforms — plus one type per item for
-everything on a desktop that is not a product (folders, known folders, shell
-locations, drives, files by category, web links).
+LuceApp uses a single `Provider.Name` ID for the thing a desktop entry opens.
+An application can resolve to `Tencent.WeChat`, a document to `File.PDF`,
+a folder to `Folder.Downloads` and the Recycle Bin to `Shell.RecycleBin`.
+All four use the same catalog, comparison rules and lookup API.
 
 `Google.Chrome` is Chrome whether a machine shows `chrome.exe`, a shortcut
 with AppUserModelID `Chrome`, or the Android app `com.android.chrome`. The id
@@ -19,12 +19,13 @@ loads the ones it uses, and each entry records where it came from.
 
 ## Ids
 
-`Publisher.Product`, optionally a third or fourth segment
-(`TeamViewer.TeamViewer.QuickSupport`); ASCII letters, digits, and `-` per
-segment, at most 128 characters, compared case-insensitively.
+`Provider.Name` accepts two to four segments, up to 128 characters in total.
+Segments contain ASCII letters, digits and `-`. IDs compare case-insensitively.
+`File`, `Folder`, `Drive` and `Shell` are reserved [built-in providers](#built-in-providers).
 
-- Publisher is the brand owner (the company or the project), not a
-  distributor or packager (`Tencent.WeChat`, `Kong.Insomnia`).
+For software products, the brand owner (company or project) is the provider.
+For example, `Tencent.WeChat` and `Kong.Insomnia` use the publisher's name.
+
 - A winget id is reused verbatim when its publisher is the brand owner and
   it names the product itself (`Google.Chrome`, `Valve.Steam`); version,
   installer, architecture, language, region, and platform-edition ids are
@@ -169,68 +170,74 @@ own declarations win over its program, in the order `windows-app`, `steam`,
 is never merged, and a consumer that shows a shortcut resolves that
 shortcut, not the file it points at.
 
-## Item types
+## Built-in providers
 
-Most of a desktop is not a product: folders, Downloads, the Recycle Bin, a
-drive, documents, pictures, a web link. Every item whose target is known gets
-exactly one **type** from a closed vocabulary (`src/data/item-types.json`),
-so a consumer — an icon pack, a launcher, a file grouping — can address all
-of it. The classifiers return null only when there is nothing to type: a
-shortcut that could not be read, or evidence that names nothing it opens.
+Every catalog includes the [built-in IDs](src/data/providers.json), even
+when the caller supplies an empty product registry. `catalog.identities`
+enumerates both. `BUILTIN_PROVIDERS` groups the built-ins by provider and
+`BUILTIN_IDS` lists their records. The same `catalog.get`, `catalog.resolve`
+and `catalog.lineage` APIs work for software and files.
 
-| Type | What | Recognized by |
+| Provider | Examples | Recognition |
 | --- | --- | --- |
-| `program` | software: a program file (`.exe`, `.msc`, `.cpl`), an AUMID or AppsFolder item (`shell:AppsFolder\<AUMID>`), a non-web URI (`steam://…`, `ms-settings:`) | the evidence above |
-| `web` | a web address (`http`, `https`, `ftp`) | the URL |
-| `place`, `place/computer`, `place/recycle-bin`, `place/network`, `place/control-panel`, `place/libraries`, `place/quick-access` | a shell location with no file-system path | shell CLSID (shortcut ID list, `::{…}`), `shell:` canonical name |
-| `drive`, `drive/system`, `drive/network` | a volume root, the Windows drive, a `\\server\share` root | the path |
-| `folder`, `folder/desktop`, `folder/documents`, `folder/downloads`, `folder/music`, `folder/pictures`, `folder/videos`, `folder/home`, `folder/onedrive`, `folder/start-menu`, `folder/startup`, `folder/app-data`, `folder/program-files`, `folder/windows` | a folder, or a known folder | KNOWNFOLDERID path, shell CLSID, `shell:` name |
-| `file`, `file/text`, `file/document`, `file/spreadsheet`, `file/presentation`, `file/image`, `file/video`, `file/audio`, `file/archive`, `file/disk-image`, `file/installer`, `file/script`, `file/code`, `file/font` | a file, by category | file extension |
-
-- A type id is lowercase segments joined by `/`; it never looks like an app
-  id, so the two can share a key space. A type's parent is its prefix
-  (`folder/downloads` → `folder`): consumers fall back along
-  `itemTypeLineage`. Types are never removed or renamed.
-- The type is a fallback name, never an identity: two items of the same type
-  are not the same thing, and a consumer uses an item's app id first, then a
-  specific key it owns (a file extension), then the type lineage.
-- The type describes the same one item `resolve` takes: what the shortcut,
-  internet shortcut, or file opens, as the user sees it.
-- Each record carries the standard identifiers that recognize it — file
-  extensions, Windows KNOWNFOLDERIDs, shell CLSIDs, `shell:` canonical names,
-  default paths — and the freedesktop Icon Naming Specification name that
-  draws it (`folder-download`, `user-trash`), so a Linux icon theme maps onto
-  the same vocabulary.
+| `File` | `File.PDF`, `File.DOCX`, `File.XLSX`, `File.PNG`, `File.TarGz` | Filename or suffix |
+| `Folder` | `Folder.Documents`, `Folder.Downloads`, `Folder.OneDrive` | Known folder path, Shell name or CLSID |
+| `Drive` | `Drive.System`, `Drive.Network` | Drive or network share root |
+| `Shell` | `Shell.RecycleBin`, `Shell.Computer`, `Shell.Program`, `Shell.Web` | Shell location or unresolved launch target |
 
 ```ts
-import { ITEM_TYPES, itemTypeLineage } from "luceapp";
-import { classifyEntry, classifyItem, itemTypeOfShellLocation, readItemEvidence } from "luceapp/windows";
+import { createAppCatalog, fileIdOfExtension, fileIdOfName } from "luceapp";
+import { idOfPath, idOfShellLocation } from "luceapp/windows";
 
-// One desktop entry: a shortcut by what it opens, anything else by itself.
-await classifyEntry(path, await readItemEvidence(path, readFile, process.env), { environment: process.env, isDirectory });
-// → "folder/downloads", "place/recycle-bin", "program", "web", "file/video", … or null for an unreadable shortcut
-classifyItem({ urls: ["https://bilibili.com"] }, { environment: process.env });  // → "web" (from evidence alone, no directory check)
-itemTypeOfShellLocation("::{645FF040-5081-101B-9F08-00AA002F954E}");             // → "place/recycle-bin"
-itemTypeOfShellLocation("shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"); // → "program"
-itemTypeLineage("folder/downloads");                                             // → ["folder/downloads", "folder"]
+const catalog = createAppCatalog({ ids: [], sources: {} });
+catalog.resolve({ fileName: "Annual report.PDF" })?.id; // File.PDF
+catalog.resolve({ extension: "docx" })?.id;             // File.DOCX
+catalog.get("file.jpeg")?.extensions;                  // ["jpeg", "jpg", "jpe", "jfif"]
+fileIdOfExtension(".JPG");                              // File.JPEG
+fileIdOfName("backups/2026.11.tar.gz");                // File.TarGz
+idOfPath("C:\\", { environment: { SystemDrive: "C:" } }); // Drive.System
+idOfShellLocation("shell:Downloads");                  // Folder.Downloads
+catalog.lineage("File.PDF").map(({ id }) => id);        // ["File.PDF", "File.Default"]
 ```
 
-Shell locations without a file-system path are Shell parsing names
-(`::{CLSID}`, `shell:Downloads`) wherever they appear — a shortcut whose
-target is one shell folder, `explorer.exe <location>`, a host's own desktop
-item — and `itemTypeOfShellLocation` (which `itemTypeOfPath` uses) names them
-by their last `::{CLSID}` segment or `shell:` name, and something inside a
-`shell:` folder by its own name (`shell:Downloads\a.pdf` is a document); a
-location the vocabulary has no name for, including an unlisted `shell:` name,
-is `place`; an app inside AppsFolder is a `program`. `ITEM_TYPES` (root entry
-only) is the whole vocabulary. `knownFolderPaths(environment, resolve)` builds
-the machine's known folder paths once: `resolve` maps a KNOWNFOLDERID to its
-real path (`SHGetKnownFolderPath`, Electron `app.getPath`) in hosts that can
-ask Windows, on top of every type's default paths
-(`%USERPROFILE%\Downloads`), which alone miss folders the user or OneDrive
-moved. `directory` is the caller's check of the target; without it a path
-with no extension counts as a folder, and `classifyEntry` asks `isDirectory`
-only where the type depends on it.
+`catalog.lineage` walks from the identity to its product (`variantOf`) and
+then to its provider's `.Default`. A built-in may name a product as its
+`variantOf`: `Shell.ControlPanel` is the Shell location of
+`Microsoft.ControlPanel`, so its lineage with the published registry is
+`Shell.ControlPanel` → `Microsoft.ControlPanel` → `Shell.Default`, and an icon
+keyed by the product covers the Shell location too.
+
+`fileIdOfName` accepts a known file's path or name. It tries the longest
+registered suffix on the last path segment. Suffixes are case-insensitive
+and `fileIdOfExtension` accepts an optional leading dot. Unknown file
+formats and extensionless files resolve to `File.Default`. File recognition
+uses the name alone. For example, `.ts` means TypeScript. Program files
+(`.exe`, `.msc`, `.cpl`) get `Shell.Program` when a product cannot be
+identified. When both `fileName` and `extension` are present, the name wins.
+
+On Windows, `resolveEntry` handles directories, shortcuts and ordinary
+files together. It prefers the product that a shortcut launches and uses
+the target's built-in ID otherwise. `resolveItem` accepts collected evidence
+without probing the filesystem. Unknown programs and web links get
+`Shell.Program` and `Shell.Web`. Unreadable shortcuts return `null`.
+`knownFolderPaths(environment, resolve)` accepts a callback that maps
+KNOWNFOLDERIDs to real paths, including relocated folders. Pass `directory`
+when known to distinguish a dotted folder from a file. Without that fact,
+`idOfPath` treats an extensionless path as a folder.
+
+### Migrate from 0.1
+
+- Replace `itemTypeOfExtension` with `fileIdOfExtension`, `itemTypeOfPath`
+  with `idOfPath` and `itemTypeOfShellLocation` with `idOfShellLocation`.
+  Use `catalog.get(id)` and `catalog.lineage(id)` for metadata and fallback.
+- Replace `classifyEntry` and `classifyItem` with `resolveEntry` and
+  `resolveItem`. Supply `catalog` in the context and use the result's `id`.
+- Replace `folder/downloads` with `Folder.Downloads` and `place/recycle-bin`
+  with `Shell.RecycleBin`. For `file/document`, assign the relevant formats
+  separately, such as `File.PDF` and `File.DOCX`. Use `File.Default` for
+  shared fallback artwork. See the [icon pack migration](packages/luceicon/README.md#migrate-from-luceicon1).
+- Regenerate scan reports before enrichment. Read `item.identity?.id` and
+  `byId` in place of `item.type` and `byType`.
 
 ## Usage
 
@@ -284,11 +291,12 @@ order above); `mapped` and `byMapped` leave counterparts out unless asked;
 ### Windows evidence
 
 ```ts
-import { readItemEvidence, withProgramVersion } from "luceapp/windows";
+import { readItemEvidence, resolveEntry, withProgramVersion } from "luceapp/windows";
 
 const evidence = await readItemEvidence(path, (file) => fs.readFile(file), process.env);
 const withVersion = evidence && (await withProgramVersion(evidence, openRandomAccess));
-const identity = withVersion && catalog.resolve(withVersion);
+const match = await resolveEntry(path, withVersion, { catalog, environment: process.env, isDirectory });
+const id = match?.id; // e.g. Tencent.WeChat, File.PDF or Folder.Downloads
 ```
 
 A host that caches version strings itself reads them with
@@ -314,6 +322,15 @@ access, limits, timeouts, and caching.
 
 
 `luceapp/testing` builds synthetic `.lnk` bytes for tests.
+
+## Icon packs
+
+[LuceIcon](packages/luceicon/README.md) is a separate workspace package that
+matches static SVG and PNG artwork to a single LuceApp ID. In the Aurora
+example `pack.resolve("File.PDF")` returns `icons/File.PDF.svg`.
+Run `pnpm install` and `pnpm icons --open` from this repository to
+preview Aurora or local Windows 11 icons, open your own artwork folder and
+export a `manifest.json`.
 
 ## Maintaining the data
 

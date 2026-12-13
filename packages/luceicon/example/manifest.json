@@ -1,0 +1,18 @@
+{
+  "format": "luceicon/2",
+  "name": "Aurora",
+  "icons": {
+    "Microsoft.Clock": "icons/Microsoft.Clock.svg",
+    "Microsoft.Calculator": "icons/Microsoft.Calculator.svg",
+    "Tencent.WeChat": "icons/Tencent.WeChat.svg",
+    "Microsoft.WindowsTerminal": "icons/Microsoft.WindowsTerminal.svg",
+    "Folder.Default": "icons/Folder.Default.svg",
+    "Folder.Downloads": "icons/Folder.Downloads.svg",
+    "File.Default": "icons/File.Default.svg",
+    "File.PDF": "icons/File.PDF.svg",
+    "Shell.Web": "icons/Shell.Web.svg",
+    "Shell.Program": "icons/Shell.Program.svg",
+    "Shell.Default": "icons/Shell.Default.svg",
+    "Drive.Default": "icons/Drive.Default.svg"
+  }
+}

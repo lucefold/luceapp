@@ -1,5 +1,6 @@
 import { appIdKey, type AppId } from "./id.ts";
-import { conditionKey, exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, steamAppIdOfUrl } from "./keys.ts";
+import { conditionKey, exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, PROGRAM_FILE_PATTERN, steamAppIdOfUrl } from "./keys.ts";
+import { BUILTIN_IDS, builtinIdentity, fileIdOfExtension, fileIdOfName, providerDefault, usesBuiltinProvider } from "./providers.ts";
 import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
 import { compileUrlPattern, isWebScheme, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
 import {
@@ -18,6 +19,9 @@ import {
  * shortcut's URL, an AppsFolder entry, a media session).
  */
 export interface ItemFacts {
+  /** A known file's name or path, or just its extension when only that is available. */
+  readonly fileName?: string;
+  readonly extension?: string;
   /** AppUserModelIDs the item declares (shortcut property store, an
    *  AppsFolder target, a media session). */
   readonly aumids?: readonly string[];
@@ -58,7 +62,7 @@ export interface ProgramFacts {
 export interface AppEvidence extends ItemFacts, ProgramFacts {}
 
 /** How a resolution matched. */
-export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" | "original-filename";
+export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" | "original-filename" | "builtin";
 
 /** Conditions of a `windows-exe` entry that held (`path`: its path pattern). */
 export type ExeCondition = "path" | "company" | "product" | "args";
@@ -70,12 +74,12 @@ const STRENGTH_RANK: Readonly<Record<AppMatchStrength, number>> = { strong: 3, m
 export interface AppResolution {
   readonly id: AppId;
   readonly identity: AppIdentity;
-  readonly source: RecognitionSource;
+  readonly source: RecognitionSource | "builtin";
   readonly rule: AppMatchRule;
   readonly strength: AppMatchStrength;
   /** The normalized evidence key that matched: the AUMID, package family,
    *  Steam app id, program path, or file name — for a `url` match the
-   *  matching pattern's key. */
+   *  matching pattern's key, for a built-in match its canonical ID. */
   readonly key: string;
   /** The `windows-exe` conditions that held; their number is the strength
    *  (none weak, one medium, two or more strong). A path pattern is the
@@ -95,8 +99,7 @@ export interface AppCatalog {
   get(id: string): AppIdentity | undefined;
   /** The product of a variant, the identity itself otherwise. */
   productOf(id: string): AppIdentity | undefined;
-  /** The identity and, for a variant, its product: the fallback chain
-   *  consumers walk when keying data by app id. */
+  /** The identity first, then its base product or built-in provider default. */
   lineage(id: string): readonly AppIdentity[];
   /** What a mapping source maps the product to, primary first: the
    *  identity's own entries, else its product's. Counterparts are left out
@@ -105,10 +108,14 @@ export interface AppCatalog {
   /** Identities a mapping source maps to this value; identities it lists
    *  only as a counterpart are left out unless asked for. */
   byMapped(kind: MappingSource, value: string, options?: MappedOptions): readonly AppIdentity[];
-  /** The one product one item's evidence identifies, or null: the strongest
-   *  match over the loaded recognition sources (tie order in the README,
-   *  "Resolution: one item, one identity"). Never more than one identity. */
+  /** The strongest product match, otherwise the supplied file's built-in identity. */
   resolve(evidence: AppEvidence): AppResolution | null;
+}
+
+export function builtinResolution(id: AppId): AppResolution {
+  const identity = builtinIdentity(id);
+  if (!identity) throw new Error(`Unknown built-in ID "${id}"`);
+  return { id: identity.id, identity, source: "builtin", rule: "builtin", strength: "weak", key: identity.id, conditions: [] };
 }
 
 function strengthOf(conditions: number): AppMatchStrength {
@@ -119,9 +126,12 @@ function strengthOf(conditions: number): AppMatchStrength {
 export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   const byId = new Map<string, AppIdentity>();
   for (const identity of dataset.ids) {
-    for (const id of [identity.id, ...(identity.aliases ?? [])]) if (!byId.has(appIdKey(id))) byId.set(appIdKey(id), identity);
+    for (const id of [identity.id, ...(identity.aliases ?? [])]) {
+      if (usesBuiltinProvider(id)) throw new Error(`"${id}" uses a reserved built-in provider`);
+      if (!byId.has(appIdKey(id))) byId.set(appIdKey(id), identity);
+    }
   }
-  const get = (id: string) => byId.get(appIdKey(id));
+  const get = (id: string) => byId.get(appIdKey(id)) ?? builtinIdentity(id);
   const productOf = (id: string) => {
     const identity = get(id);
     return identity?.variantOf !== undefined ? (get(identity.variantOf) ?? identity) : identity;
@@ -284,14 +294,14 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   };
 
   return {
-    identities: dataset.ids,
+    identities: [...dataset.ids, ...BUILTIN_IDS],
     get,
     productOf,
     lineage: (id) => {
       const identity = get(id);
       if (!identity) return [];
-      const product = productOf(id);
-      return product && product !== identity ? [identity, product] : [identity];
+      const chain = [identity, identity.variantOf ? get(identity.variantOf) : undefined, providerDefault(identity.id)];
+      return [...new Set(chain)].filter((entry): entry is AppIdentity => entry !== undefined);
     },
     mapped: (kind, id, options = {}) => {
       const index = mappingIndex(kind);
@@ -305,11 +315,18 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       return [...new Set(identities)].filter((identity): identity is AppIdentity => identity !== undefined);
     },
     resolve: (evidence) => {
+      const file = evidence.fileName?.trim();
+      if (file && PROGRAM_FILE_PATTERN.test(file)) {
+        evidence = { ...evidence, exeNames: evidence.exeNames ?? [file], paths: evidence.paths ?? [file] };
+      }
       let best: AppResolution | null = null;
       for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveUrl(evidence), resolveExe(evidence)]) {
         if (found && (!best || STRENGTH_RANK[found.strength] > STRENGTH_RANK[best.strength])) best = found;
       }
-      return best;
+      if (best) return best;
+      if (file) return builtinResolution(fileIdOfName(file));
+      if (evidence.extension?.trim()) return builtinResolution(fileIdOfExtension(evidence.extension));
+      return null;
     }
   };
 }

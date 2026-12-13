@@ -3,9 +3,10 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import test from "node:test";
+import { createAppCatalog } from "../src/index.ts";
 import { buildShellLink } from "../src/testing/index.ts";
-import { countFlag, parseAppFilterItems, proposeCandidates, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./luceapp.ts";
-import { nameKey } from "./enrich.ts";
+import { countFlag, parseAppFilterItems, proposeCandidates, readScanItems, reviewWinget, scanFolders, scoopShortcuts, type WingetIndex } from "./luceapp.ts";
+import { nameKey, programSightings, steamSightings } from "./enrich.ts";
 
 void test("candidates pair Scoop shortcuts with appfilter names, skipping known and generic executables", () => {
   const items = parseAppFilterItems(`<resources>
@@ -87,8 +88,8 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
     assert.equal(report.scanned, 5);
     assert.equal(report.launchable, 4);
     assert.equal(report.resolved, 4);
-    assert.deepEqual(report.byType, { program: 4, "file/text": 1 });
-    assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1, steam: 1 });
+    assert.deepEqual(report.byId, { "Google.Chrome": 1, "Microsoft.Calculator": 1, "Tencent.WeChat": 1, "Valve.Dota2": 1, "File.TXT": 1 });
+    assert.deepEqual(report.byRule, { aumid: 1, msix: 1, exe: 1, steam: 1, builtin: 1 });
     assert.deepEqual(report.byLauncher, { "apps-folder": 1 });
     assert.equal(report.urls, 1);
     const byFile = new Map(report.items.map((item) => [basename(item.file), item.identity?.id ?? null]));
@@ -96,7 +97,7 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
       "Calculator.lnk": "Microsoft.Calculator",
       "Chrome.lnk": "Google.Chrome",
       "Dota 2.url": "Valve.Dota2",
-      "Notes.lnk": null,
+      "Notes.lnk": "File.TXT",
       "Weixin.lnk": "Tencent.WeChat"
     });
   } finally {
@@ -104,7 +105,7 @@ void test("scan resolves shortcuts, internet shortcuts, and programs in the give
   }
 });
 
-void test("scan of a desktop takes every entry as one item and classifies what it is", async () => {
+void test("scan resolves every desktop entry and keeps unknown programs and games for enrichment", async () => {
   const root = await mkdtemp(join(tmpdir(), "luceapp-desktop-"));
   try {
     await mkdir(join(root, "Projects", "Inner"), { recursive: true });
@@ -114,16 +115,41 @@ void test("scan of a desktop takes every entry as one item and classifies what i
     await writeFile(join(root, "This PC.lnk"), buildShellLink({ shellFolder: "{20D04FE0-3AEA-1069-A2D8-08002B30309D}" }));
     await writeFile(join(root, "Downloads.lnk"), buildShellLink({ target: "C:\\Windows\\explorer.exe", args: "shell:Downloads" }));
     await writeFile(join(root, "Site.url"), "[InternetShortcut]\r\nURL=https://example.com/\r\n");
-    const report = await scanFolders([{ path: root, layout: "items" }], { USERPROFILE: "C:\\Users\\me", SystemRoot: "C:\\Windows" });
-    const types = Object.fromEntries(report.items.map((item) => [basename(item.file), item.type]));
-    assert.deepEqual(types, {
-      "Downloads.lnk": "folder/downloads",
-      Projects: "folder",
-      "Roadmap.pdf": "file/document",
-      "Site.url": "web",
-      "This PC.lnk": "place/computer"
+    await mkdir(join(root, "Archive.lnk"));
+    await mkdir(join(root, "Tools.exe"));
+    await writeFile(join(root, "Broken.lnk"), "bad link");
+    await writeFile(join(root, "Game.url"), "[InternetShortcut]\r\nURL=steam://rungameid/12345\r\n");
+    await writeFile(join(root, "Editor.lnk"), buildShellLink({ target: "D:\\Tools\\editor.exe" }));
+    await writeFile(join(root, "README"), "text");
+    await writeFile(join(root, "Backup.tar.gz"), "archive");
+    const catalog = createAppCatalog({ ids: [], sources: {} });
+    const report = await scanFolders([{ path: root, layout: "items" }], { USERPROFILE: "C:\\Users\\me", SystemRoot: "C:\\Windows" }, catalog);
+    const ids = Object.fromEntries(report.items.map((item) => [basename(item.file), item.identity?.id ?? null]));
+    assert.deepEqual(ids, {
+      "Archive.lnk": "Folder.Default",
+      "Backup.tar.gz": "File.TarGz",
+      "Broken.lnk": null,
+      "Downloads.lnk": "Folder.Downloads",
+      "Editor.lnk": "Shell.Program",
+      "Game.url": "Shell.Program",
+      Projects: "Folder.Default",
+      README: "File.Default",
+      "Roadmap.pdf": "File.PDF",
+      "Site.url": "Shell.Web",
+      "This PC.lnk": "Shell.Computer",
+      "Tools.exe": "Folder.Default"
     });
-    assert.equal(report.launchable, 1);
+    assert.equal(report.launchable, 3);
+    assert.equal(report.resolved, 0);
+    assert.equal(report.byId.none, 1);
+    assert.equal(report.byId["Shell.Program"], 2);
+    const file = join(root, "scan.json");
+    await writeFile(file, JSON.stringify(report));
+    const items = readScanItems(file);
+    assert.deepEqual(programSightings(items, catalog).map((item) => item.exes), [["editor.exe"]]);
+    assert.deepEqual(steamSightings(items, catalog), ["12345"]);
+    await writeFile(file, JSON.stringify({ byType: {}, items: [] }));
+    assert.throws(() => readScanItems(file), /rerun .*scan/);
   } finally {
     await rm(root, { recursive: true, force: true });
   }

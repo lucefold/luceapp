@@ -1,0 +1,672 @@
+{
+  "File": [
+    {"id": "File.Default", "name": "File"},
+    {"id": "File.TXT", "name": "Plain text", "extensions": ["txt"], "freedesktop": "text-x-generic"},
+    {"id": "File.MD", "name": "Markdown", "extensions": ["md", "markdown"], "freedesktop": "text-x-generic"},
+    {"id": "File.LOG", "name": "Log", "extensions": ["log"], "freedesktop": "text-x-generic"},
+    {"id": "File.INI", "name": "INI configuration", "extensions": ["ini"], "freedesktop": "text-x-generic"},
+    {"id": "File.CFG", "name": "Configuration (CFG)", "extensions": ["cfg"], "freedesktop": "text-x-generic"},
+    {"id": "File.CONF", "name": "Configuration (CONF)", "extensions": ["conf"], "freedesktop": "text-x-generic"},
+    {"id": "File.NFO", "name": "NFO", "extensions": ["nfo"], "freedesktop": "text-x-generic"},
+    {"id": "File.RST", "name": "reStructuredText", "extensions": ["rst"], "freedesktop": "text-x-generic"},
+    {"id": "File.SRT", "name": "SubRip subtitles", "extensions": ["srt"], "freedesktop": "text-x-generic"},
+    {"id": "File.ASS", "name": "Advanced SubStation Alpha subtitles", "extensions": ["ass"], "freedesktop": "text-x-generic"},
+    {"id": "File.LRC", "name": "Lyrics", "extensions": ["lrc"], "freedesktop": "text-x-generic"},
+    {"id": "File.TEX", "name": "TEX", "extensions": ["tex"], "freedesktop": "text-x-generic"},
+    {"id": "File.VTT", "name": "WebVTT subtitles", "extensions": ["vtt"], "freedesktop": "text-x-generic"},
+    {"id": "File.SUB", "name": "SUB", "extensions": ["sub"], "freedesktop": "text-x-generic"},
+    {"id": "File.SSA", "name": "SSA", "extensions": ["ssa"], "freedesktop": "text-x-generic"},
+    {"id": "File.PROPERTIES", "name": "PROPERTIES", "extensions": ["properties"], "freedesktop": "text-x-generic"},
+    {"id": "File.ENV", "name": "Environment file", "extensions": ["env"], "freedesktop": "text-x-generic"},
+    {"id": "File.GITIGNORE", "name": "Git ignore file", "extensions": ["gitignore"], "freedesktop": "text-x-generic"},
+    {"id": "File.EDITORCONFIG", "name": "EditorConfig", "extensions": ["editorconfig"], "freedesktop": "text-x-generic"},
+    {"id": "File.DOC", "name": "Word 97–2003 document", "extensions": ["doc"], "freedesktop": "x-office-document"},
+    {"id": "File.DOCX", "name": "Word document", "extensions": ["docx"], "freedesktop": "x-office-document"},
+    {"id": "File.DOCM", "name": "Macro-enabled Word document", "extensions": ["docm"], "freedesktop": "x-office-document"},
+    {"id": "File.DOT", "name": "Word 97–2003 template", "extensions": ["dot"], "freedesktop": "x-office-document"},
+    {"id": "File.DOTX", "name": "Word template", "extensions": ["dotx"], "freedesktop": "x-office-document"},
+    {"id": "File.ODT", "name": "OpenDocument text", "extensions": ["odt"], "freedesktop": "x-office-document"},
+    {"id": "File.RTF", "name": "Rich text", "extensions": ["rtf"], "freedesktop": "x-office-document"},
+    {"id": "File.WPS", "name": "WPS Writer document", "extensions": ["wps"], "freedesktop": "x-office-document"},
+    {"id": "File.PAGES", "name": "Pages document", "extensions": ["pages"], "freedesktop": "x-office-document"},
+    {"id": "File.PDF", "name": "PDF document", "extensions": ["pdf"], "freedesktop": "application-pdf"},
+    {"id": "File.XPS", "name": "XPS", "extensions": ["xps"], "freedesktop": "x-office-document"},
+    {"id": "File.OXPS", "name": "OXPS", "extensions": ["oxps"], "freedesktop": "x-office-document"},
+    {"id": "File.EPUB", "name": "EPUB book", "extensions": ["epub"], "freedesktop": "x-office-document"},
+    {"id": "File.MOBI", "name": "Mobipocket book", "extensions": ["mobi"], "freedesktop": "x-office-document"},
+    {"id": "File.AZW3", "name": "Kindle book (AZW3)", "extensions": ["azw3"], "freedesktop": "x-office-document"},
+    {"id": "File.DJVU", "name": "DJVU", "extensions": ["djvu"], "freedesktop": "x-office-document"},
+    {"id": "File.CHM", "name": "CHM", "extensions": ["chm"], "freedesktop": "x-office-document"},
+    {"id": "File.DOTM", "name": "Macro-enabled Word template", "extensions": ["dotm"], "freedesktop": "x-office-document"},
+    {"id": "File.ODF", "name": "ODF", "extensions": ["odf"], "freedesktop": "x-office-document"},
+    {"id": "File.OTT", "name": "OTT", "extensions": ["ott"], "freedesktop": "x-office-document"},
+    {"id": "File.FB2", "name": "FB2", "extensions": ["fb2"], "freedesktop": "x-office-document"},
+    {"id": "File.AZW", "name": "AZW", "extensions": ["azw"], "freedesktop": "x-office-document"},
+    {"id": "File.CBZ", "name": "CBZ", "extensions": ["cbz"], "freedesktop": "x-office-document"},
+    {"id": "File.CBR", "name": "CBR", "extensions": ["cbr"], "freedesktop": "x-office-document"},
+    {"id": "File.DJV", "name": "DJV", "extensions": ["djv"], "freedesktop": "x-office-document"},
+    {"id": "File.XLS", "name": "Excel 97–2003 workbook", "extensions": ["xls"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLSX", "name": "Excel workbook", "extensions": ["xlsx"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLSM", "name": "Macro-enabled Excel workbook", "extensions": ["xlsm"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLSB", "name": "Excel binary workbook", "extensions": ["xlsb"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLT", "name": "Excel 97–2003 template", "extensions": ["xlt"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLTX", "name": "Excel template", "extensions": ["xltx"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.ODS", "name": "OpenDocument spreadsheet", "extensions": ["ods"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.CSV", "name": "Comma-separated values", "extensions": ["csv"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.TSV", "name": "Tab-separated values", "extensions": ["tsv"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.ET", "name": "WPS spreadsheet", "extensions": ["et"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.NUMBERS", "name": "Numbers spreadsheet", "extensions": ["numbers"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.XLTM", "name": "XLTM", "extensions": ["xltm"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.OTS", "name": "OTS", "extensions": ["ots"], "freedesktop": "x-office-spreadsheet"},
+    {"id": "File.PPT", "name": "PowerPoint 97–2003 presentation", "extensions": ["ppt"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PPTX", "name": "PowerPoint presentation", "extensions": ["pptx"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PPTM", "name": "Macro-enabled PowerPoint presentation", "extensions": ["pptm"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PPS", "name": "PowerPoint 97–2003 slide show", "extensions": ["pps"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PPSX", "name": "PowerPoint slide show", "extensions": ["ppsx"], "freedesktop": "x-office-presentation"},
+    {"id": "File.POT", "name": "PowerPoint 97–2003 template", "extensions": ["pot"], "freedesktop": "x-office-presentation"},
+    {"id": "File.POTX", "name": "PowerPoint template", "extensions": ["potx"], "freedesktop": "x-office-presentation"},
+    {"id": "File.ODP", "name": "OpenDocument presentation", "extensions": ["odp"], "freedesktop": "x-office-presentation"},
+    {"id": "File.KEY", "name": "Keynote presentation", "extensions": ["key"], "freedesktop": "x-office-presentation"},
+    {"id": "File.DPS", "name": "WPS presentation", "extensions": ["dps"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PPSM", "name": "PPSM", "extensions": ["ppsm"], "freedesktop": "x-office-presentation"},
+    {"id": "File.POTM", "name": "POTM", "extensions": ["potm"], "freedesktop": "x-office-presentation"},
+    {"id": "File.OTP", "name": "OTP", "extensions": ["otp"], "freedesktop": "x-office-presentation"},
+    {"id": "File.PNG", "name": "PNG image", "extensions": ["png"], "freedesktop": "image-x-generic"},
+    {"id": "File.JPEG", "name": "JPEG image", "extensions": ["jpeg", "jpg", "jpe", "jfif"], "freedesktop": "image-x-generic"},
+    {"id": "File.GIF", "name": "GIF image", "extensions": ["gif"], "freedesktop": "image-x-generic"},
+    {"id": "File.BMP", "name": "BMP", "extensions": ["bmp"], "freedesktop": "image-x-generic"},
+    {"id": "File.WEBP", "name": "WebP image", "extensions": ["webp"], "freedesktop": "image-x-generic"},
+    {"id": "File.TIFF", "name": "TIFF image", "extensions": ["tiff", "tif"], "freedesktop": "image-x-generic"},
+    {"id": "File.ICO", "name": "Windows icon", "extensions": ["ico"], "freedesktop": "image-x-generic"},
+    {"id": "File.SVG", "name": "Scalable Vector Graphics", "extensions": ["svg"], "freedesktop": "image-x-generic"},
+    {"id": "File.HEIC", "name": "HEIC", "extensions": ["heic"], "freedesktop": "image-x-generic"},
+    {"id": "File.HEIF", "name": "HEIF", "extensions": ["heif"], "freedesktop": "image-x-generic"},
+    {"id": "File.AVIF", "name": "AVIF", "extensions": ["avif"], "freedesktop": "image-x-generic"},
+    {"id": "File.JXL", "name": "JXL", "extensions": ["jxl"], "freedesktop": "image-x-generic"},
+    {"id": "File.PSD", "name": "Photoshop document", "extensions": ["psd"], "freedesktop": "image-x-generic"},
+    {"id": "File.AI", "name": "Illustrator artwork", "extensions": ["ai"], "freedesktop": "image-x-generic"},
+    {"id": "File.EPS", "name": "EPS", "extensions": ["eps"], "freedesktop": "image-x-generic"},
+    {"id": "File.XCF", "name": "XCF", "extensions": ["xcf"], "freedesktop": "image-x-generic"},
+    {"id": "File.KRA", "name": "KRA", "extensions": ["kra"], "freedesktop": "image-x-generic"},
+    {"id": "File.RAW", "name": "Camera RAW", "extensions": ["raw"], "freedesktop": "image-x-generic"},
+    {"id": "File.CR2", "name": "CR2", "extensions": ["cr2"], "freedesktop": "image-x-generic"},
+    {"id": "File.CR3", "name": "CR3", "extensions": ["cr3"], "freedesktop": "image-x-generic"},
+    {"id": "File.NEF", "name": "NEF", "extensions": ["nef"], "freedesktop": "image-x-generic"},
+    {"id": "File.ARW", "name": "ARW", "extensions": ["arw"], "freedesktop": "image-x-generic"},
+    {"id": "File.DNG", "name": "DNG", "extensions": ["dng"], "freedesktop": "image-x-generic"},
+    {"id": "File.APNG", "name": "APNG", "extensions": ["apng"], "freedesktop": "image-x-generic"},
+    {"id": "File.SVGZ", "name": "SVGZ", "extensions": ["svgz"], "freedesktop": "image-x-generic"},
+    {"id": "File.PSB", "name": "PSB", "extensions": ["psb"], "freedesktop": "image-x-generic"},
+    {"id": "File.CDR", "name": "CDR", "extensions": ["cdr"], "freedesktop": "image-x-generic"},
+    {"id": "File.AFDESIGN", "name": "AFDESIGN", "extensions": ["afdesign"], "freedesktop": "image-x-generic"},
+    {"id": "File.AFPHOTO", "name": "AFPHOTO", "extensions": ["afphoto"], "freedesktop": "image-x-generic"},
+    {"id": "File.SKETCH", "name": "SKETCH", "extensions": ["sketch"], "freedesktop": "image-x-generic"},
+    {"id": "File.DDS", "name": "DDS", "extensions": ["dds"], "freedesktop": "image-x-generic"},
+    {"id": "File.TGA", "name": "TGA", "extensions": ["tga"], "freedesktop": "image-x-generic"},
+    {"id": "File.JP2", "name": "JP2", "extensions": ["jp2"], "freedesktop": "image-x-generic"},
+    {"id": "File.ORF", "name": "ORF", "extensions": ["orf"], "freedesktop": "image-x-generic"},
+    {"id": "File.RAF", "name": "RAF", "extensions": ["raf"], "freedesktop": "image-x-generic"},
+    {"id": "File.RW2", "name": "RW2", "extensions": ["rw2"], "freedesktop": "image-x-generic"},
+    {"id": "File.MP4", "name": "MP4 video", "extensions": ["mp4"], "freedesktop": "video-x-generic"},
+    {"id": "File.M4V", "name": "M4V", "extensions": ["m4v"], "freedesktop": "video-x-generic"},
+    {"id": "File.MKV", "name": "Matroska video", "extensions": ["mkv"], "freedesktop": "video-x-generic"},
+    {"id": "File.MOV", "name": "QuickTime movie", "extensions": ["mov"], "freedesktop": "video-x-generic"},
+    {"id": "File.AVI", "name": "AVI", "extensions": ["avi"], "freedesktop": "video-x-generic"},
+    {"id": "File.WMV", "name": "WMV", "extensions": ["wmv"], "freedesktop": "video-x-generic"},
+    {"id": "File.FLV", "name": "FLV", "extensions": ["flv"], "freedesktop": "video-x-generic"},
+    {"id": "File.WEBM", "name": "WebM video", "extensions": ["webm"], "freedesktop": "video-x-generic"},
+    {"id": "File.MPEG", "name": "MPEG", "extensions": ["mpeg", "mpg"], "freedesktop": "video-x-generic"},
+    {"id": "File.M2TS", "name": "M2TS", "extensions": ["m2ts"], "freedesktop": "video-x-generic"},
+    {"id": "File.MTS", "name": "MTS", "extensions": ["mts"], "freedesktop": "video-x-generic"},
+    {"id": "File.3GP", "name": "3GP", "extensions": ["3gp"], "freedesktop": "video-x-generic"},
+    {"id": "File.RM", "name": "RM", "extensions": ["rm"], "freedesktop": "video-x-generic"},
+    {"id": "File.RMVB", "name": "RMVB", "extensions": ["rmvb"], "freedesktop": "video-x-generic"},
+    {"id": "File.VOB", "name": "VOB", "extensions": ["vob"], "freedesktop": "video-x-generic"},
+    {"id": "File.OGV", "name": "OGV", "extensions": ["ogv"], "freedesktop": "video-x-generic"},
+    {"id": "File.ASF", "name": "ASF", "extensions": ["asf"], "freedesktop": "video-x-generic"},
+    {"id": "File.F4V", "name": "F4V", "extensions": ["f4v"], "freedesktop": "video-x-generic"},
+    {"id": "File.M2V", "name": "M2V", "extensions": ["m2v"], "freedesktop": "video-x-generic"},
+    {"id": "File.MPEG4", "name": "MPEG4", "extensions": ["mpeg4"], "freedesktop": "video-x-generic"},
+    {"id": "File.MP3", "name": "MP3 audio", "extensions": ["mp3"], "freedesktop": "audio-x-generic"},
+    {"id": "File.FLAC", "name": "FLAC audio", "extensions": ["flac"], "freedesktop": "audio-x-generic"},
+    {"id": "File.WAV", "name": "WAV", "extensions": ["wav"], "freedesktop": "audio-x-generic"},
+    {"id": "File.AAC", "name": "AAC", "extensions": ["aac"], "freedesktop": "audio-x-generic"},
+    {"id": "File.M4A", "name": "M4A", "extensions": ["m4a"], "freedesktop": "audio-x-generic"},
+    {"id": "File.OGG", "name": "OGG", "extensions": ["ogg", "oga"], "freedesktop": "audio-x-generic"},
+    {"id": "File.OPUS", "name": "OPUS", "extensions": ["opus"], "freedesktop": "audio-x-generic"},
+    {"id": "File.WMA", "name": "WMA", "extensions": ["wma"], "freedesktop": "audio-x-generic"},
+    {"id": "File.APE", "name": "APE", "extensions": ["ape"], "freedesktop": "audio-x-generic"},
+    {"id": "File.AIFF", "name": "AIFF audio", "extensions": ["aiff", "aif"], "freedesktop": "audio-x-generic"},
+    {"id": "File.MIDI", "name": "MIDI sequence", "extensions": ["midi", "mid"], "freedesktop": "audio-x-generic"},
+    {"id": "File.AMR", "name": "AMR", "extensions": ["amr"], "freedesktop": "audio-x-generic"},
+    {"id": "File.DSF", "name": "DSF", "extensions": ["dsf"], "freedesktop": "audio-x-generic"},
+    {"id": "File.DFF", "name": "DFF", "extensions": ["dff"], "freedesktop": "audio-x-generic"},
+    {"id": "File.M4B", "name": "M4B", "extensions": ["m4b"], "freedesktop": "audio-x-generic"},
+    {"id": "File.MKA", "name": "MKA", "extensions": ["mka"], "freedesktop": "audio-x-generic"},
+    {"id": "File.AC3", "name": "AC3", "extensions": ["ac3"], "freedesktop": "audio-x-generic"},
+    {"id": "File.DTS", "name": "DTS", "extensions": ["dts"], "freedesktop": "audio-x-generic"},
+    {"id": "File.CAF", "name": "CAF", "extensions": ["caf"], "freedesktop": "audio-x-generic"},
+    {"id": "File.ALAC", "name": "ALAC", "extensions": ["alac"], "freedesktop": "audio-x-generic"},
+    {"id": "File.ZIP", "name": "ZIP archive", "extensions": ["zip"], "freedesktop": "package-x-generic"},
+    {"id": "File.RAR", "name": "RAR archive", "extensions": ["rar"], "freedesktop": "package-x-generic"},
+    {"id": "File.7Z", "name": "7-Zip archive", "extensions": ["7z"], "freedesktop": "package-x-generic"},
+    {"id": "File.TAR", "name": "TAR archive", "extensions": ["tar"], "freedesktop": "package-x-generic"},
+    {"id": "File.GZ", "name": "Gzip stream", "extensions": ["gz"], "freedesktop": "package-x-generic"},
+    {"id": "File.BZ2", "name": "Bzip2 stream", "extensions": ["bz2"], "freedesktop": "package-x-generic"},
+    {"id": "File.XZ", "name": "XZ stream", "extensions": ["xz"], "freedesktop": "package-x-generic"},
+    {"id": "File.ZST", "name": "Zstandard stream", "extensions": ["zst"], "freedesktop": "package-x-generic"},
+    {"id": "File.LZ", "name": "LZ", "extensions": ["lz"], "freedesktop": "package-x-generic"},
+    {"id": "File.LZMA", "name": "LZMA", "extensions": ["lzma"], "freedesktop": "package-x-generic"},
+    {"id": "File.CAB", "name": "CAB", "extensions": ["cab"], "freedesktop": "package-x-generic"},
+    {"id": "File.ARJ", "name": "ARJ", "extensions": ["arj"], "freedesktop": "package-x-generic"},
+    {"id": "File.BR", "name": "BR", "extensions": ["br"], "freedesktop": "package-x-generic"},
+    {"id": "File.LZ4", "name": "LZ4", "extensions": ["lz4"], "freedesktop": "package-x-generic"},
+    {"id": "File.Z", "name": "Z", "extensions": ["z"], "freedesktop": "package-x-generic"},
+    {"id": "File.JAR", "name": "Java archive", "extensions": ["jar"], "freedesktop": "package-x-generic"},
+    {"id": "File.WAR", "name": "WAR", "extensions": ["war"], "freedesktop": "package-x-generic"},
+    {"id": "File.CPIO", "name": "CPIO", "extensions": ["cpio"], "freedesktop": "package-x-generic"},
+    {"id": "File.ISO", "name": "ISO disk image", "extensions": ["iso"]},
+    {"id": "File.IMG", "name": "IMG", "extensions": ["img"]},
+    {"id": "File.VHD", "name": "Virtual hard disk", "extensions": ["vhd"]},
+    {"id": "File.VHDX", "name": "Hyper-V virtual hard disk", "extensions": ["vhdx"]},
+    {"id": "File.VMDK", "name": "VMDK", "extensions": ["vmdk"]},
+    {"id": "File.WIM", "name": "WIM", "extensions": ["wim"]},
+    {"id": "File.ESD", "name": "ESD", "extensions": ["esd"]},
+    {"id": "File.DMG", "name": "DMG", "extensions": ["dmg"]},
+    {"id": "File.VDI", "name": "VDI", "extensions": ["vdi"]},
+    {"id": "File.NRG", "name": "NRG", "extensions": ["nrg"]},
+    {"id": "File.QCOW2", "name": "QCOW2", "extensions": ["qcow2"]},
+    {"id": "File.MSI", "name": "Windows Installer package", "extensions": ["msi"]},
+    {"id": "File.MSP", "name": "Windows Installer patch", "extensions": ["msp"]},
+    {"id": "File.MSIX", "name": "MSIX package", "extensions": ["msix"]},
+    {"id": "File.MSIXBUNDLE", "name": "MSIXBUNDLE", "extensions": ["msixbundle"]},
+    {"id": "File.APPX", "name": "APPX", "extensions": ["appx"]},
+    {"id": "File.APPXBUNDLE", "name": "APPXBUNDLE", "extensions": ["appxbundle"]},
+    {"id": "File.APPINSTALLER", "name": "APPINSTALLER", "extensions": ["appinstaller"]},
+    {"id": "File.APK", "name": "Android package", "extensions": ["apk"]},
+    {"id": "File.DEB", "name": "DEB", "extensions": ["deb"]},
+    {"id": "File.RPM", "name": "RPM", "extensions": ["rpm"]},
+    {"id": "File.PKG", "name": "PKG", "extensions": ["pkg"]},
+    {"id": "File.AAB", "name": "AAB", "extensions": ["aab"]},
+    {"id": "File.APKS", "name": "APKS", "extensions": ["apks"]},
+    {"id": "File.XAPK", "name": "XAPK", "extensions": ["xapk"]},
+    {"id": "File.CRX", "name": "CRX", "extensions": ["crx"]},
+    {"id": "File.VSIX", "name": "VSIX", "extensions": ["vsix"]},
+    {"id": "File.BAT", "name": "Windows batch script", "extensions": ["bat"], "freedesktop": "text-x-script"},
+    {"id": "File.CMD", "name": "Windows command script", "extensions": ["cmd"], "freedesktop": "text-x-script"},
+    {"id": "File.PS1", "name": "PowerShell script", "extensions": ["ps1"], "freedesktop": "text-x-script"},
+    {"id": "File.PSM1", "name": "PowerShell module", "extensions": ["psm1"], "freedesktop": "text-x-script"},
+    {"id": "File.VBS", "name": "VBScript", "extensions": ["vbs"], "freedesktop": "text-x-script"},
+    {"id": "File.VBE", "name": "VBE", "extensions": ["vbe"], "freedesktop": "text-x-script"},
+    {"id": "File.WSF", "name": "WSF", "extensions": ["wsf"], "freedesktop": "text-x-script"},
+    {"id": "File.AHK", "name": "AutoHotkey", "extensions": ["ahk"], "freedesktop": "text-x-script"},
+    {"id": "File.SH", "name": "Shell script", "extensions": ["sh"], "freedesktop": "text-x-script"},
+    {"id": "File.REG", "name": "Registry entry", "extensions": ["reg"], "freedesktop": "text-x-script"},
+    {"id": "File.BASH", "name": "BASH", "extensions": ["bash"], "freedesktop": "text-x-script"},
+    {"id": "File.ZSH", "name": "ZSH", "extensions": ["zsh"], "freedesktop": "text-x-script"},
+    {"id": "File.FISH", "name": "FISH", "extensions": ["fish"], "freedesktop": "text-x-script"},
+    {"id": "File.PSD1", "name": "PowerShell data file", "extensions": ["psd1"], "freedesktop": "text-x-script"},
+    {"id": "File.WSH", "name": "WSH", "extensions": ["wsh"], "freedesktop": "text-x-script"},
+    {"id": "File.COMMAND", "name": "COMMAND", "extensions": ["command"], "freedesktop": "text-x-script"},
+    {"id": "File.C", "name": "C source", "extensions": ["c"], "freedesktop": "text-x-script"},
+    {"id": "File.H", "name": "C header", "extensions": ["h"], "freedesktop": "text-x-script"},
+    {"id": "File.CPP", "name": "C++ source", "extensions": ["cpp", "cc", "cxx"], "freedesktop": "text-x-script"},
+    {"id": "File.HPP", "name": "C++ header", "extensions": ["hpp"], "freedesktop": "text-x-script"},
+    {"id": "File.CS", "name": "C# source", "extensions": ["cs"], "freedesktop": "text-x-script"},
+    {"id": "File.JAVA", "name": "JAVA", "extensions": ["java"], "freedesktop": "text-x-script"},
+    {"id": "File.KT", "name": "Kotlin", "extensions": ["kt"], "freedesktop": "text-x-script"},
+    {"id": "File.GO", "name": "Go", "extensions": ["go"], "freedesktop": "text-x-script"},
+    {"id": "File.RS", "name": "Rust", "extensions": ["rs"], "freedesktop": "text-x-script"},
+    {"id": "File.PY", "name": "Python", "extensions": ["py"], "freedesktop": "text-x-script"},
+    {"id": "File.PYW", "name": "Python windowed script", "extensions": ["pyw"], "freedesktop": "text-x-script"},
+    {"id": "File.RB", "name": "Ruby", "extensions": ["rb"], "freedesktop": "text-x-script"},
+    {"id": "File.PHP", "name": "PHP", "extensions": ["php"], "freedesktop": "text-x-script"},
+    {"id": "File.JS", "name": "JavaScript", "extensions": ["js"], "freedesktop": "text-x-script"},
+    {"id": "File.MJS", "name": "JavaScript module", "extensions": ["mjs"], "freedesktop": "text-x-script"},
+    {"id": "File.CJS", "name": "CommonJS module", "extensions": ["cjs"], "freedesktop": "text-x-script"},
+    {"id": "File.TS", "name": "TypeScript", "extensions": ["ts"], "freedesktop": "text-x-script"},
+    {"id": "File.TSX", "name": "TypeScript JSX", "extensions": ["tsx"], "freedesktop": "text-x-script"},
+    {"id": "File.JSX", "name": "JavaScript JSX", "extensions": ["jsx"], "freedesktop": "text-x-script"},
+    {"id": "File.VUE", "name": "Vue component", "extensions": ["vue"], "freedesktop": "text-x-script"},
+    {"id": "File.SVELTE", "name": "SVELTE", "extensions": ["svelte"], "freedesktop": "text-x-script"},
+    {"id": "File.SWIFT", "name": "SWIFT", "extensions": ["swift"], "freedesktop": "text-x-script"},
+    {"id": "File.LUA", "name": "LUA", "extensions": ["lua"], "freedesktop": "text-x-script"},
+    {"id": "File.DART", "name": "DART", "extensions": ["dart"], "freedesktop": "text-x-script"},
+    {"id": "File.SCALA", "name": "SCALA", "extensions": ["scala"], "freedesktop": "text-x-script"},
+    {"id": "File.R", "name": "R script", "extensions": ["r"], "freedesktop": "text-x-script"},
+    {"id": "File.SQL", "name": "SQL", "extensions": ["sql"], "freedesktop": "text-x-script"},
+    {"id": "File.HTML", "name": "HTML page", "extensions": ["html", "htm"], "freedesktop": "text-x-script"},
+    {"id": "File.CSS", "name": "CSS", "extensions": ["css"], "freedesktop": "text-x-script"},
+    {"id": "File.SCSS", "name": "SCSS", "extensions": ["scss"], "freedesktop": "text-x-script"},
+    {"id": "File.LESS", "name": "LESS", "extensions": ["less"], "freedesktop": "text-x-script"},
+    {"id": "File.JSON", "name": "JSON", "extensions": ["json"], "freedesktop": "text-x-script"},
+    {"id": "File.JSONC", "name": "JSON with comments", "extensions": ["jsonc"], "freedesktop": "text-x-script"},
+    {"id": "File.XML", "name": "XML", "extensions": ["xml"], "freedesktop": "text-x-script"},
+    {"id": "File.YAML", "name": "YAML", "extensions": ["yaml", "yml"], "freedesktop": "text-x-script"},
+    {"id": "File.TOML", "name": "TOML", "extensions": ["toml"], "freedesktop": "text-x-script"},
+    {"id": "File.IPYNB", "name": "Jupyter notebook", "extensions": ["ipynb"], "freedesktop": "text-x-script"},
+    {"id": "File.SLN", "name": "Visual Studio solution", "extensions": ["sln"], "freedesktop": "text-x-script"},
+    {"id": "File.CSPROJ", "name": "C# project", "extensions": ["csproj"], "freedesktop": "text-x-script"},
+    {"id": "File.VCXPROJ", "name": "C++ project", "extensions": ["vcxproj"], "freedesktop": "text-x-script"},
+    {"id": "File.QML", "name": "QML", "extensions": ["qml"], "freedesktop": "text-x-script"},
+    {"id": "File.M", "name": "Objective-C", "extensions": ["m"], "freedesktop": "text-x-script"},
+    {"id": "File.MM", "name": "Objective-C++", "extensions": ["mm"], "freedesktop": "text-x-script"},
+    {"id": "File.CTS", "name": "CommonJS TypeScript", "extensions": ["cts"], "freedesktop": "text-x-script"},
+    {"id": "File.CSX", "name": "CSX", "extensions": ["csx"], "freedesktop": "text-x-script"},
+    {"id": "File.KTS", "name": "KTS", "extensions": ["kts"], "freedesktop": "text-x-script"},
+    {"id": "File.FS", "name": "F# source", "extensions": ["fs"], "freedesktop": "text-x-script"},
+    {"id": "File.FSX", "name": "FSX", "extensions": ["fsx"], "freedesktop": "text-x-script"},
+    {"id": "File.PL", "name": "Perl", "extensions": ["pl"], "freedesktop": "text-x-script"},
+    {"id": "File.PM", "name": "PM", "extensions": ["pm"], "freedesktop": "text-x-script"},
+    {"id": "File.HS", "name": "HS", "extensions": ["hs"], "freedesktop": "text-x-script"},
+    {"id": "File.EX", "name": "EX", "extensions": ["ex"], "freedesktop": "text-x-script"},
+    {"id": "File.EXS", "name": "EXS", "extensions": ["exs"], "freedesktop": "text-x-script"},
+    {"id": "File.GROOVY", "name": "GROOVY", "extensions": ["groovy"], "freedesktop": "text-x-script"},
+    {"id": "File.CLJ", "name": "CLJ", "extensions": ["clj"], "freedesktop": "text-x-script"},
+    {"id": "File.VIM", "name": "VIM", "extensions": ["vim"], "freedesktop": "text-x-script"},
+    {"id": "File.GRAPHQL", "name": "GRAPHQL", "extensions": ["graphql"], "freedesktop": "text-x-script"},
+    {"id": "File.GQL", "name": "GQL", "extensions": ["gql"], "freedesktop": "text-x-script"},
+    {"id": "File.ASTRO", "name": "ASTRO", "extensions": ["astro"], "freedesktop": "text-x-script"},
+    {"id": "File.WASM", "name": "WASM", "extensions": ["wasm"], "freedesktop": "text-x-script"},
+    {"id": "File.SASS", "name": "SASS", "extensions": ["sass"], "freedesktop": "text-x-script"},
+    {"id": "File.STYL", "name": "STYL", "extensions": ["styl"], "freedesktop": "text-x-script"},
+    {"id": "File.GRADLE", "name": "GRADLE", "extensions": ["gradle"], "freedesktop": "text-x-script"},
+    {"id": "File.JSON5", "name": "JSON5", "extensions": ["json5"], "freedesktop": "text-x-script"},
+    {"id": "File.JSONL", "name": "JSONL", "extensions": ["jsonl"], "freedesktop": "text-x-script"},
+    {"id": "File.XSD", "name": "XSD", "extensions": ["xsd"], "freedesktop": "text-x-script"},
+    {"id": "File.XSL", "name": "XSL", "extensions": ["xsl"], "freedesktop": "text-x-script"},
+    {"id": "File.XAML", "name": "XAML", "extensions": ["xaml"], "freedesktop": "text-x-script"},
+    {"id": "File.RESX", "name": "RESX", "extensions": ["resx"], "freedesktop": "text-x-script"},
+    {"id": "File.VB", "name": "VB", "extensions": ["vb"], "freedesktop": "text-x-script"},
+    {"id": "File.VBPROJ", "name": "VBPROJ", "extensions": ["vbproj"], "freedesktop": "text-x-script"},
+    {"id": "File.TTF", "name": "TrueType font", "extensions": ["ttf"], "freedesktop": "font-x-generic"},
+    {"id": "File.OTF", "name": "OpenType font", "extensions": ["otf"], "freedesktop": "font-x-generic"},
+    {"id": "File.TTC", "name": "TTC", "extensions": ["ttc"], "freedesktop": "font-x-generic"},
+    {"id": "File.OTC", "name": "OTC", "extensions": ["otc"], "freedesktop": "font-x-generic"},
+    {"id": "File.WOFF", "name": "WOFF", "extensions": ["woff"], "freedesktop": "font-x-generic"},
+    {"id": "File.WOFF2", "name": "WOFF2", "extensions": ["woff2"], "freedesktop": "font-x-generic"},
+    {"id": "File.FON", "name": "FON", "extensions": ["fon"], "freedesktop": "font-x-generic"},
+    {"id": "File.FNT", "name": "FNT", "extensions": ["fnt"], "freedesktop": "font-x-generic"},
+    {"id": "File.EOT", "name": "EOT", "extensions": ["eot"], "freedesktop": "font-x-generic"},
+    {"id": "File.PFA", "name": "PFA", "extensions": ["pfa"], "freedesktop": "font-x-generic"},
+    {"id": "File.PFB", "name": "PFB", "extensions": ["pfb"], "freedesktop": "font-x-generic"},
+    {"id": "File.TarGz", "name": "TAR archive (GZ)", "extensions": ["tar.gz", "tgz"], "freedesktop": "package-x-generic"},
+    {"id": "File.TarBz2", "name": "TAR archive (BZ2)", "extensions": ["tar.bz2", "tbz2", "tbz"], "freedesktop": "package-x-generic"},
+    {"id": "File.TarXz", "name": "TAR archive (XZ)", "extensions": ["tar.xz", "txz"], "freedesktop": "package-x-generic"},
+    {"id": "File.TarZst", "name": "TAR archive (ZST)", "extensions": ["tar.zst", "tzst"], "freedesktop": "package-x-generic"},
+    {"id": "File.TarLz", "name": "TAR archive (LZ)", "extensions": ["tar.lz"], "freedesktop": "package-x-generic"},
+    {"id": "File.TarLzma", "name": "TAR archive (LZMA)", "extensions": ["tar.lzma"], "freedesktop": "package-x-generic"},
+    {"id": "File.ICS", "name": "iCalendar", "extensions": ["ics"]},
+    {"id": "File.VCF", "name": "vCard", "extensions": ["vcf"]},
+    {"id": "File.EML", "name": "Email message", "extensions": ["eml"]},
+    {"id": "File.MSG", "name": "Outlook message", "extensions": ["msg"]},
+    {"id": "File.TORRENT", "name": "BitTorrent metadata", "extensions": ["torrent"]},
+    {"id": "File.DB", "name": "Database", "extensions": ["db"]},
+    {"id": "File.SQLITE", "name": "SQLite database", "extensions": ["sqlite"]},
+    {"id": "File.SQLITE3", "name": "SQLite 3 database", "extensions": ["sqlite3"]},
+    {"id": "File.BAK", "name": "Backup", "extensions": ["bak"]},
+    {"id": "File.TMP", "name": "Temporary file", "extensions": ["tmp"]},
+    {"id": "File.BLEND", "name": "Blender project", "extensions": ["blend"]},
+    {"id": "File.OBJ", "name": "Wavefront OBJ", "extensions": ["obj"]},
+    {"id": "File.STL", "name": "STL model", "extensions": ["stl"]},
+    {"id": "File.FBX", "name": "FBX model", "extensions": ["fbx"]},
+    {"id": "File.GLTF", "name": "glTF model", "extensions": ["gltf"]},
+    {"id": "File.GLB", "name": "Binary glTF", "extensions": ["glb"]},
+    {"id": "File.DWG", "name": "DWG drawing", "extensions": ["dwg"]},
+    {"id": "File.DXF", "name": "DXF drawing", "extensions": ["dxf"]},
+    {"id": "File.FIG", "name": "Figma file", "extensions": ["fig"]},
+    {"id": "File.XD", "name": "Adobe XD project", "extensions": ["xd"]},
+    {"id": "File.AEP", "name": "After Effects project", "extensions": ["aep"]},
+    {"id": "File.PRPROJ", "name": "Premiere Pro project", "extensions": ["prproj"]}
+  ],
+  "Folder": [
+    {"id": "Folder.Default", "name": "Folder", "freedesktop": "folder"},
+    {
+      "id": "Folder.Desktop",
+      "name": "Desktop",
+      "freedesktop": "user-desktop",
+      "windows": {
+        "knownFolders": [
+          "{B4BFCC3A-DB2C-424C-B029-7FE99A87C641}",
+          "{C4AA340D-F20F-4863-AFEF-F87EF2E6BA25}"
+        ],
+        "shellNames": [
+          "Desktop",
+          "Common Desktop"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Desktop",
+          "%PUBLIC%\\Desktop"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Documents",
+      "name": "Documents",
+      "freedesktop": "folder-documents",
+      "windows": {
+        "knownFolders": [
+          "{FDD39AD0-238F-46AF-ADB4-6C85480369C7}"
+        ],
+        "clsids": [
+          "{D3162B92-9365-467A-956B-92703ACA08AF}"
+        ],
+        "shellNames": [
+          "Personal"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Documents"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Downloads",
+      "name": "Downloads",
+      "freedesktop": "folder-download",
+      "windows": {
+        "knownFolders": [
+          "{374DE290-123F-4565-9164-39C4925E467B}"
+        ],
+        "clsids": [
+          "{088E3905-0323-4B02-9826-5D99428E115F}"
+        ],
+        "shellNames": [
+          "Downloads"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Downloads"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Music",
+      "name": "Music",
+      "freedesktop": "folder-music",
+      "windows": {
+        "knownFolders": [
+          "{4BD8D571-6D19-48D3-BE97-422220080E43}"
+        ],
+        "clsids": [
+          "{3DFDF296-DBEC-4FB4-81D1-6A3438BCF4DE}"
+        ],
+        "shellNames": [
+          "My Music"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Music"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Pictures",
+      "name": "Pictures",
+      "freedesktop": "folder-pictures",
+      "windows": {
+        "knownFolders": [
+          "{33E28130-4E1E-4676-835A-98395C3BC3BB}"
+        ],
+        "clsids": [
+          "{24AD3AD4-A569-4530-98E1-AB02F9417AA8}"
+        ],
+        "shellNames": [
+          "My Pictures"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Pictures"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Videos",
+      "name": "Videos",
+      "freedesktop": "folder-videos",
+      "windows": {
+        "knownFolders": [
+          "{18989B1D-99B5-455B-841C-AB7C74E4DDFC}"
+        ],
+        "clsids": [
+          "{F86FA3AB-70D2-4FC7-9C99-FCBF05467F3A}"
+        ],
+        "shellNames": [
+          "My Video"
+        ],
+        "paths": [
+          "%USERPROFILE%\\Videos"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Home",
+      "name": "User folder",
+      "freedesktop": "user-home",
+      "windows": {
+        "knownFolders": [
+          "{5E6C858F-0E22-4760-9AFE-EA3317B67173}"
+        ],
+        "clsids": [
+          "{59031A47-3F72-44A7-89C5-5595FE6B30EE}"
+        ],
+        "shellNames": [
+          "Profile",
+          "UsersFilesFolder"
+        ],
+        "paths": [
+          "%USERPROFILE%"
+        ]
+      }
+    },
+    {
+      "id": "Folder.OneDrive",
+      "name": "OneDrive",
+      "windows": {
+        "knownFolders": [
+          "{A52BBA46-E9E1-435F-B3D9-28DAA648C0F6}"
+        ],
+        "clsids": [
+          "{018D5C66-4533-4307-9B53-224DE2ED1FE6}"
+        ],
+        "shellNames": [
+          "OneDrive"
+        ],
+        "paths": [
+          "%OneDrive%"
+        ]
+      }
+    },
+    {
+      "id": "Folder.StartMenu",
+      "name": "Start Menu",
+      "windows": {
+        "knownFolders": [
+          "{625B53C3-AB48-4EC1-BA1F-A1EF4146FC19}",
+          "{A4115719-D62E-491D-AA7C-E74B8BE3B067}",
+          "{A77F5D77-2E2B-44C3-A6A2-ABA601054A51}",
+          "{0139D44E-6AFE-49F2-8690-3DAFCAE6FFB8}"
+        ],
+        "shellNames": [
+          "Start Menu",
+          "Common Start Menu",
+          "Programs",
+          "Common Programs"
+        ],
+        "paths": [
+          "%APPDATA%\\Microsoft\\Windows\\Start Menu",
+          "%ProgramData%\\Microsoft\\Windows\\Start Menu",
+          "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs",
+          "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Startup",
+      "name": "Startup",
+      "windows": {
+        "knownFolders": [
+          "{B97D20BB-F46A-4C97-BA10-5E3608430854}",
+          "{82A5EA35-D9CD-47C5-9629-E15D2F714E6E}"
+        ],
+        "shellNames": [
+          "Startup",
+          "Common Startup"
+        ],
+        "paths": [
+          "%APPDATA%\\Microsoft\\Windows\\Start Menu\\Programs\\Startup",
+          "%ProgramData%\\Microsoft\\Windows\\Start Menu\\Programs\\StartUp"
+        ]
+      }
+    },
+    {
+      "id": "Folder.AppData",
+      "name": "App data",
+      "windows": {
+        "knownFolders": [
+          "{3EB685DB-65F9-4CF6-A03A-E3EF65729F3D}",
+          "{F1B32785-6FBA-4FCF-9D55-7B8E7F157091}"
+        ],
+        "shellNames": [
+          "AppData",
+          "Local AppData"
+        ],
+        "paths": [
+          "%APPDATA%",
+          "%LOCALAPPDATA%"
+        ]
+      }
+    },
+    {
+      "id": "Folder.ProgramFiles",
+      "name": "Program Files",
+      "windows": {
+        "knownFolders": [
+          "{905E63B6-C1BF-494E-B29C-65B732D3D21A}",
+          "{7C5A40EF-A0FB-4BFC-874A-C0F2E0B9FA8E}"
+        ],
+        "shellNames": [
+          "ProgramFiles",
+          "ProgramFilesX86"
+        ],
+        "paths": [
+          "%ProgramFiles%",
+          "%ProgramFiles(x86)%"
+        ]
+      }
+    },
+    {
+      "id": "Folder.Windows",
+      "name": "Windows",
+      "windows": {
+        "knownFolders": [
+          "{F38BF404-1D43-42F2-9305-67DE0B28FC23}"
+        ],
+        "shellNames": [
+          "Windows"
+        ],
+        "paths": [
+          "%SystemRoot%"
+        ]
+      }
+    }
+  ],
+  "Drive": [
+    {"id": "Drive.Default", "name": "Drive", "freedesktop": "drive-harddisk"},
+    {"id": "Drive.System", "name": "System drive", "freedesktop": "drive-harddisk"},
+    {"id": "Drive.Network", "name": "Network share", "freedesktop": "folder-remote"}
+  ],
+  "Shell": [
+    {"id": "Shell.Program", "name": "Program", "freedesktop": "application-x-executable"},
+    {"id": "Shell.Web", "name": "Web address", "freedesktop": "text-html"},
+    {"id": "Shell.Default", "name": "Shell location"},
+    {
+      "id": "Shell.Computer",
+      "name": "This PC",
+      "freedesktop": "computer",
+      "windows": {
+        "knownFolders": [
+          "{0AC0837C-BBF8-452A-850D-79D08E667CA7}"
+        ],
+        "clsids": [
+          "{20D04FE0-3AEA-1069-A2D8-08002B30309D}"
+        ],
+        "shellNames": [
+          "MyComputerFolder"
+        ]
+      }
+    },
+    {
+      "id": "Shell.RecycleBin",
+      "name": "Recycle Bin",
+      "freedesktop": "user-trash",
+      "windows": {
+        "knownFolders": [
+          "{B7534046-3ECB-4C18-BE4E-64CD4CB7D6AC}"
+        ],
+        "clsids": [
+          "{645FF040-5081-101B-9F08-00AA002F954E}"
+        ],
+        "shellNames": [
+          "RecycleBinFolder"
+        ]
+      }
+    },
+    {
+      "id": "Shell.Network",
+      "name": "Network",
+      "freedesktop": "network-workgroup",
+      "windows": {
+        "knownFolders": [
+          "{D20BEEC4-5CA8-4905-AE3B-BF251EA09B53}"
+        ],
+        "clsids": [
+          "{F02C1A0D-BE21-4350-88B0-7367FC96EF3C}",
+          "{208D2C60-3AEA-1069-A2D7-08002B30309D}"
+        ],
+        "shellNames": [
+          "NetworkPlacesFolder"
+        ]
+      }
+    },
+    {
+      "id": "Shell.ControlPanel",
+      "name": "Control Panel",
+      "variantOf": "Microsoft.ControlPanel",
+      "freedesktop": "preferences-system",
+      "windows": {
+        "knownFolders": [
+          "{82A74AEB-AEB4-465C-A014-D097EE346D63}"
+        ],
+        "clsids": [
+          "{26EE0668-A00A-44D7-9371-BEB064C98683}",
+          "{21EC2020-3AEA-1069-A2DD-08002B30309D}"
+        ],
+        "shellNames": [
+          "ControlPanelFolder"
+        ]
+      }
+    },
+    {
+      "id": "Shell.Libraries",
+      "name": "Libraries",
+      "windows": {
+        "knownFolders": [
+          "{1B3EA5DC-B587-4786-B4EF-BD1DC332AEAE}"
+        ],
+        "clsids": [
+          "{031E4825-7B94-4DC3-B131-E946B44C8DD5}"
+        ],
+        "shellNames": [
+          "Libraries"
+        ]
+      }
+    },
+    {
+      "id": "Shell.QuickAccess",
+      "name": "Quick access",
+      "windows": {
+        "clsids": [
+          "{679F85CB-0220-4080-B29B-5540CC05AAB6}",
+          "{F874310E-B6B7-47DC-BC84-B9E6B38F5903}"
+        ]
+      }
+    }
+  ]
+}

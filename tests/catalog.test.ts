@@ -18,7 +18,7 @@ const provenance = { origin: "curated", reviewed: "2026-11-27" };
 const identity = (id: string, extra: Partial<AppIdentity> = {}): AppIdentity => ({ id, name: id, ...provenance, ...extra });
 
 describe("app ids", () => {
-  it("accepts Publisher.Product with up to four segments", () => {
+  it("accepts Provider.Name with up to four segments", () => {
     for (const id of ["Google.Chrome", "Google.Chrome.Canary", "37signals.Basecamp", "CPUID.CPU-Z", "a.b.c.d"]) {
       expect(isAppId(id), id).toBe(true);
     }

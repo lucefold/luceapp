@@ -1,8 +1,8 @@
 /**
  * Windows evidence readers: byte-level parsers for shortcuts, internet
  * shortcuts, and program version resources, plus the launcher unwrapping and
- * path forms that turn them into app evidence, and the classifier that names
- * an item's type. No COM, no blocking calls, no file-system access of their
+ * path forms that turn them into evidence for an item's resolution.
+ * No COM, no blocking calls, no file-system access of their
  * own — callers pass bytes, a random-access source, or what they checked.
  */
 export { isShellLink, parseShellLink, type ShellLinkInfo } from "./shell-link.ts";
@@ -10,15 +10,16 @@ export { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from ".
 export { peVersionStrings, readPeVersionInfo, type PeVersionInfo, type RandomAccessFile } from "./pe-version.ts";
 export { isShellParsingName, programPathForms, type WindowsEnvironment } from "./paths.ts";
 export {
-  classifyEntry,
-  classifyItem,
-  itemTypeOfPath,
-  itemTypeOfShellLocation,
+  idOfPath,
+  idOfShellLocation,
   knownFolderPaths,
-  type EntryTypeContext,
-  type ItemTypeContext,
-  type KnownFolderPaths
-} from "./item-type.ts";
+  resolveEntry,
+  resolveItem,
+  type EntryContext,
+  type ItemContext,
+  type KnownFolderPaths,
+  type PathContext
+} from "./resolve.ts";
 export {
   internetShortcutEvidence,
   programEvidence,

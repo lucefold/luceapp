@@ -1,21 +1,5 @@
-/**
- * LuceApp: one stable id per software product (`Publisher.Product`) in
- * an identity registry, and parallel sources that recognize or map it —
- * Windows programs (by file name or install path pattern, with PE version
- * strings and launch arguments), AppUserModelIDs and package families, Steam
- * app ids, shortcut URL patterns, and Android, iOS, macOS, and winget ids —
- * plus a resolver from one item's evidence to its product (README), and the
- * item type vocabulary that names what an item is when it is not a product
- * (`folder/downloads`, `place/recycle-bin`, `file/image`).
- *
- * The core carries no app data: build a catalog from the registry and the
- * sources you use (`luceapp/data/<source>`). The item type
- * vocabulary is part of the protocol and built in. Windows evidence readers
- * and the item classifier live in `luceapp/windows`.
- */
 export { appIdKey, isAppId, type AppId } from "./id.ts";
-export { isItemType, itemTypeLineage, itemTypeOfExtension, itemTypeRecord, type ItemType, type ItemTypeRecord } from "./item-type.ts";
-export { ITEM_TYPES } from "./data/item-types.ts";
+export { BUILTIN_IDS, BUILTIN_PROVIDERS, fileIdOfExtension, fileIdOfName, type BuiltinProvider } from "./providers.ts";
 export { exeNameKey, identifierKey, PROGRAM_FILE_PATTERN, pathKey, steamAppIdOfUrl } from "./keys.ts";
 export {
   SOURCE_KINDS,

@@ -1,7 +1,7 @@
 {
   "name": "luceapp",
-  "version": "0.1.1",
-  "description": "LuceApp, a software identity protocol: a Publisher.Product id registry and parallel sources that recognize or map each product.",
+  "version": "0.2.0",
+  "description": "LuceApp, a Provider.Name identity protocol for software, file formats, folders, drives and shell locations.",
   "license": "MIT",
   "author": "Lucefold",
   "homepage": "https://github.com/lucefold/luceapp#readme",
@@ -32,7 +32,6 @@
       "default": "./dist/data/index.js"
     },
     "./data/index": null,
-    "./data/item-types": null,
     "./data/*": {
       "source": "./src/data/*.ts",
       "types": "./dist/data/*.d.ts",
@@ -60,9 +59,11 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "prepack": "npm run build",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
+    "build": "tsc -b tsconfig.json packages/luceicon && pnpm --filter luceicon build:preview",
+    "prepack": "tsc -p tsconfig.json",
+    "icons": "pnpm --filter luceicon dev",
+    "icons:win11": "pwsh -NoProfile -File tools/windows-11-icons.ps1",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p packages/luceicon && tsc --noEmit -p packages/luceicon/preview && tsc --noEmit -p tools/tsconfig.json && tsc --noEmit -p tests/tsconfig.json",
     "test": "vitest run && node --test \"tools/**/*.test.ts\"",
     "lint": "eslint .",
     "tool": "node tools/luceapp.ts"

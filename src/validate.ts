@@ -1,4 +1,5 @@
 import { appIdKey, isAppId } from "./id.ts";
+import { usesBuiltinProvider } from "./providers.ts";
 import { conditionKey, exeNameKey, identifierKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid, PROGRAM_FILE_PATTERN } from "./keys.ts";
 import { compilePathPattern, pathPatternProblems } from "./path-pattern.ts";
 import { compileUrlPattern, urlPatternProblems } from "./url-pattern.ts";
@@ -123,6 +124,7 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
   for (const identity of dataset.ids) {
     for (const id of [identity.id, ...(identity.aliases ?? [])]) {
       if (!isAppId(id)) problems.push(`"${identity.id}": "${id}" is not an app id`);
+      else if (usesBuiltinProvider(id)) problems.push(`"${identity.id}": "${id}" uses a reserved built-in provider`);
       const owner = idOwner.get(appIdKey(id));
       if (owner !== undefined) problems.push(`"${identity.id}": id "${id}" is already used by "${owner}"`);
       else idOwner.set(appIdKey(id), identity.id);

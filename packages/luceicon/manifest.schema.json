@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "LuceIcon static icon pack",
+  "type": "object",
+  "required": ["format", "name", "icons"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "format": { "const": "luceicon/2" },
+    "name": { "type": "string", "pattern": "\\S" },
+    "icons": {
+      "type": "object",
+      "minProperties": 1,
+      "propertyNames": {
+        "description": "A LuceApp Provider.Name ID such as Microsoft.Clock, Folder.Downloads or File.PDF.",
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*(?:\\.[A-Za-z0-9][A-Za-z0-9-]*){1,3}$"
+      },
+      "additionalProperties": {
+        "type": "string",
+        "pattern": "^(?:[\\p{L}\\p{N}_-][\\p{L}\\p{M}\\p{N}_. -]*/)*[\\p{L}\\p{N}_-][\\p{L}\\p{M}\\p{N}_. -]*\\.(?:[sS][vV][gG]|[pP][nN][gG])$"
+      }
+    }
+  }
+}

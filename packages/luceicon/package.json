@@ -1,0 +1,42 @@
+{
+  "name": "luceicon",
+  "version": "0.2.0",
+  "description": "Static icon packs keyed by LuceApp Provider.Name IDs.",
+  "license": "MIT",
+  "author": "Lucefold",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lucefold/luceapp.git",
+    "directory": "packages/luceicon"
+  },
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "source": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./manifest.schema.json": "./manifest.schema.json",
+    "./example/*": "./example/*"
+  },
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "public"
+  },
+  "files": ["dist", "!dist/.tsbuildinfo", "src", "manifest.schema.json", "example"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "prepack": "npm run build",
+    "dev": "vite serve preview",
+    "build:preview": "vite build preview"
+  },
+  "peerDependencies": {
+    "luceapp": "^0.2.0"
+  },
+  "devDependencies": {
+    "luceapp": "workspace:*",
+    "vite": "^8.3.8"
+  }
+}

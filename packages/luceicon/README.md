@@ -1,0 +1,94 @@
+# LuceIcon
+
+LuceIcon looks up SVG and PNG artwork by a single [LuceApp](https://github.com/lucefold/luceapp) `Provider.Name` ID. The host supplies the ID, loads the image and decides what to display on a miss.
+
+## Make a pack
+
+Run `pnpm icons --open` from the repository root after installing dependencies. Pick [Aurora](example/manifest.json) to try its 12 SVGs. Search for `Microsoft.Clock`, `.pdf` or `report.pdf`. Try `Drive.System` to see the fallback to `Drive.Default`. Select an icon to check it at 16, 24, 32, 48 and 64 pixels against a light or dark background.
+
+1. Create a folder named after your pack. Save each image directly under `icons/` as `<Provider.Name>.svg` or `<Provider.Name>.png`. Use a [product ID](https://github.com/lucefold/luceapp/blob/main/src/data/ids.json) or a built-in LuceApp ID. Keep artwork square with a transparent margin around the subject.
+
+   ```text
+   My Icons/
+     icons/Microsoft.Clock.svg
+     icons/Folder.Default.svg
+     icons/Folder.Downloads.svg
+     icons/File.PDF.png
+   ```
+
+2. Choose **Open folder** and select the whole pack folder. The preview reads files locally and builds a manifest from the folder name and filenames.
+3. Choose **Export manifest** and save `manifest.json` at the root of the pack. Distribute it with the artwork, keeping the paths intact.
+
+When the folder contains `manifest.json`, the preview follows its mappings. To rebuild the list from filenames, move the old manifest out of the folder before opening it again.
+
+## Static format v2
+
+```json
+{
+  "format": "luceicon/2",
+  "name": "My Icons",
+  "icons": {
+    "Microsoft.Clock": "icons/Microsoft.Clock.svg",
+    "Folder.Default": "icons/Folder.Default.svg",
+    "Folder.Downloads": "icons/Folder.Downloads.svg",
+    "File.PDF": "icons/File.PDF.png"
+  }
+}
+```
+
+The [JSON Schema](manifest.schema.json) requires a non-empty name and at least one mapping. Each key must pass `isAppId`. IDs compare case-insensitively. Duplicate IDs, including aliases recognized by the supplied catalog, cause an error.
+
+An explicit manifest can map several IDs to the same file and use custom paths such as `art/Documents/PDF.png`. Paths are relative to the manifest, use `/` and preserve case. Each segment starts with a letter, number, `_` or `-` and may also contain spaces, combining marks and dots. The image must end in `.svg` or `.png`.
+
+## Use a pack
+
+```ts
+import { createAppCatalog, fileIdOfExtension, fileIdOfName } from "luceapp";
+import { APP_IDS } from "luceapp/data/ids";
+import { WINDOWS_EXE } from "luceapp/data/windows-exe";
+import { createIconPack } from "luceicon";
+import example from "luceicon/example/manifest.json" with { type: "json" };
+
+const catalog = createAppCatalog({ ids: APP_IDS, sources: { "windows-exe": WINDOWS_EXE } });
+const pack = createIconPack(example, catalog);
+const app = catalog.resolve({ exeNames: ["Weixin.exe"] });
+pack.resolve(app?.id);
+// → { key: "Tencent.WeChat", path: "icons/Tencent.WeChat.svg" }
+pack.resolve("Drive.System");
+// → { key: "Drive.Default", path: "icons/Drive.Default.svg" }
+pack.resolve(fileIdOfExtension(".pdf"));
+// → { key: "File.PDF", path: "icons/File.PDF.svg" }
+pack.resolve(fileIdOfName("setup.exe"));
+// → { key: "Shell.Program", path: "icons/Shell.Program.svg" }
+```
+
+`createIconPack(manifest, catalog?)` builds the index once. `iconPackFromFiles(name, relativePaths, catalog?)` builds the same pack using the filename convention above. It accepts `/` and `\` in input paths and ignores unrelated files. Serialize `pack.manifest` to save the index.
+
+`pack.resolve(id)` follows `catalog.lineage(id)` in order. An exact icon wins. A product variant can use its product's icon. Built-in IDs such as `File.PDF`, `Folder.Downloads`, `Drive.System` and `Shell.RecycleBin` can use `File.Default`, `Folder.Default`, `Drive.Default` and `Shell.Default`, respectively. Unknown IDs match only their own key. Omit the catalog to use the built-in IDs without loading product data. Supply a catalog for product aliases and variants.
+
+Convert an extension with `fileIdOfExtension` or a filename with `fileIdOfName` before calling `resolve`. LuceApp maps unknown extensions to `File.Default` and `.exe` to `Shell.Program`. The preview gives existing IDs precedence over filenames, so `File.PDF` selects that ID directly.
+
+A match contains the original manifest key and relative path. A miss, `null` or `undefined` returns `null`. In a browser, use `new URL(match.path, manifestURL).href` as the image source.
+
+## Migrate from luceicon/1
+
+1. Set `format` to `luceicon/2`. Keep product IDs and replace each type or extension key with the corresponding LuceApp ID. For file categories, map each file format you support to the shared image or use `File.Default` for a general fallback.
+
+   | Old key | New ID |
+   | --- | --- |
+   | `folder`, `folder/downloads` | `Folder.Default`, `Folder.Downloads` |
+   | `file`, `.pdf` | `File.Default`, `File.PDF` |
+   | `drive`, `drive/system` | `Drive.Default`, `Drive.System` |
+   | `place`, `place/recycle-bin` | `Shell.Default`, `Shell.RecycleBin` |
+   | `program`, `web` | `Shell.Program`, `Shell.Web` |
+
+2. For automatic naming, move `types/folder/downloads.svg` to `icons/Folder.Downloads.svg` and `extensions/pdf.png` to `icons/File.PDF.png`. Explicit manifests can keep existing relative paths. Resolve duplicate mappings to the same ID before loading the pack.
+3. Replace `pack.resolve({ id })` with `pack.resolve(id)`. For extension lookups, replace `pack.resolve({ extension })` with `pack.resolve(fileIdOfExtension(extension))`. For a known folder, pass its ID directly, for example `pack.resolve("Folder.Downloads")`.
+
+## Windows 11 examples
+
+On Windows 11 with PowerShell 7.2 or later, `pnpm icons` prepares the local examples. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-types/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
+
+Run `pnpm icons:win11` to refresh both packs after system updates. Keep custom artwork in a separate folder. The [resource list](https://github.com/lucefold/luceapp/blob/main/tools/windows-11-icons.json) records system files, resource IDs and shared images. The PDF example uses the local Microsoft Edge PDF icon when available, otherwise the Windows document image.
+
+Native artwork belongs to Microsoft and is subject to its own terms. Generated images and manifests stay out of Git and both npm packages. Local preview builds include the examples present at build time.

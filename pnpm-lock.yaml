@@ -27,6 +27,15 @@ importers:
         specifier: ^4.1.10
         version: 4.1.11(@types/node@26.6.6)(vite@8.3.8(@types/node@26.6.6))
 
+  packages/luceicon:
+    devDependencies:
+      luceapp:
+        specifier: workspace:*
+        version: link:../..
+      vite:
+        specifier: ^8.3.8
+        version: 8.3.8(@types/node@26.6.6)
+
 packages:
 
   '@cacheable/memory@2.2.0':

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" color="white">
+  <defs>
+    <radialGradient id="ocean" cx=".29" cy=".13" r=".9"><stop stop-color="#87f1ff"/><stop offset=".47" stop-color="#387cfb"/><stop offset="1" stop-color="#3835c3"/></radialGradient>
+  </defs>
+  <circle cx="48" cy="48" r="44" fill="url(#ocean)"/>
+  <g fill="none" stroke="currentColor" stroke-width="4.5" transform="rotate(24 48 48)">
+    <ellipse cx="48" cy="48" rx="18" ry="37"/>
+    <circle cx="48" cy="48" r="37" stroke-opacity=".88"/>
+    <path d="M11 48h74M18 27q30 12 60 0M18 69q30-12 60 0"/>
+  </g>
+</svg>

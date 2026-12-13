@@ -16,10 +16,10 @@ and consumers of the built `dist` need nothing.
 
 | Entry | Owns |
 | --- | --- |
-| `luceapp` | the protocol: `isAppId`, `appIdKey`, the keys consumers compare by (`exeNameKey`, `identifierKey`, `pathKey`, `steamAppIdOfUrl`, `PROGRAM_FILE_PATTERN`), the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`), and the item type vocabulary (`ITEM_TYPES`, `itemTypeRecord`, `itemTypeLineage`, `itemTypeOfExtension`, `isItemType`); no app data |
+| `luceapp` | the protocol: `isAppId`, `appIdKey`, the keys consumers compare by (`exeNameKey`, `identifierKey`, `pathKey`, `steamAppIdOfUrl`, `PROGRAM_FILE_PATTERN`), the model (`AppIdentity`, source entry types, `SOURCE_KINDS`), evidence types (`ItemFacts`, `ProgramFacts`), path and URL pattern helpers, `validateDataset`, `createAppCatalog` (`get`, `productOf`, `lineage`, `mapped`, `byMapped`, `resolve`), and the built-in providers (`BUILTIN_PROVIDERS`, `BUILTIN_IDS`, `fileIdOfExtension`, `fileIdOfName`) |
 | `luceapp/data/<source>` | one part of the dataset: `ids` (`APP_IDS`), `windows-exe`, `windows-app`, `steam`, `url` (`URL`), `android`, `ios`, `macos`, `winget` |
 | `luceapp/data` | `APP_IDENTITY_DATASET`, every part at once |
-| `luceapp/windows` | byte readers: `.lnk` (`isShellLink`, `parseShellLink`), `.url` (`parseInternetShortcut`, `fileUrlPath`), PE version resource (`readPeVersionInfo`, `peVersionStrings`); `programPathForms`, `isShellParsingName`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `programVersionTarget`, `withProgramVersion`; the classifier `classifyEntry`, `classifyItem`, `itemTypeOfPath`, `itemTypeOfShellLocation`, `knownFolderPaths` |
+| `luceapp/windows` | byte readers: `.lnk` (`isShellLink`, `parseShellLink`), `.url` (`parseInternetShortcut`, `fileUrlPath`), PE version resource (`readPeVersionInfo`, `peVersionStrings`); `programPathForms`, `isShellParsingName`; evidence builders `readItemEvidence`, `shortcutEvidence`, `programEvidence`, `internetShortcutEvidence`, `programVersionTarget`, `withProgramVersion`; Windows ID resolution with `resolveEntry`, `resolveItem`, `idOfPath`, `idOfShellLocation`, `knownFolderPaths` |
 | `luceapp/testing` | `buildShellLink`, synthetic `.lnk` bytes for tests |
 
 Helpers only the maintenance tools need (`GENERIC_EXECUTABLES`,
@@ -91,6 +91,20 @@ The PE reader touches only headers, the resource directory, and the version
 block: 12 small reads (largest < 1 KB), 0.5–3 ms per program on real files
 (notepad, explorer, Chrome, Weixin, Electron; 2026-11-27). Consumers that
 read it per item should cache by path and modification time.
+
+## Built-in providers
+
+`src/data/providers.json` groups IDs by provider. Each group owns its `Default`
+ID. Add a format under `File` with a canonical dot-separated ID, English name
+and lowercase extensions without leading dots. Group alternate spellings of the
+same format. Compound suffixes such as `tar.gz` take priority. Record known
+folder IDs, shell names, CLSIDs and default paths on the corresponding built-in
+record. Product IDs and aliases cannot claim a built-in provider prefix.
+
+Add the ID to `tools/windows-11-icons.json` under its own resource or an existing
+resource's `also` list. This controls only the Windows example's artwork.
+`pnpm icons:win11` refreshes local examples. The tests check provider ownership,
+suffix uniqueness, Windows identifiers and the example mappings.
 
 ## Dataset rules
 
@@ -182,7 +196,7 @@ only `accept` writes the dataset.
 | `check [--appfilter <file>...]` | validates the dataset; with appfilters, lists identities whose Android ids no pack covers |
 | `candidates --scoop <bucket>... --appfilter <file>... --out tmp/…` | pairs Scoop shortcut names with appfilter `name` attributes (Lawnicons, Arcticons) |
 | `winget --index <index.db> --out tmp/…` | checks the `winget` source against the winget source index and lists unlisted matches by package family, command, or name |
-| `scan [--dir <folder>...] [--start-menu] --out tmp/…` | resolves and classifies everything on this machine's desktops (and Start Menu shortcuts with `--start-menu`), with every program's version strings; coverage counts launchable items only |
+| `scan [--dir <folder>...] [--start-menu] --out tmp/…` | resolves desktop entries and optional Start Menu shortcuts to a single `identity`, includes program version strings, reports `byId` counts and product coverage of launchable items |
 | `enrich new [--scan <scan.json>] [--scoop <bucket>...] [--index <index.db>] [--apple] [--concurrency <n>] --out tmp/…` | DeepSeek-assisted identities for programs no `windows-exe` entry covers |
 | `enrich msix --index <index.db> --out tmp/…` | package family names the winget index lists for an identity's winget packages (no model) |
 | `enrich fill --out tmp/…` | DeepSeek-assisted App Store ids and Mac bundle ids (secondary) |
@@ -195,18 +209,24 @@ SQLite schema v1 read through `node:sqlite`).
 
 ## Releasing
 
-`.github/workflows/publish.yml` runs typecheck, lint, tests, and `check` on
-Windows for every push to `main` and every pull request. A version tag also
-publishes: bump `version` in `package.json`, commit, then
+`.github/workflows/publish.yml` runs typecheck, lint, tests, `check`, and
+`build` (both packages and the LuceIcon preview) on Windows for every push to
+`main` and every pull request. A version tag also publishes `luceapp` and
+`luceicon`, which share one version: bump `version` in `package.json` and
+`packages/luceicon/package.json` (and LuceIcon's `luceapp` peer range on a
+major or minor bump), commit, then
 `git tag -a v<version> -m "luceapp <version>"` and `git push origin main v<version>`.
-The job refuses a tag that does not match `package.json`, and publishes with
+The job refuses a tag that does not match both manifests, and publishes with
 npm trusted publishing (OIDC: no npm token in the repository, no 2FA prompt,
-provenance attached). The npm side is configured once on npmjs.com: package
-`luceapp` → Settings → Trusted Publisher → GitHub Actions, organization
-`lucefold`, repository `luceapp`, workflow `publish.yml`, with `npm publish`
-allowed (otherwise a trusted publish lands in the staging area and waits for
-approval on npmjs.com). `publishConfig` pins the npm registry, so a machine
-whose npm installs from a mirror still publishes to npm.
+provenance attached). The npm side is configured once per package on
+npmjs.com: package → Settings → Trusted Publisher → GitHub Actions,
+organization `lucefold`, repository `luceapp`, workflow `publish.yml`, with
+`npm publish` allowed (otherwise a trusted publish lands in the staging area
+and waits for approval on npmjs.com). A package that is not on npm yet has no
+settings page: publish its first version by hand (`npm publish` in
+`packages/luceicon`), then add the trusted publisher. `publishConfig` pins
+the npm registry, so a machine whose npm installs from a mirror still
+publishes to npm.
 
 ## Enrichment
 
@@ -260,7 +280,7 @@ keyless, spaced 1.6 s for its ~200 requests per 5 minutes). DLC, demos, and
 other non-product store types are skipped without a proposal. The model only
 names the product: it gets the app (id, name, developers, publishers) and the
 registered identities whose names match, and answers an existing id (fill)
-or a new `Publisher.Product` id and English name. Gates: the id must be an
+or a new `Provider.Name` ID and English name. Gates: the id must be an
 app id; an existing id must be one of the candidates; a new id's publisher
 segment must match a developer or publisher of the app when those are
 written in Latin letters.
@@ -355,18 +375,19 @@ rejections in the file (`failed`), so `accept` keeps them out.
 
 ## Real-machine coverage
 
-Coverage is measured on the desktops (the user's and Public), each entry one
-item as the shell shows it, over launchable items only: type `program` or
-`web` (`node tools/luceapp.ts scan`, which also counts the items per
-type). On the development machine, 2026-11-28, after the rounds above:
-**115 / 129 launchable desktop items (89%)** — 80 by
-executable name, 3 by path, 12 by AUMID, 1 by package family, 17 Steam, 2
-URL. The 14 left are personal builds, unpublished games, and programs whose
-product could not be confirmed. That count also walked into desktop
-subfolders; since the item types (same day) only the desktop's own entries
-are items: **103 / 115 launchable (90%)**, and all 144 entries have a type
-(113 `program`, 2 `web`, 7 `folder`, 21 files by category, 1 plain `file`: a
-shortcut to an internet shortcut).
+`node tools/luceapp.ts scan` counts desktop entries by `identity.id`. The
+product coverage denominator includes product matches, `Shell.Program` and
+`Shell.Web`. Only product matches count in the numerator. An unresolved
+program remains a candidate for enrichment. On the development machine on
+2026-12-13 the desktops (user and Public, their own entries only) held 142
+entries, and every one has an ID: **103 / 119 launchable items (87%)** — 70
+by executable name, 3 by path, 12 by AUMID, 1 by package family, 16 Steam, 1
+URL — plus 15 `Shell.Program`, 1 `Shell.Web`, 7 `Folder.Default` and 16
+files by format (`File.DOCX` 5, `File.TXT` 4, `File.BMP` 2, `File.JSON`,
+`File.MP4`, `File.QML`, `File.H`, `File.Default` 1 each). The 16 launchable
+misses are personal builds, unpublished games, and programs whose product
+could not be confirmed. The 2026-11-28 figure on the same machine was
+103 / 115 (90%).
 
 Earlier rounds counted every item on the desktops and both Start Menu trees
 (`scan --start-menu`). The 2026-11-28 enrichment used this machine's scan as

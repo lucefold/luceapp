@@ -14,6 +14,7 @@ import {
   proposeSteam,
   scoopSightings,
   searchTerm,
+  steamIdentityCandidates,
   steamProposal,
   steamSightings,
   type NewRecordCandidates,
@@ -81,7 +82,7 @@ void test("playPackages reads package names from Google Play detail URLs", () =>
 void test("programSightings keeps unresolved programs; generic names only with a company or a named install folder", () => {
   const item = (file: string, exe: string, version?: object, path = `C:\\Apps\\${exe}`) => ({
     file,
-    identity: null,
+    identity: { id: "Shell.Program" },
     evidence: { exeNames: [exe], paths: [path], ...(version ? { version } : {}) }
   });
   const sightings = programSightings(
@@ -95,7 +96,7 @@ void test("programSightings keeps unresolved programs; generic names only with a
       item("C:\\Desktop\\LoL.lnk", "launcher.exe", undefined, "D:\\WeGameApps\\英雄联盟\\WeGameLauncher\\launcher.exe"),
       item("C:\\Desktop\\Riot.lnk", "launcher.exe", { companyName: "Riot Games, Inc." }),
       item("C:\\Desktop\\Battle.lnk", "launcher.exe", { companyName: "Blizzard Entertainment" }, "C:\\Program Files\\launcher.exe"),
-      { file: "C:\\Desktop\\Dota.url", identity: null, evidence: { urls: ["steam://rungameid/570"] } }
+      { file: "C:\\Desktop\\Dota.url", identity: { id: "Shell.Program" }, evidence: { urls: ["steam://rungameid/570"] } }
     ],
     catalog
   );
@@ -193,6 +194,8 @@ void test("new-record proposals carry only candidate identifiers and report ever
   const existing = newRecordProposal({ ...sighting, exes: ["telegram-x.exe"] }, { id: "telegram.telegram", name: "Telegram", confidence: "high" }, candidates, catalog);
   assert.equal(existing?.kind, "fill");
   assert.equal(existing?.id, "Telegram.Telegram");
+  const builtin = newRecordProposal(sighting, { id: "Shell.Program", name: "Program", confidence: "high" }, candidates, catalog);
+  assert.deepEqual(builtin?.failed, ['"Shell.Program" uses a reserved built-in provider']);
 });
 
 void test("new-record proposals take the model's executables only from the sighting", () => {
@@ -237,7 +240,8 @@ void test("accept writes identities and source entries, with conditions where an
       proposal("No.Company", { name: "Generic", exe: ["launcher.exe"] }),
       proposal("Low.Confidence", { name: "X", exe: ["x.exe"] }, { confidence: "medium" }),
       proposal("Failed.Gate", { name: "Y", exe: ["y.exe"] }, { failed: ["no name"] }),
-      proposal("Unknown.Fill", { exe: ["z.exe"] }, { kind: "fill" })
+      proposal("Unknown.Fill", { exe: ["z.exe"] }, { kind: "fill" }),
+      proposal("Shell.NewTool", { name: "New Tool", exe: ["newtool.exe"] })
     ],
     "2026-11-28"
   );
@@ -252,7 +256,8 @@ void test("accept writes identities and source entries, with conditions where an
       ["No.Company", "every executable already identifies another product"],
       ["Low.Confidence", ""],
       ["Failed.Gate", "no name"],
-      ["Unknown.Fill", "fill for an unregistered id"]
+      ["Unknown.Fill", "fill for an unregistered id"],
+      ["Shell.NewTool", '"Shell.NewTool" uses a reserved built-in provider']
     ]
   );
   const added = { reviewed: "2026-11-28" };
@@ -330,12 +335,20 @@ void test("steam proposals name a store app, fill a matching identity, and gate 
   assert.equal(steamProposal(hollow, { skip: true }, [], catalog), null);
 });
 
+void test("Steam identity candidates exclude built-in identities", () => {
+  const folder = catalog.get("Folder.Downloads");
+  assert.ok(folder);
+  assert.deepEqual(steamIdentityCandidates(folder.name, catalog), []);
+  assert.deepEqual(steamIdentityCandidates("Telegram", catalog), [telegram]);
+});
+
 void test("steam sightings and the steam pipeline skip covered apps and non-products", async () => {
   const covered = createAppCatalog({ ...dataset, sources: { ...dataset.sources, steam: [{ id: "Telegram.Telegram", appId: "1", ...p }] } });
   const items = [
-    { file: "C:\\Desktop\\A.url", identity: null, evidence: { urls: ["steam://rungameid/367520"] } },
-    { file: "C:\\Desktop\\B.url", identity: null, evidence: { urls: ["steam://rungameid/1"] } },
-    { file: "C:\\Desktop\\C.url", identity: null, evidence: { urls: ["https://store.steampowered.com/app/2/"] } }
+    { file: "C:\\Desktop\\A.url", identity: { id: "Shell.Program" }, evidence: { urls: ["steam://rungameid/367520"] } },
+    { file: "C:\\Desktop\\B.url", identity: { id: "Shell.Program" }, evidence: { urls: ["steam://rungameid/1"] } },
+    { file: "C:\\Desktop\\C.url", identity: { id: "Shell.Web" }, evidence: { urls: ["https://store.steampowered.com/app/2/"] } },
+    { file: "C:\\Desktop\\D.url", identity: { id: "Vendor.Game" }, evidence: { urls: ["steam://rungameid/42"] } }
   ];
   assert.deepEqual(steamSightings(items, covered), ["367520"]);
 

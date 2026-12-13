@@ -1,0 +1,111 @@
+{
+  "Shell.Program": { "file": "imageres.dll", "id": 15 },
+  "Shell.Web": { "file": "url.dll", "id": 107 },
+  "Shell.Default": { "file": "imageres.dll", "id": 9 },
+  "Shell.Computer": { "file": "imageres.dll", "id": 109, "common": true },
+  "Shell.RecycleBin": { "file": "imageres.dll", "id": 55, "common": true },
+  "Shell.Network": { "file": "imageres.dll", "id": 25 },
+  "Shell.ControlPanel": { "file": "imageres.dll", "id": 27 },
+  "Shell.Libraries": { "file": "imageres.dll", "id": 1023 },
+  "Shell.QuickAccess": { "file": "shell32.dll", "id": 51380 },
+  "Drive.Default": { "file": "imageres.dll", "id": 32 },
+  "Drive.System": { "file": "imageres.dll", "id": 36 },
+  "Drive.Network": { "file": "imageres.dll", "id": 33 },
+  "Folder.Default": {
+    "file": "imageres.dll",
+    "id": 3,
+    "common": true,
+    "also": ["Folder.StartMenu", "Folder.Startup", "Folder.AppData", "Folder.ProgramFiles", "Folder.Windows"]
+  },
+  "Folder.Desktop": { "file": "imageres.dll", "id": 183 },
+  "Folder.Documents": { "file": "imageres.dll", "id": 112, "common": true },
+  "Folder.Downloads": { "file": "imageres.dll", "id": 184, "common": true },
+  "Folder.Music": { "file": "imageres.dll", "id": 108, "common": true },
+  "Folder.Pictures": { "file": "imageres.dll", "id": 113, "common": true },
+  "Folder.Videos": { "file": "imageres.dll", "id": 189, "common": true },
+  "Folder.Home": { "file": "imageres.dll", "id": 123 },
+  "Folder.OneDrive": { "file": "imageres.dll", "id": 1040 },
+  "File.Default": {
+    "file": "imageres.dll",
+    "id": 2,
+    "common": true,
+    "also": ["File.APK", "File.DEB", "File.RPM", "File.PKG", "File.AAB", "File.APKS", "File.XAPK", "File.CRX", "File.VSIX", "File.ICS", "File.VCF", "File.TORRENT", "File.DB", "File.SQLITE", "File.SQLITE3", "File.BAK", "File.TMP", "File.BLEND", "File.OBJ", "File.STL", "File.FBX", "File.GLTF", "File.GLB", "File.DWG", "File.DXF", "File.FIG", "File.XD", "File.AEP", "File.PRPROJ"]
+  },
+  "File.TXT": {
+    "file": "imageres.dll",
+    "id": 102,
+    "common": true,
+    "also": ["File.MD", "File.LOG", "File.INI", "File.CFG", "File.CONF", "File.NFO", "File.RST", "File.SRT", "File.ASS", "File.LRC", "File.TEX", "File.VTT", "File.SUB", "File.SSA", "File.PROPERTIES", "File.ENV", "File.GITIGNORE", "File.EDITORCONFIG", "File.ODT", "File.RTF", "File.WPS", "File.PAGES", "File.XPS", "File.OXPS", "File.EPUB", "File.MOBI", "File.AZW3", "File.DJVU", "File.CHM", "File.ODF", "File.OTT", "File.FB2", "File.AZW", "File.CBZ", "File.CBR", "File.DJV", "File.ODS", "File.TSV", "File.ET", "File.NUMBERS", "File.OTS", "File.ODP", "File.KEY", "File.DPS", "File.OTP", "File.C", "File.H", "File.CPP", "File.HPP", "File.CS", "File.JAVA", "File.KT", "File.GO", "File.RS", "File.PY", "File.PYW", "File.RB", "File.PHP", "File.JS", "File.MJS", "File.CJS", "File.TS", "File.TSX", "File.JSX", "File.VUE", "File.SVELTE", "File.SWIFT", "File.LUA", "File.DART", "File.SCALA", "File.R", "File.SQL", "File.HTML", "File.CSS", "File.SCSS", "File.LESS", "File.JSON", "File.JSONC", "File.YAML", "File.TOML", "File.IPYNB", "File.SLN", "File.CSPROJ", "File.VCXPROJ", "File.QML", "File.M", "File.MM", "File.CTS", "File.CSX", "File.KTS", "File.FS", "File.FSX", "File.PL", "File.PM", "File.HS", "File.EX", "File.EXS", "File.GROOVY", "File.CLJ", "File.VIM", "File.GRAPHQL", "File.GQL", "File.ASTRO", "File.WASM", "File.SASS", "File.STYL", "File.GRADLE", "File.JSON5", "File.JSONL", "File.XAML", "File.RESX", "File.VB", "File.VBPROJ"]
+  },
+  "File.DOCX": {
+    "file": "imageres.dll",
+    "id": 8302,
+    "also": ["File.DOC", "File.DOCM", "File.DOT", "File.DOTX", "File.DOTM"]
+  },
+  "File.PDF": { "file": "shell32.dll", "id": 16822, "registered": "MSEdgePDF" },
+  "File.XLSX": {
+    "file": "imageres.dll",
+    "id": 8320,
+    "also": ["File.XLS", "File.XLSM", "File.XLSB", "File.XLT", "File.XLTX", "File.XLTM"]
+  },
+  "File.CSV": { "file": "imageres.dll", "id": 8301 },
+  "File.PPTX": {
+    "file": "imageres.dll",
+    "id": 8312,
+    "also": ["File.PPT", "File.PPTM", "File.PPS", "File.PPSX", "File.POT", "File.POTX", "File.PPSM", "File.POTM"]
+  },
+  "File.PNG": {
+    "file": "shell32.dll",
+    "id": 16823,
+    "common": true,
+    "also": ["File.JPEG", "File.GIF", "File.BMP", "File.WEBP", "File.TIFF", "File.ICO", "File.SVG", "File.HEIC", "File.HEIF", "File.AVIF", "File.JXL", "File.PSD", "File.AI", "File.EPS", "File.XCF", "File.KRA", "File.RAW", "File.CR2", "File.CR3", "File.NEF", "File.ARW", "File.DNG", "File.APNG", "File.SVGZ", "File.PSB", "File.CDR", "File.AFDESIGN", "File.AFPHOTO", "File.SKETCH", "File.DDS", "File.TGA", "File.JP2", "File.ORF", "File.RAF", "File.RW2"]
+  },
+  "File.MP4": {
+    "file": "shell32.dll",
+    "id": 16825,
+    "common": true,
+    "also": ["File.M4V", "File.MKV", "File.MOV", "File.AVI", "File.WMV", "File.FLV", "File.WEBM", "File.MPEG", "File.M2TS", "File.MTS", "File.3GP", "File.RM", "File.RMVB", "File.VOB", "File.OGV", "File.ASF", "File.F4V", "File.M2V", "File.MPEG4"]
+  },
+  "File.MP3": {
+    "file": "shell32.dll",
+    "id": 16824,
+    "common": true,
+    "also": ["File.FLAC", "File.WAV", "File.AAC", "File.M4A", "File.OGG", "File.OPUS", "File.WMA", "File.APE", "File.AIFF", "File.MIDI", "File.AMR", "File.DSF", "File.DFF", "File.M4B", "File.MKA", "File.AC3", "File.DTS", "File.CAF", "File.ALAC"]
+  },
+  "File.ZIP": {
+    "file": "imageres.dll",
+    "id": 174,
+    "common": true,
+    "also": ["File.RAR", "File.7Z", "File.TAR", "File.GZ", "File.BZ2", "File.XZ", "File.ZST", "File.LZ", "File.LZMA", "File.CAB", "File.ARJ", "File.BR", "File.LZ4", "File.Z", "File.JAR", "File.WAR", "File.CPIO", "File.TarGz", "File.TarBz2", "File.TarXz", "File.TarZst", "File.TarLz", "File.TarLzma"]
+  },
+  "File.ISO": {
+    "file": "imageres.dll",
+    "id": 5205,
+    "also": ["File.IMG", "File.VHD", "File.VHDX", "File.VMDK", "File.WIM", "File.ESD", "File.DMG", "File.VDI", "File.NRG", "File.QCOW2"]
+  },
+  "File.MSI": {
+    "file": "msiexec.exe",
+    "id": 1,
+    "also": ["File.MSP", "File.MSIX", "File.MSIXBUNDLE", "File.APPX", "File.APPXBUNDLE", "File.APPINSTALLER"]
+  },
+  "File.CMD": {
+    "file": "imageres.dll",
+    "id": 68,
+    "also": ["File.BAT", "File.PS1", "File.PSM1", "File.VBS", "File.VBE", "File.WSF", "File.AHK", "File.SH", "File.REG", "File.BASH", "File.ZSH", "File.FISH", "File.PSD1", "File.WSH", "File.COMMAND"]
+  },
+  "File.XML": {
+    "file": "msxml3.dll",
+    "id": 128,
+    "also": ["File.XSD", "File.XSL"]
+  },
+  "File.TTF": {
+    "file": "fontext.dll",
+    "id": 419,
+    "also": ["File.OTF", "File.TTC", "File.OTC", "File.WOFF", "File.WOFF2", "File.FON", "File.FNT", "File.EOT", "File.PFA", "File.PFB"]
+  },
+  "File.EML": {
+    "file": "imageres.dll",
+    "id": 20,
+    "also": ["File.MSG"]
+  }
+}

@@ -2,6 +2,7 @@
   "extends": "../tsconfig.json",
   "compilerOptions": {
     "types": ["node"],
+    "customConditions": ["source"],
     "noEmit": true,
     "composite": false,
     "declaration": false,
