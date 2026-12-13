@@ -107,7 +107,7 @@ function resolveLaunch(evidence: WindowsItemEvidence, context: ItemContext): App
   const catalog = context.catalog ?? BUILTIN_CATALOG;
   const app = catalog.resolve({
     ...program, ...facts,
-    ...(aumid ? { aumids: [...(facts.aumids ?? []), aumid] } : {})
+    ...(aumid ? { aumids: [...new Set([...(facts.aumids ?? []), aumid])] } : {})
   });
   if (app) return app;
   if (aumid || facts.aumids?.length) return builtinResolution("Shell.Program");

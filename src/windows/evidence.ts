@@ -108,8 +108,9 @@ function explorerEvidence(location: string, aumids: readonly string[], environme
 /**
  * Evidence of a shortcut. Launchers are unwrapped so the evidence names the
  * program the user means: Squirrel shortcuts name the started executable
- * first (then `Update.exe`); AppsFolder shortcuts through `explorer.exe`
- * carry the app's AUMID and no File Explorer identity, and so does any other
+ * first (then `Update.exe`); AppsFolder shortcuts (through `explorer.exe` or
+ * straight to the `shell:AppsFolder\<AUMID>` item) carry the app's AUMID and
+ * no File Explorer identity, and so does any other
  * `explorer.exe <location>` shortcut, which carries the location it opens (a
  * path, a Shell parsing name such as `::{CLSID}` or `shell:Downloads`, or a
  * URI); Chromium-family web-app shortcuts (`--app-id=`) carry no browser
@@ -127,7 +128,7 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
   const aumids = link.appUserModelId !== undefined && link.appUserModelId.length > 0 ? [link.appUserModelId] : [];
   const exe = target === undefined || isShellParsingName(target) ? "" : exeNameKey(target);
 
-  const appsFolder = exe === "explorer.exe" ? appsFolderAumid(args) : null;
+  const appsFolder = exe === "explorer.exe" ? appsFolderAumid(args) : target !== undefined && isShellParsingName(target) ? appsFolderAumid(target) : null;
   if (appsFolder) return evidence({ target, launcher: "apps-folder", aumids: [...aumids, appsFolder] });
   const explorerOpens = exe === "explorer.exe" ? explorerLocation(args) : null;
   if (explorerOpens !== null) return explorerEvidence(explorerOpens, aumids, environment);
@@ -179,11 +180,13 @@ function withResolvedTarget(link: ShellLinkInfo, linkPath: string, environment: 
 }
 
 /**
- * Evidence of a launchable item by its extension: a program file (`.exe`,
- * `.msc`, `.cpl`), or a shortcut (`.lnk`, `.url`) whose bytes `readFile`
+ * Evidence of a launchable item: an AppsFolder item (`shell:AppsFolder\<AUMID>`,
+ * its AUMID, nothing read), or by its extension a program file (`.exe`,
+ * `.msc`, `.cpl`) or a shortcut (`.lnk`, `.url`) whose bytes `readFile`
  * returns; a shortcut that only carries a RelativePath has it resolved
  * against the shortcut's own folder. Null when the item carries no app
- * evidence — another file type, or a shortcut that cannot be read or parsed.
+ * evidence — another Shell location or file type, or a shortcut that cannot
+ * be read or parsed.
  * Never throws.
  */
 export async function readItemEvidence(
@@ -191,6 +194,10 @@ export async function readItemEvidence(
   readFile: (path: string) => Promise<Uint8Array>,
   environment: WindowsEnvironment
 ): Promise<WindowsItemEvidence | null> {
+  if (isShellParsingName(path)) {
+    const aumid = appsFolderAumid(path);
+    return aumid === null ? null : evidence({ target: path, launcher: "apps-folder", aumids: [aumid] });
+  }
   const extension = extensionOf(path)?.toLowerCase();
   if (PROGRAM_FILE_PATTERN.test(path)) return programEvidence(path, environment);
   if (extension !== "lnk" && extension !== "url") return null;

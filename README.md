@@ -202,7 +202,8 @@ catalog.lineage("File.PDF").map(({ id }) => id);        // ["File.PDF", "File.De
 ```
 
 `catalog.lineage` walks from the identity to its product (`variantOf`) and
-then to its provider's `.Default`. A built-in may name a product as its
+then to its provider's `.Default`. `Shell.Program` and `Shell.Web` have no
+fallback: an unresolved program or web link is not a Shell location. A built-in may name a product as its
 `variantOf`: `Shell.ControlPanel` is the Shell location of
 `Microsoft.ControlPanel`, so its lineage with the published registry is
 `Shell.ControlPanel` → `Microsoft.ControlPanel` → `Shell.Default`, and an icon

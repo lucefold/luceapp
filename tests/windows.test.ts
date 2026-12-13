@@ -150,6 +150,11 @@ describe("shortcutEvidence", () => {
       ).aumids
     ).toEqual(["Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"]);
     expect(shortcutEvidence({ targetPath: "C:\\Windows\\explorer.exe" }, environment).exeNames).toEqual(["explorer.exe"]);
+    expect(shortcutEvidence({ targetPath: "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify" }, environment)).toEqual({
+      target: "shell:AppsFolder\\SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify",
+      launcher: "apps-folder",
+      aumids: ["SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify"]
+    });
     expect(appsFolderAumid('"shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"')).toBe("Microsoft.WindowsCalculator_8wekyb3d8bbwe!App");
     expect(appsFolderAumid("::{4234D49B-0245-4DF3-B780-3893943456E1}\\Chrome")).toBe("Chrome");
     expect(appsFolderAumid("shell:Downloads\\a.exe")).toBeNull();
@@ -241,6 +246,12 @@ describe("readItemEvidence", () => {
     expect(await readItemEvidence("C:\\d\\broken.lnk", readFile, {})).toBeNull();
     expect(await readItemEvidence("C:\\d\\missing.url", readFile, {})).toBeNull();
     expect(await readItemEvidence("C:\\d\\notes.txt", readFile, {})).toBeNull();
+    expect(await readItemEvidence("shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", readFile, {})).toEqual({
+      target: "shell:AppsFolder\\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App",
+      launcher: "apps-folder",
+      aumids: ["Microsoft.WindowsCalculator_8wekyb3d8bbwe!App"]
+    });
+    expect(await readItemEvidence("::{645FF040-5081-101B-9F08-00AA002F954E}", readFile, {})).toBeNull();
   });
 
   it("resolves a target that is only a RelativePath against the shortcut's folder", async () => {
