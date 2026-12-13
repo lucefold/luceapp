@@ -40,7 +40,7 @@ jobs:
       - run: pnpm lint
       - run: pnpm test
       - run: node tools/luceapp.ts check
-      - run: pnpm build
+      - run: pnpm build && pnpm --filter luceicon build && pnpm --filter luceicon build:preview
 
       - name: The tag names the package version
         if: startsWith(github.ref, 'refs/tags/v')
