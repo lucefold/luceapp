@@ -210,6 +210,12 @@
     "reviewed": "2026-11-24"
   },
   {
+    "id": "Microsoft.Notepad",
+    "msix": "Microsoft.WindowsNotepad_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
     "id": "Microsoft.WindowsSettings",
     "msix": "windows.immersivecontrolpanel_cw5n1h2txyewy",
     "origin": "curated",

@@ -624,6 +624,12 @@
     "reviewed": "2026-11-24"
   },
   {
+    "id": "Microsoft.Notepad",
+    "name": "Notepad",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
     "id": "Microsoft.WindowsSettings",
     "name": "Settings",
     "origin": "curated",
