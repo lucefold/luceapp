@@ -88,6 +88,18 @@ describe("programPathForms", () => {
     ]);
   });
 
+  it("reads only relevant variables and follows later changes to the environment", () => {
+    let enumerations = 0;
+    const variables = new Proxy({ systemroot: "D:/Windows", get UNRELATED(): string { throw new Error("unexpected read"); } }, {
+      ownKeys(target) { enumerations++; return Reflect.ownKeys(target); }
+    });
+    expect(programPathForms("%SystemRoot%/System32/tool.exe", variables)).toEqual(["D:\\Windows\\System32\\tool.exe", "%SystemRoot%\\System32\\tool.exe"]);
+    expect(enumerations).toBe(1);
+    variables.systemroot = "E:\\Windows";
+    expect(programPathForms("D:/Windows/System32/tool.exe", variables)).toEqual(["D:\\Windows\\System32\\tool.exe"]);
+    expect(programPathForms("%SystemRoot%/System32/tool.exe", variables)[0]).toBe("E:\\Windows\\System32\\tool.exe");
+  });
+
   it("offers every enclosing known folder, so a pattern anchored at any of them matches", () => {
     const forms = programPathForms("C:\\Users\\me\\AppData\\Local\\Vendor\\app.exe", environment);
     expect(createAppCatalog({ ids: [{ id: "Vendor.App", name: "App", origin: "curated", reviewed: "2026-11-28" }], sources: {
@@ -160,6 +172,31 @@ describe("shortcutEvidence", () => {
     expect(appsFolderAumid("shell:Downloads\\a.exe")).toBeNull();
   });
 
+  it("uses the single AppsFolder destination even if Explorer's link has a different grouping ID", () => {
+    const id = "Microsoft.WindowsNotepad_8wekyb3d8bbwe!App";
+    const target = `shell:AppsFolder\\${id}`;
+    for (const args of [target, `  "${target}"  `, `shell:AppsFolder\\"${id}"`, `/e,${target}`]) {
+      const link = { targetPath: "explorer.exe", arguments: args, appUserModelId: "Chrome" };
+      expect(shortcutEvidence(link, {}).aumids).toEqual([id]);
+    }
+    for (const args of [`/select,${target}`, `/select,${target}\\`, `${target} --test`, `${target}\\subfolder`, `https://example.org/?q=${target}`, `"${target}`]) {
+      expect(appsFolderAumid(args)).toBeNull();
+      expect(shortcutEvidence({ targetPath: "explorer.exe", arguments: args }, {}).aumids).toBeUndefined();
+    }
+  });
+
+  it("does not turn an unrelated argument or a partial Steam ID into a launched product", () => {
+    const other = shortcutEvidence({ targetPath: "other.exe", arguments: "--processStart Discord.exe" }, {});
+    expect(other.exeNames).toEqual(["other.exe"]);
+    expect(other.launcher).toBeUndefined();
+    expect(shortcutEvidence({ targetPath: "Update.exe", arguments: '--processStart "Discord.exe".bak' }, {}).exeNames).toEqual(["update.exe"]);
+    expect(shortcutEvidence({ targetPath: "steam.exe", arguments: '-applaunch "570"' }, {}).urls).toEqual(["steam://rungameid/570"]);
+    for (const args of ["-applaunch 570abc", "-applaunch 570.1", "-applaunch 570/abc", '--name="example -applaunch 570 arg"', "--url=https://site/?a=steam://run/570"]) {
+      expect(shortcutEvidence({ targetPath: "steam.exe", arguments: args }, {}).urls).toBeUndefined();
+    }
+    expect(shortcutEvidence({ targetPath: "steam.exe", arguments: '"steam://run/570"' }, {}).urls).toEqual(["steam://run/570"]);
+  });
+
   it("gives exeNames only to program files", () => {
     expect(shortcutEvidence({ targetPath: "D:\\Docs\\report.pdf", arguments: "/p" }, environment)).toEqual({
       target: "D:\\Docs\\report.pdf",
@@ -185,6 +222,16 @@ describe("shortcutEvidence", () => {
       launcher: "web-app",
       aumids: ["Chrome._crx_agimnkijcaahngcdmfeangaknmldooml"]
     });
+  });
+
+  it("does not classify installed web apps as their host or third-party proxies as browsers", () => {
+    for (const [targetPath, appUserModelId] of [["chrome_proxy.exe", "Chrome"], ["msedge.exe", "MSEdge"]] as const) {
+      const web = shortcutEvidence({ targetPath, arguments: "--app-id=example", appUserModelId }, {});
+      expect(web).toEqual({ target: targetPath, launcher: "web-app" });
+    }
+    expect(shortcutEvidence({ targetPath: "local_proxy.exe", arguments: "--app-id=example" }, {}).exeNames).toEqual(["local_proxy.exe"]);
+    expect(shortcutEvidence({ targetPath: "msedge.exe", arguments: '"--app-id=example"' }, {}).launcher).toBe("web-app");
+    expect(shortcutEvidence({ targetPath: "msedge.exe", arguments: "--app-id=" }, {}).exeNames).toEqual(["msedge.exe"]);
   });
 
   it("returns empty evidence for an empty link", () => {

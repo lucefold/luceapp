@@ -149,7 +149,7 @@ export function parseShellLink(bytes: Uint8Array): ShellLinkInfo | null {
   if (targetPath !== undefined && targetPath.length > 0) info.targetPath = targetPath;
   if (relativePath !== undefined && relativePath.length > 0) info.relativePath = relativePath;
   if (args !== undefined && args.length > 0) info.arguments = args;
-  return finish(info, propertyAppId ?? idListAppId);
+  return finish(info, idListAppId ?? propertyAppId);
 }
 
 /** Shell item type of a root folder item: size(2) type(1) sort index(1) CLSID(16). */

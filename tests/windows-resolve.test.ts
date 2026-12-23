@@ -123,6 +123,17 @@ describe("resolveItem", () => {
     expect(resolveItem({ target: "D:\\vendor.exe", launcher: "web-app" }, file)?.id).toBe("Shell.Program");
   });
 
+  it("gives a virtual application target precedence over stale shortcut properties", () => {
+    const unknown = { target: "shell:AppsFolder\\Unknown.App_abcdefghijklm!App", aumids: ["Vendor.App.Win32"] };
+    expect(resolveItem(unknown, context)?.id).toBe("Shell.Program");
+    expect(resolveItem({ ...unknown, exeNames: ["vendor.exe"], version: { companyName: "Vendor" } }, context)?.id).toBe("Shell.Program");
+    const explorer = { targetPath: "explorer.exe", appUserModelId: "Microsoft.Windows.Explorer" };
+    const downloads = shortcutEvidence({ ...explorer, arguments: "shell:Downloads" }, environment);
+    expect(downloads.aumids).toBeUndefined();
+    expect(resolveItem(downloads, context)?.id).toBe("Folder.Downloads");
+    expect(resolveItem({ ...unknown, target: "shell:AppsFolder\\Vendor.App.Win32" }, context)?.id).toBe(product.id);
+  });
+
   it("uses built-in identities for unknown programs, sites, and files", () => {
     expect(resolveItem({ aumids: ["Unknown"] }, context)?.id).toBe("Shell.Program");
     expect(resolveItem({ urls: ["steam://rungameid/1"] }, context)?.id).toBe("Shell.Program");

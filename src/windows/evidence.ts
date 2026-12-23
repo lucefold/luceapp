@@ -1,5 +1,5 @@
 import type { AppEvidence } from "../catalog.ts";
-import { exeNameKey, extensionOf, PROGRAM_FILE_PATTERN, steamAppIdOfUrl } from "../keys.ts";
+import { exeNameKey, extensionOf, isSteamAppId, PROGRAM_FILE_PATTERN, steamAppIdOfUrl } from "../keys.ts";
 import { fileUrlPath, parseInternetShortcut, type InternetShortcutInfo } from "./internet-shortcut.ts";
 import {
   appsFolderAumid,
@@ -49,25 +49,25 @@ function evidence(parts: EvidenceParts): WindowsItemEvidence {
   return result;
 }
 
-/** Squirrel `Update.exe --processStart[AndWait] "<App>.exe"`. */
-const SQUIRREL_PROCESS_START = /--processStart(?:AndWait)?(?:=|\s+)(?:"([^"]+)"|(\S+))/i;
-/** Chromium-family web-app shortcuts (`chrome_proxy.exe --app-id=…`). */
-const WEB_APP_ARGUMENT = /(?:^|\s)--app-id[=\s]/i;
-/** An MMC console named in `mmc.exe` arguments (`"%windir%\System32\virtmgmt.msc"`). */
-const MMC_CONSOLE_ARGUMENT = /(?:"([^"]+\.msc)"|(\S+\.msc))(?=\s|$)/i;
-/** Steam `steam.exe -applaunch <appId>` and `steam.exe steam://rungameid/<appId>`. */
-const STEAM_APPLAUNCH = /(?:^|\s)-applaunch\s+(\d+)/i;
-const STEAM_URL_ARGUMENT = /steam:\/\/[^\s"]+/i;
-/** Browsers whose shortcuts open installed web apps (besides `*_proxy.exe`). */
+/** Keep quoted words together, including values in --option="a b". */
+function launcherArgs(args: string): string[] {
+  return (args.match(/(?:[^\s"]|"[^"]*")+/g) ?? []).map(word => word.replaceAll('"', ""));
+}
+
+function optionValue(args: string[], option: RegExp): string | undefined {
+  for (const [i, word] of args.entries()) {
+    const match = option.exec(word);
+    if (match) return match[1] ?? args[i + 1];
+  }
+  return undefined;
+}
+
+/** Browsers whose own executable or proxy opens installed web apps. */
 const WEB_APP_HOSTS: ReadonlySet<string> = new Set(["chrome.exe", "msedge.exe", "brave.exe", "vivaldi.exe", "opera.exe", "thorium.exe"]);
 /** A leading `explorer.exe` switch (`/e,`, `/n,`, `/root,`, `/select,`). */
 const EXPLORER_SWITCH = /^\/([a-z]+)(?:,|\s+|$)/i;
 /** A URI with a scheme of two or more characters (a drive letter is one). */
 const URI_LOCATION = /^[a-z][a-z0-9+.-]+:/i;
-
-function isWebAppHost(exe: string): boolean {
-  return WEB_APP_HOSTS.has(exe) || exe.endsWith("_proxy.exe");
-}
 
 /** The program file name of a path, as evidence `exeNames`: none for a Shell
  *  parsing name, a folder, or a file that is not a program. */
@@ -89,7 +89,7 @@ function explorerLocation(args: string): string | null {
   }
   rest = rest.replace(/^"([^"]*)"$/, "$1").trim();
   if (rest.length === 0) return null;
-  return select ? rest.replace(/[\\/]+[^\\/]*$/, "") || rest : rest;
+  return select ? rest.replace(/[\\/]+$/, "").replace(/[\\/]+[^\\/]*$/, "") || rest : rest;
 }
 
 /** Evidence of an item that opens `path` (a file-system path or a Shell
@@ -128,27 +128,33 @@ export function shortcutEvidence(link: ShellLinkInfo, environment: WindowsEnviro
   const aumids = link.appUserModelId !== undefined && link.appUserModelId.length > 0 ? [link.appUserModelId] : [];
   const exe = target === undefined || isShellParsingName(target) ? "" : exeNameKey(target);
 
-  const appsFolder = exe === "explorer.exe" ? appsFolderAumid(args) : target !== undefined && isShellParsingName(target) ? appsFolderAumid(target) : null;
-  if (appsFolder) return evidence({ target, launcher: "apps-folder", aumids: [...aumids, appsFolder] });
   const explorerOpens = exe === "explorer.exe" ? explorerLocation(args) : null;
-  if (explorerOpens !== null) return explorerEvidence(explorerOpens, aumids, environment);
-  if (isWebAppHost(exe) && WEB_APP_ARGUMENT.test(args)) return evidence({ target, launcher: "web-app", aumids });
-  if (exe === "steam.exe") {
-    const appLaunch = STEAM_APPLAUNCH.exec(args)?.[1];
-    const url = appLaunch !== undefined ? `steam://rungameid/${appLaunch}` : STEAM_URL_ARGUMENT.exec(args)?.[0];
-    if (url !== undefined && steamAppIdOfUrl(url) !== null) return evidence({ target, launcher: "steam", urls: [url] });
+  const location = explorerOpens ?? target;
+  const appsFolder = location && isShellParsingName(location) ? appsFolderAumid(location) : null;
+  if (appsFolder) return evidence({ target, launcher: "apps-folder", aumids: [appsFolder] });
+  if (explorerOpens !== null) {
+    const declared = aumids.filter((id) => id.trim().toLowerCase() !== "microsoft.windows.explorer");
+    return explorerEvidence(explorerOpens, declared, environment);
+  }
+  const host = args && exe.replace(/_proxy\.exe$/, ".exe");
+  if (host && WEB_APP_HOSTS.has(host) && optionValue(launcherArgs(args), /^--app-id(?:=(.*))?$/i)) {
+    return evidence({ target, launcher: "web-app", aumids: aumids.filter((id) => `${id.trim().toLowerCase()}.exe` !== host) });
+  }
+  if (exe === "steam.exe" && args) {
+    const words = launcherArgs(args);
+    const appId = optionValue(words, /^-applaunch$/i);
+    const url = appId && isSteamAppId(appId) ? `steam://rungameid/${appId}` : words.find((word) => steamAppIdOfUrl(word) !== null);
+    if (url) return evidence({ target, launcher: "steam", urls: [url] });
   }
 
-  const mmcConsole = exe === "mmc.exe" ? MMC_CONSOLE_ARGUMENT.exec(args) : null;
-  const consolePath = mmcConsole?.[1] ?? mmcConsole?.[2];
+  const consolePath = exe === "mmc.exe" ? launcherArgs(args).find((word) => /\.msc$/i.test(word)) : undefined;
   if (consolePath) {
     const exeNames = [...programNames(expandEnvironmentPath(consolePath, environment)), exe];
     return evidence({ target, launcher: "mmc", aumids, paths: programPathForms(consolePath, environment), exeNames, arguments: args });
   }
 
   const paths = programPathForms(target, environment);
-  const processStart = SQUIRREL_PROCESS_START.exec(args);
-  const started = processStart?.[1] ?? processStart?.[2];
+  const started = exe === "update.exe" ? optionValue(launcherArgs(args), /^--processStart(?:AndWait)?(?:=(.*))?$/i) : undefined;
   if (started) {
     const exeNames = [...new Set([...programNames(started), ...programNames(target)])];
     return evidence({ target, launcher: "squirrel", aumids, paths, exeNames });

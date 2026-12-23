@@ -101,16 +101,13 @@ export function idOfPath(path: string, context: PathContext): AppId {
 function resolveLaunch(evidence: WindowsItemEvidence, context: ItemContext): AppResolution | null {
   const { target, fileName, extension, ...facts } = evidence;
   const aumid = target && isShellParsingName(target) ? appsFolderAumid(target) : null;
-  const direct = !facts.launcher || facts.launcher === "explorer";
-  const program = direct && target && !facts.exeNames && PROGRAM_FILE_PATTERN.test(target)
-    ? programEvidence(target, context.environment) : undefined;
   const catalog = context.catalog ?? BUILTIN_CATALOG;
-  const app = catalog.resolve({
-    ...program, ...facts,
-    ...(aumid ? { aumids: [...new Set([...(facts.aumids ?? []), aumid])] } : {})
-  });
+  if (aumid) return catalog.resolve({ aumids: [aumid] }) ?? builtinResolution("Shell.Program");
+  const direct = !facts.launcher || facts.launcher === "explorer";
+  const app = direct && target && !facts.exeNames && PROGRAM_FILE_PATTERN.test(target)
+    ? catalog.resolve({ ...programEvidence(target, context.environment), ...facts }) : catalog.resolve(facts);
   if (app) return app;
-  if (aumid || facts.aumids?.length) return builtinResolution("Shell.Program");
+  if (facts.aumids?.length) return builtinResolution("Shell.Program");
   const url = facts.urls?.[0];
   if (url !== undefined) return builtinResolution(isWebScheme(URL_SCHEME.exec(url)?.[1] ?? "") ? "Shell.Web" : "Shell.Program");
   if (!target && facts.exeNames?.length) return builtinResolution("Shell.Program");
