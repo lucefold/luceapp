@@ -64,7 +64,7 @@ pack.resolve(fileIdOfName("setup.exe"));
 
 `createIconPack(manifest, catalog?)` builds the index once. `iconPackFromFiles(name, relativePaths, catalog?)` builds the same pack using the filename convention above. It accepts `/` and `\` in input paths and ignores unrelated files. Serialize `pack.manifest` to save the index.
 
-`pack.resolve(id)` follows `catalog.lineage(id)` in order. An exact icon wins. A product variant can use its product's icon. Built-in IDs such as `File.PDF`, `Folder.Downloads`, `Drive.System` and `Shell.RecycleBin` can use `File.Default`, `Folder.Default`, `Drive.Default` and `Shell.Default`, respectively. Unknown IDs match only their own key. Omit the catalog to use the built-in IDs without loading product data. Supply a catalog for product aliases and variants.
+`pack.resolve(id)` checks the indexed ID first. On a miss it consults `catalog.lineage(id)` in order. A product variant can use its product's icon. Built-in IDs such as `File.PDF`, `Folder.Downloads`, `Drive.System` and `Shell.RecycleBin` can use `File.Default`, `Folder.Default`, `Drive.Default` and `Shell.Default`, respectively. Unknown IDs match only their own key. Omit the catalog to use the built-in IDs without loading product data. Supply a catalog for product aliases and variants.
 
 Convert an extension with `fileIdOfExtension` or a filename with `fileIdOfName` before calling `resolve`. LuceApp maps unknown extensions to `File.Default` and `.exe` to `Shell.Program`. The preview gives existing IDs precedence over filenames, so `File.PDF` selects that ID directly.
 
@@ -87,7 +87,7 @@ A match contains the original manifest key and relative path. A miss, `null` or 
 
 ## Windows 11 examples
 
-On Windows 11 with PowerShell 7.2 or later, the preview prepares the local examples when it starts. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. Available apps vary by installation. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-providers/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
+On Windows 11 with PowerShell 7.2 or later, the preview prepares the local examples when it starts. The default **Windows 11** pack in `packages/luceicon/windows-11/` covers common desktop items and installed apps. The generator includes Notepad, Paint, Snipping Tool and Sticky Notes when the installed package supplies a 256 px logo. Choose **Windows 11 · Providers** in `packages/luceicon/windows-11-providers/` for every built-in ID. Each format has its own key even when several keys share an image. For example, `.jpg` and `.jpeg` resolve to `File.JPEG`, which can have different artwork from `File.PNG`.
 
 Run `pnpm --filter luceicon icons:win11` to refresh both packs after system updates. Keep custom artwork in a separate folder. The [resource list](tools/windows-11-icons.json) records system files, resource IDs and shared images. The PDF example uses the local Microsoft Edge PDF icon when available, otherwise the Windows document image.
 

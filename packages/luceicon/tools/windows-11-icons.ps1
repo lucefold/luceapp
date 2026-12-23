@@ -50,7 +50,7 @@ foreach ($package in Get-AppxPackage) { $installed[$package.PackageFamilyName] =
 
 $icons = [ordered]@{ 'Microsoft.FileExplorer' = 'icons/Microsoft.FileExplorer.png' }
 Export-WindowsIcon (Join-Path $destination $icons['Microsoft.FileExplorer']) (Join-Path $env:SystemRoot 'explorer.exe')
-foreach ($id in 'Microsoft.WindowsSettings', 'Microsoft.Calculator', 'Microsoft.Photos', 'Microsoft.Store', 'Microsoft.WindowsTerminal') {
+foreach ($id in 'Microsoft.WindowsSettings', 'Microsoft.Calculator', 'Microsoft.Notepad', 'Microsoft.Paint', 'Microsoft.Photos', 'Microsoft.SnippingTool', 'Microsoft.StickyNotes', 'Microsoft.Store', 'Microsoft.WindowsTerminal') {
     $package = $installed[$families[$id]]
     if (!$package) { Write-Warning "Skipping $id (not installed)"; continue }
     $application = @((Get-AppxPackageManifest -Package $package.PackageFullName).Package.Applications.Application)[0]

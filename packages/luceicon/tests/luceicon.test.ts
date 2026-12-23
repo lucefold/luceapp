@@ -23,6 +23,33 @@ describe("static icon packs", () => {
     expect(pack.resolve(undefined)).toBeNull();
   });
 
+  it("uses the product of each AppsFolder entry, including separate products in one package", async () => {
+    const family = "microsoft.windowscommunicationsapps_8wekyb3d8bbwe!microsoft.windowslive";
+    const icons = iconPackFromFiles("Windows", ["icons/Microsoft.Mail.svg", "icons/Microsoft.Calendar.png", "icons/Microsoft.Notepad.svg"], catalog);
+    for (const [aumid, expected] of [
+      [`${family}.mail`, "Microsoft.Mail"], [`${family}.calendar`, "Microsoft.Calendar"],
+      [`${family}.manageaccounts`, undefined], ["Microsoft.WindowsNotepad_8wekyb3d8bbwe!App", "Microsoft.Notepad"]
+    ] as const) {
+      const target = `shell:AppsFolder\\${aumid}`;
+      const link = buildShellLink({ target: "explorer.exe", args: `"${target}"`, appId: "Microsoft.Windows.Explorer" });
+      for (const entry of [target, "any-name.lnk"]) {
+        const evidence = await readItemEvidence(entry, () => Promise.resolve(link), {});
+        expect(icons.resolve(catalog.resolve(evidence!)?.id)?.key).toBe(expected);
+      }
+    }
+  });
+
+  it("answers a direct hit without building the fallback chain", () => {
+    const seen: string[] = [];
+    const icons = createIconPack(manifest({ "Microsoft.Notepad": "pad.svg", "File.Default": "file.svg" }), {
+      get: (id) => catalog.get(id),
+      lineage(id) { seen.push(id); return catalog.lineage(id); }
+    });
+    expect(icons.resolve("microsoft.notepad")).toEqual({ key: "Microsoft.Notepad", path: "pad.svg" });
+    expect(icons.resolve("File.PDF")?.path).toBe("file.svg");
+    expect(seen).toEqual(["File.PDF"]);
+  });
+
   it("matches product aliases in either direction and falls back from variants", () => {
     const product = "TeamViewer.TeamViewer";
     const variant = "TeamViewer.TeamViewer.QuickSupport";

@@ -73,9 +73,9 @@ function compilePack(metadata: Record<string, unknown>, entries: Entry[], catalo
       if (typeof id !== "string" || !isAppId(id)) {
         throw new Error('Pass one Provider.Name ID to pack.resolve(id), e.g. pack.resolve("File.PDF"). Convert extensions with fileIdOfExtension().');
       }
-      const lineage = catalog.lineage(id);
-      if (!lineage.length) return index.get(appIdKey(id)) ?? null;
-      for (const candidate of lineage) {
+      const direct = index.get(appIdKey(id));
+      if (direct) return direct;
+      for (const candidate of catalog.lineage(id)) {
         const match = index.get(appIdKey(candidate.id));
         if (match) return match;
       }
