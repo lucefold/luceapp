@@ -103,12 +103,12 @@ record. Product IDs and aliases cannot claim a built-in provider prefix.
 
 Add the ID to `packages/luceicon/tools/windows-11-icons.json` under its own
 resource or an existing resource's `also` list. This controls only the Windows
-example's artwork. `pnpm --filter luceicon icons:win11` refreshes local
+example's artwork. `pnpm --filter @lucefold/luceicon icons:win11` refreshes local
 examples. `pnpm test` checks provider ownership, suffix uniqueness and Windows
-identifiers; `pnpm --filter luceicon test` checks the example mappings.
+identifiers; `pnpm --filter @lucefold/luceicon test` checks the example mappings.
 
 LuceIcon (`packages/luceicon`) has its own `typecheck`, `test`, `build`,
-`build:preview`, `dev` and `icons:win11` scripts (`pnpm --filter luceicon
+`build:preview`, `dev` and `icons:win11` scripts (`pnpm --filter @lucefold/luceicon
 <script>`). The root scripts cover `luceapp` alone, so a consumer that checks
 the package out as a workspace member (Luce's submodule) runs them without
 LuceIcon's dependencies.
@@ -220,24 +220,27 @@ SQLite schema v1 read through `node:sqlite`).
 
 ## Releasing
 
-`.github/workflows/publish.yml` runs typecheck, lint, tests, `check`, and
-`build` for both packages (and the LuceIcon preview) on Windows for every push to
-`main` and every pull request. A version tag also publishes `luceapp` and
-`luceicon`, which share one version: bump `version` in `package.json` and
-`packages/luceicon/package.json` (and LuceIcon's `luceapp` peer range on a
-major or minor bump), commit, then
-`git tag -a v<version> -m "luceapp <version>"` and `git push origin main v<version>`.
-The job refuses a tag that does not match both manifests, and publishes with
-npm trusted publishing (OIDC: no npm token in the repository, no 2FA prompt,
-provenance attached). The npm side is configured once per package on
-npmjs.com: package → Settings → Trusted Publisher → GitHub Actions,
-organization `lucefold`, repository `luceapp`, workflow `publish.yml`, with
-`npm publish` allowed (otherwise a trusted publish lands in the staging area
-and waits for approval on npmjs.com). A package that is not on npm yet has no
-settings page: publish its first version by hand (`npm publish` in
-`packages/luceicon`), then add the trusted publisher. `publishConfig` pins
-the npm registry, so a machine whose npm installs from a mirror still
-publishes to npm.
+`luceapp` and `@lucefold/luceicon` share a version. Update both manifests and
+keep LuceIcon's `luceapp` peer range compatible. Push the reviewed commit to
+`main`. Pull requests and pushes to `main` run the Windows checks and builds
+with read-only access.
+
+Create an annotated `v<version>` tag on that commit and push the tag. Run
+`publish.yml` manually for each package. For example, to inspect the LuceApp
+archive for 0.2.0, run
+`gh workflow run publish.yml -R lucefold/luceapp --ref v0.2.0 -f mode=preview -f package=luceapp`.
+Download the `npm-package` artifact for that run. Use `mode=publish` for the
+release and verify `dist.integrity` against that run's archive. Release
+`luceapp` first, then select `package=@lucefold/luceicon`. If only one
+package needs publishing, select just that package.
+
+The publish job requires a tag matching both versions and uses the archive
+from the check job. Set up [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+per package for `lucefold/luceapp`, workflow `publish.yml`, with `npm publish`
+allowed. For a new package, a maintainer can first publish the reviewed
+preview archive with `npm publish <archive.tgz> --access public --registry=https://registry.npmjs.org/`
+and complete npm's two-factor check. Configure its trusted publisher for
+subsequent versions.
 
 ## Enrichment
 

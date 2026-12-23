@@ -1,5 +1,5 @@
 {
-  "name": "luceicon",
+  "name": "@lucefold/luceicon",
   "version": "0.2.0",
   "description": "Static icon packs keyed by LuceApp Provider.Name IDs.",
   "license": "MIT",

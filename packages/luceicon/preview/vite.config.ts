@@ -13,7 +13,7 @@ function prepareWindowsExample(): void {
   })) return;
   const script = fileURLToPath(new URL("../tools/windows-11-icons.ps1", import.meta.url));
   const result = spawnSync("pwsh", ["-NoProfile", "-File", script], { stdio: "inherit" });
-  if (result.status !== 0) console.warn(`Windows 11 example unavailable: ${result.error?.message ?? `exit ${result.status}`}. Run pnpm --filter luceicon icons:win11 to retry.`);
+  if (result.status !== 0) console.warn(`Windows 11 example unavailable: ${result.error?.message ?? `exit ${result.status}`}. Run pnpm --filter @lucefold/luceicon icons:win11 to retry.`);
 }
 
 export default defineConfig(({ command, isPreview }) => {

@@ -1,67 +1,93 @@
 name: Check and publish
-
-# Every push to main and every pull request runs the checks. A version tag
-# (v0.2.0, …) also publishes luceapp and luceicon to npm through npm trusted
-# publishing: npm trusts this workflow over OIDC, so the job holds no npm token
-# and needs no 2FA prompt. The trusted publisher of each package on npmjs.com
-# (package settings → Trusted Publisher) must name lucefold/luceapp and this
-# file, publish.yml.
+run-name: ${{ inputs.mode || 'check' }} ${{ inputs.package }} · ${{ github.ref_name }}
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Publishing requires the shared v<version> tag
+        type: choice
+        options: [preview, publish]
+        default: preview
+        required: true
+      package:
+        description: Package to pack or publish
+        type: choice
+        options: [luceapp, '@lucefold/luceicon']
+        default: luceapp
+        required: true
 
 permissions:
   contents: read
 
 jobs:
-  check-and-publish:
-    # The Windows readers and the scan tool's tests run on the platform they read.
+  check:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Check package identities and release tag
+        shell: bash
+        env:
+          MODE: ${{ inputs.mode }}
+          PACKAGE: ${{ inputs.package }}
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import app from './package.json' with { type: 'json' };
+          import icon from './packages/luceicon/package.json' with { type: 'json' };
+          const { GITHUB_REF, MODE, PACKAGE } = process.env;
+          assert.equal(app.name, 'luceapp');
+          assert.equal(icon.name, '@lucefold/luceicon');
+          assert.equal(icon.version, app.version);
+          if (MODE) assert.ok([app.name, icon.name].includes(PACKAGE));
+          if (MODE === 'publish' || GITHUB_REF.startsWith('refs/tags/')) {
+            assert.equal(GITHUB_REF, `refs/tags/v${app.version}`);
+          }
+          NODE
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm --filter "@lucefold/luceicon" typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - run: pnpm --filter "@lucefold/luceicon" test
+      - run: node tools/luceapp.ts check
+      - run: pnpm build && pnpm --filter "@lucefold/luceicon" build && pnpm --filter "@lucefold/luceicon" build:preview
+      - name: Pack the selected build
+        if: github.event_name == 'workflow_dispatch'
+        run: npm pack --ignore-scripts ${{ inputs.package == 'luceapp' && '.' || './packages/luceicon' }}
+      - uses: actions/upload-artifact@v7
+        if: github.event_name == 'workflow_dispatch'
+        with:
+          name: npm-package
+          path: '*.tgz'
+          if-no-files-found: error
+
+  publish:
+    needs: check
+    if: github.event_name == 'workflow_dispatch' && inputs.mode == 'publish' && github.ref_type == 'tag'
     runs-on: windows-latest
     permissions:
       contents: read
       id-token: write
     steps:
-      - uses: actions/checkout@v7
-
-      - uses: pnpm/action-setup@v6
-
       - uses: actions/setup-node@v7
         with:
-          # Trusted publishing needs Node 22.14+ and npm 11.5.1+ (Node 24 ships npm 11).
           node-version: 24
           registry-url: https://registry.npmjs.org
-          cache: pnpm
-
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm --filter luceicon typecheck
-      - run: pnpm lint
-      - run: pnpm test
-      - run: pnpm --filter luceicon test
-      - run: node tools/luceapp.ts check
-      - run: pnpm build && pnpm --filter luceicon build && pnpm --filter luceicon build:preview
-
-      - name: The tag names the package version
-        if: startsWith(github.ref, 'refs/tags/v')
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: npm-package
+      - name: Publish the checked tarball to npm
         shell: bash
-        run: |
-          for manifest in package.json packages/luceicon/package.json; do
-            version="$(node -p "require('./${manifest}').version")"
-            if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
-              echo "Tag ${GITHUB_REF_NAME} does not match ${manifest} version ${version}." >&2
-              exit 1
-            fi
-          done
-
-      # prepack builds dist; npm attaches provenance to trusted publishes.
-      - name: Publish
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: npm publish
-
-      - name: Publish LuceIcon
-        if: startsWith(github.ref, 'refs/tags/v')
-        working-directory: packages/luceicon
-        run: npm publish
+        run: npm publish ./*.tgz --access public --provenance

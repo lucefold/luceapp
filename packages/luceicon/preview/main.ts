@@ -1,6 +1,6 @@
 import { createAppCatalog, fileIdOfExtension, fileIdOfName, isAppId } from "luceapp";
 import { APP_IDS } from "luceapp/data/ids";
-import { createIconPack, iconPackFromFiles, type IconMatch, type IconPack } from "luceicon";
+import { createIconPack, iconPackFromFiles, type IconMatch, type IconPack } from "@lucefold/luceicon";
 
 const catalog = createAppCatalog({ ids: APP_IDS, sources: {} });
 const manifests = import.meta.glob("../{example,windows-11,windows-11-providers}/manifest.json", { eager: true, import: "default" });
