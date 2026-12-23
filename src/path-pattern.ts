@@ -87,6 +87,12 @@ export function pathPatternProblems(pattern: string): string[] {
 
 /** Compiles a valid pattern (check it with `pathPatternProblems` first). */
 export function compilePathPattern(pattern: string): PathPattern {
+  const { matchesKey, ...fields } = compilePathKeyPattern(pattern);
+  return { ...fields, test: (path) => matchesKey(pathKey(path)) };
+}
+
+/** The catalog compares several patterns against the same normalized path. */
+export function compilePathKeyPattern(pattern: string) {
   const segments = segmentsOf(pattern);
   const anchored = DRIVE.test(segments[0] ?? "") || PLACEHOLDER.test(segments[0] ?? "");
   let source = "";
@@ -102,7 +108,7 @@ export function compilePathPattern(pattern: string): PathPattern {
     anchored,
     exe: last.includes("*") ? null : last,
     wholeFolder: /^\*(?:\.[^.*]+)?$/.test(last),
-    test: (path) => expression.test(pathKey(path))
+    matchesKey: (key: string) => expression.test(key)
   };
 }
 

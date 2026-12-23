@@ -1,7 +1,7 @@
 import { appIdKey, type AppId } from "./id.ts";
 import { conditionKey, exeNameKey, identifierKey, packageFamilyOfAumid, pathKey, PROGRAM_FILE_PATTERN, steamAppIdOfUrl } from "./keys.ts";
 import { BUILTIN_IDS, builtinIdentity, fileIdOfExtension, fileIdOfName, providerDefault, usesBuiltinProvider } from "./providers.ts";
-import { compilePathPattern, type PathPattern } from "./path-pattern.ts";
+import { compilePathKeyPattern } from "./path-pattern.ts";
 import { compileUrlPattern, isWebScheme, normalizeUrl, type UrlPattern } from "./url-pattern.ts";
 import {
   mappedValue,
@@ -68,8 +68,6 @@ export type AppMatchRule = "aumid" | "msix" | "steam" | "url" | "path" | "exe" |
 export type ExeCondition = "path" | "company" | "product" | "args";
 
 export type AppMatchStrength = "strong" | "medium" | "weak";
-
-const STRENGTH_RANK: Readonly<Record<AppMatchStrength, number>> = { strong: 3, medium: 2, weak: 1 };
 
 export interface AppResolution {
   readonly id: AppId;
@@ -152,17 +150,19 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     if (pattern.anySubdomain) urlsBySubdomain.push({ id: entry.id, pattern });
     else urlsByHost.set(`${pattern.scheme}://${pattern.host}`, [...(urlsByHost.get(`${pattern.scheme}://${pattern.host}`) ?? []), { id: entry.id, pattern }]);
   }
+  type PathRule = { entry: WindowsExeEntry; pattern: ReturnType<typeof compilePathKeyPattern> };
   const exes = new Map<string, WindowsExeEntry[]>();
-  const pathsByProgram = new Map<string, { entry: WindowsExeEntry; pattern: PathPattern }[]>();
+  const pathsByProgram = new Map<string, PathRule[]>();
   /** Patterns whose program segment has a wildcard, which no file name indexes. */
-  const wildcardPaths: { entry: WindowsExeEntry; pattern: PathPattern }[] = [];
+  const wildcardPaths: PathRule[] = [];
   for (const entry of dataset.sources["windows-exe"] ?? []) {
     if (entry.path !== undefined) {
-      const pattern = compilePathPattern(entry.path);
+      const pattern = compilePathKeyPattern(entry.path);
       if (pattern.exe === null) wildcardPaths.push({ entry, pattern });
       else pathsByProgram.set(pattern.exe, [...(pathsByProgram.get(pattern.exe) ?? []), { entry, pattern }]);
     } else if (entry.exe !== undefined) {
-      exes.set(exeNameKey(entry.exe), [...(exes.get(exeNameKey(entry.exe)) ?? []), entry]);
+      const name = exeNameKey(entry.exe);
+      exes.set(name, [...(exes.get(name) ?? []), entry]);
     }
   }
 
@@ -190,19 +190,20 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     return identity ? { id: identity.id, identity, source, rule, strength, key, conditions } : null;
   };
 
-  const resolveApp = (evidence: AppEvidence): AppResolution | null => {
-    const keys = (evidence.aumids ?? []).map(identifierKey).filter((key) => key.length > 0);
-    for (const key of keys) {
+  const resolveApp = (values: readonly string[]): AppResolution | null => {
+    let fallback: { id: AppId; family: string } | undefined;
+    for (const value of values) {
+      const key = identifierKey(value);
+      if (!key) continue;
       const id = aumids.get(key);
       if (id) return resolution(id, "windows-app", "aumid", "strong", key);
-    }
-    for (const key of keys) {
+      if (fallback) continue;
       const family = packageFamilyOfAumid(key);
       if (family === null) continue;
-      const id = families.get(family);
-      if (id) return resolution(id, "windows-app", "msix", "strong", family);
+      const packaged = families.get(family);
+      if (packaged) fallback = { id: packaged, family };
     }
-    return null;
+    return fallback ? resolution(fallback.id, "windows-app", "msix", "strong", fallback.family) : null;
   };
 
   const resolveSteam = (evidence: AppEvidence): AppResolution | null => {
@@ -231,21 +232,24 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
   };
 
   const resolveExe = (evidence: AppEvidence): AppResolution | null => {
-    const company = evidence.version?.companyName ? conditionKey(evidence.version.companyName) : "";
-    const product = evidence.version?.productName ? conditionKey(evidence.version.productName) : "";
-    const args = evidence.arguments ? conditionKey(evidence.arguments) : "";
+    let company: string | undefined;
+    let product: string | undefined;
+    let args: string | undefined;
     /** The version and argument conditions of an entry that hold, or null when one fails. */
-    const conditionsOf = (entry: WindowsExeEntry): ExeCondition[] | null => {
-      const conditions: ExeCondition[] = [];
+    const conditionsOf = (entry: WindowsExeEntry, namedPath = false): ExeCondition[] | null => {
+      const conditions: ExeCondition[] = namedPath ? ["path"] : [];
       if (entry.company !== undefined) {
+        company ??= conditionKey(evidence.version?.companyName ?? "");
         if (!company.includes(conditionKey(entry.company))) return null;
         conditions.push("company");
       }
       if (entry.product !== undefined) {
+        product ??= conditionKey(evidence.version?.productName ?? "");
         if (!product.includes(conditionKey(entry.product))) return null;
         conditions.push("product");
       }
       if (entry.args !== undefined) {
+        args ??= conditionKey(evidence.arguments ?? "");
         if (entry.args === "" ? args.length > 0 : !args.includes(conditionKey(entry.args))) return null;
         conditions.push("args");
       }
@@ -258,36 +262,44 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
     const outranks = (next: Candidate, best: Candidate | null) =>
       !best || next.conditions.length > best.conditions.length || (next.conditions.length === best.conditions.length && next.tie > best.tie);
 
-    let byPath: Candidate | null = null;
-    for (const path of new Set((evidence.paths ?? []).map(pathKey))) {
-      for (const { entry, pattern } of [...(pathsByProgram.get(exeNameKey(path)) ?? []), ...wildcardPaths]) {
-        if (!pattern.test(path)) continue;
-        const conditions = conditionsOf(entry);
+    const matchPaths = (path: string, rules: PathRule[], best: Candidate | null): Candidate | null => {
+      for (const { entry, pattern } of rules) {
+        if (!pattern.matchesKey(path)) continue;
+        const conditions = conditionsOf(entry, !pattern.wholeFolder);
         if (conditions === null) continue;
-        const candidate: Candidate = pattern.wholeFolder
-          ? { entry, conditions, key: path, rule: "path", tie: 0 }
-          : { entry, conditions: ["path", ...conditions], key: path, rule: "path", tie: 2 };
-        if (outranks(candidate, byPath)) byPath = candidate;
+        const candidate: Candidate = { entry, conditions, key: path, rule: "path", tie: pattern.wholeFolder ? 0 : 2 };
+        if (outranks(candidate, best)) best = candidate;
       }
+      return best;
+    };
+    let byPath: Candidate | null = null;
+    for (const value of evidence.paths ?? []) {
+      const path = pathKey(value);
+      const exact = pathsByProgram.get(path.slice(path.lastIndexOf("\\") + 1));
+      if (exact) byPath = matchPaths(path, exact, byPath);
+      byPath = matchPaths(path, wildcardPaths, byPath);
     }
 
-    const byName = (name: string, rule: AppMatchRule): Candidate | null => {
+    const byName = (value: string, rule: AppMatchRule): Candidate | null => {
+      const name = exeNameKey(value);
+      const entries = name && exes.get(name);
+      if (!entries) return null;
       let best: Candidate | null = null;
-      for (const entry of exes.get(name) ?? []) {
+      for (const entry of entries) {
         const conditions = conditionsOf(entry);
-        const candidate: Candidate | null = conditions === null ? null : { entry, conditions, key: name, rule, tie: 1 };
-        if (candidate && outranks(candidate, best)) best = candidate;
+        if (conditions === null) continue;
+        const candidate: Candidate = { entry, conditions, key: name, rule, tie: 1 };
+        if (outranks(candidate, best)) best = candidate;
       }
       return best;
     };
     // The first file name with a matching entry decides (a Squirrel shortcut names the started program before Update.exe).
     let byExe: Candidate | null = null;
-    for (const name of (evidence.exeNames ?? []).map(exeNameKey).filter((key) => key.length > 0)) {
+    for (const name of evidence.exeNames ?? []) {
       byExe = byName(name, "exe");
       if (byExe) break;
     }
-    const original = evidence.version?.originalFilename ? exeNameKey(evidence.version.originalFilename) : "";
-    if (!byExe && original.length > 0) byExe = byName(original, "original-filename");
+    if (!byExe && evidence.version?.originalFilename) byExe = byName(evidence.version.originalFilename, "original-filename");
 
     const chosen = byPath && outranks(byPath, byExe) ? byPath : byExe;
     return chosen ? resolution(chosen.entry.id, "windows-exe", chosen.rule, strengthOf(chosen.conditions.length), chosen.key, chosen.conditions) : null;
@@ -315,15 +327,18 @@ export function createAppCatalog(dataset: AppIdentityDataset): AppCatalog {
       return [...new Set(identities)].filter((identity): identity is AppIdentity => identity !== undefined);
     },
     resolve: (evidence) => {
+      const app = evidence.aumids && resolveApp(evidence.aumids);
+      if (app) return app;
+      const url = evidence.urls && (resolveSteam(evidence) ?? resolveUrl(evidence));
+      if (url?.strength === "strong") return url;
+
       const file = evidence.fileName?.trim();
       if (file && PROGRAM_FILE_PATTERN.test(file)) {
         evidence = { ...evidence, exeNames: evidence.exeNames ?? [file], paths: evidence.paths ?? [file] };
       }
-      let best: AppResolution | null = null;
-      for (const found of [resolveApp(evidence), resolveSteam(evidence), resolveUrl(evidence), resolveExe(evidence)]) {
-        if (found && (!best || STRENGTH_RANK[found.strength] > STRENGTH_RANK[best.strength])) best = found;
-      }
-      if (best) return best;
+      const program = resolveExe(evidence);
+      if (url && program?.strength !== "strong") return url;
+      if (program) return program;
       if (file) return builtinResolution(fileIdOfName(file));
       if (evidence.extension?.trim()) return builtinResolution(fileIdOfExtension(evidence.extension));
       return null;

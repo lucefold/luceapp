@@ -3,7 +3,8 @@
 /** Executable key: the lowercase file name, any directory part dropped
  *  (`C:\Apps\Chrome.EXE` and `chrome.exe` agree). */
 export function exeNameKey(value: string): string {
-  return (value.trim().split(/[\\/]/).pop() ?? "").toLowerCase();
+  const path = value.trim();
+  return path.slice(Math.max(path.lastIndexOf("\\"), path.lastIndexOf("/")) + 1).toLowerCase();
 }
 
 /** Program files a `windows-exe` entry may name: executables, plus the MMC

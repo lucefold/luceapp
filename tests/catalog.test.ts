@@ -44,6 +44,8 @@ describe("app ids", () => {
 describe("keys", () => {
   it("normalizes executables, paths, and packaged AUMIDs", () => {
     expect(exeNameKey("C:\\Apps\\Chrome.EXE")).toBe("chrome.exe");
+    expect(exeNameKey(" D:\\Tools/bin/App.EXE ")).toBe("app.exe");
+    expect(exeNameKey("D:/Tools\\")).toBe("");
     expect(pathKey("D:/Games//Other/launcher.exe\\")).toBe("d:\\games\\other\\launcher.exe");
     expect(packageFamilyOfAumid("SpotifyAB.SpotifyMusic_zpdnekdrzrea0!Spotify")).toBe("SpotifyAB.SpotifyMusic_zpdnekdrzrea0");
     expect(packageFamilyOfAumid("Microsoft.Windows.Explorer")).toBeNull();
@@ -307,6 +309,25 @@ describe("createAppCatalog", () => {
     expect(tie.resolve({ urls: ["https://example.com/x"], exeNames: ["tool.exe"], version: { companyName: "Program Inc." } })?.id).toBe("Item.Declared");
   });
 
+  it("prefers exact AUMIDs over package families and strong declarations over strong programs", () => {
+    const mixed = createAppCatalog({
+      ids: dataset.ids,
+      sources: {
+        ...dataset.sources,
+        url: [
+          { id: "Vendor.Tool", url: "game://launch", ...provenance },
+          { id: "Vendor.Tool", url: "https://example.com", ...provenance }
+        ]
+      }
+    });
+    const program = { fileName: "D:/Riot Games/Launcher.exe", version: { companyName: "Ｒｉｏｔ  Games" } };
+    const urls = ["game://launch/42", "steam://run/367520"];
+    expect(mixed.resolve({ ...program, urls, aumids: ["Vendor.App_abcdefghijklm!App", " Vendor.App.Win32 "] })?.rule).toBe("aumid");
+    expect(mixed.resolve({ ...program, urls })?.rule).toBe("steam");
+    expect(mixed.resolve({ ...program, urls: ["game://launch/42"] })?.rule).toBe("url");
+    expect(mixed.resolve({ ...program, urls: ["https://example.com"] })).toMatchObject({ rule: "path", conditions: ["path", "company"] });
+  });
+
   it("rates a web address medium whatever its web scheme, and a launcher URI strong", () => {
     const sites = createAppCatalog({
       ids: [identity("Site.Files"), identity("Game.Launcher")],
@@ -363,6 +384,28 @@ describe("createAppCatalog", () => {
     expect(catalog.resolve({ paths: ["C:\\Program Files\\Vendor\\bin\\x64\\tool.exe", "%ProgramFiles%\\Vendor\\bin\\x64\\tool.exe"] })?.id).toBe("Vendor.Tool");
     expect(catalog.resolve({ paths: ["%ProgramFiles%\\Vendor\\tool.exe"] })?.id).toBe("Vendor.Tool");
     expect(catalog.resolve({ paths: ["D:\\Vendor\\bin\\tool.exe"] })).toBeNull();
+  });
+
+  it("keeps exact paths first on ties but compares every matching rule even at strong strength", () => {
+    const custom = createAppCatalog({
+      ids: dataset.ids,
+      sources: {
+        "windows-exe": [
+          { id: "Vendor.Tool", path: "Vendor\\app*.exe", company: "Vendor", ...provenance },
+          { id: "Vendor.App", path: "Vendor\\app.exe", company: "Vendor", ...provenance },
+          { id: "Vendor.App.Beta", exe: "app.exe", company: "Vendor", product: "App", args: "--beta", ...provenance }
+        ]
+      }
+    });
+    const paths = [" D:/Vendor//APP.exe ", "d:\\vendor\\app.exe", "%ProgramFiles%\\Vendor\\app.exe"];
+    const facts = { paths, exeNames: ["app.exe"], version: { companyName: "Vendor", productName: "App" } };
+    expect(custom.resolve(facts)).toMatchObject({ id: "Vendor.App", key: "d:\\vendor\\app.exe", conditions: ["path", "company"] });
+    expect(custom.resolve({ ...facts, arguments: "--BETA" })).toMatchObject({ id: "Vendor.App.Beta", conditions: ["company", "product", "args"] });
+  });
+
+  it("keeps the first matching name ahead of later names and OriginalFilename", () => {
+    const exeNames = [" ", "unknown.exe", "App.EXE", "cmd.exe"];
+    expect(catalog.resolve({ exeNames, version: { originalFilename: "cmd.exe" } })).toMatchObject({ id: "Vendor.App", rule: "exe", key: "app.exe" });
   });
 
   it("recognizes a renamed executable by its PE OriginalFilename", () => {

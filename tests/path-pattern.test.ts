@@ -7,6 +7,7 @@ describe("path patterns", () => {
     expect(pattern).toMatchObject({ key: "baidu\\infoflow\\ilauncher.exe", anchored: false, exe: "ilauncher.exe", wholeFolder: false });
     expect(pattern.test("D:\\Program Files\\baidu\\infoflow\\iLauncher.exe")).toBe(true);
     expect(pattern.test("baidu\\infoflow\\ilauncher.exe")).toBe(true);
+    expect(pattern.test(" D:/BAIDU//InfoFlow\\iLauncher.EXE/ ")).toBe(true);
     expect(pattern.test("D:\\notbaidu\\infoflow\\iLauncher.exe")).toBe(false);
     expect(pattern.test("D:\\baidu\\infoflow\\x\\iLauncher.exe")).toBe(false);
   });
