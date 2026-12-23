@@ -34,7 +34,7 @@ import {
   type SourceKind,
   type WindowsExeEntry
 } from "../src/index.ts";
-import { conditionKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN } from "../src/keys.ts";
+import { conditionKey, isSteamAppId, PACKAGE_FAMILY_NAME_PATTERN, packageFamilyOfAumid } from "../src/keys.ts";
 import { mappedValue } from "../src/model.ts";
 import { usesBuiltinProvider } from "../src/providers.ts";
 import { GENERIC_EXECUTABLES, hasExeCondition } from "../src/validate.ts";
@@ -614,9 +614,18 @@ export async function proposeSteam(
 // msix: package family names from the winget index (no model)
 // ---------------------------------------------------------------------------
 
+function claimedFamilies(dataset: AppIdentityDataset): Set<string> {
+  const claimed = new Set<string>();
+  for (const { msix, aumid } of dataset.sources["windows-app"] ?? []) {
+    const family = msix ?? (aumid && packageFamilyOfAumid(aumid));
+    if (family) claimed.add(identifierKey(family));
+  }
+  return claimed;
+}
+
 /** Package family names an identity's own winget packages install, as fill proposals. */
 export function proposeMsixFill(dataset: AppIdentityDataset, winget: Pick<WingetLookup, "families">): Proposal[] {
-  const claimed = new Set((dataset.sources["windows-app"] ?? []).flatMap((entry) => (entry.msix !== undefined ? [identifierKey(entry.msix)] : [])));
+  const claimed = claimedFamilies(dataset);
   const proposals: Proposal[] = [];
   for (const identity of dataset.ids) {
     const packages = entriesOf(dataset, "winget", identity.id).map((entry) => entry.packageId);
@@ -676,6 +685,7 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
   };
   const accepted: Proposal[] = [];
   const rejected: Proposal[] = [];
+  const claimed = claimedFamilies(dataset);
 
   for (const proposal of proposals) {
     if (proposal.failed.length > 0 || proposal.confidence !== "high") {
@@ -734,7 +744,9 @@ export function acceptProposals(dataset: AppIdentityDataset, proposals: readonly
     sources.steam.push(...steamEntries);
     sources["windows-exe"].push(...exeEntries);
     for (const msix of proposal.fields.msix ?? []) {
-      if (sources["windows-app"].some((entry) => entry.msix !== undefined && identifierKey(entry.msix) === identifierKey(msix))) continue;
+      const key = identifierKey(msix);
+      if (claimed.has(key)) continue;
+      claimed.add(key);
       sources["windows-app"].push({ id, msix, ...provenance });
     }
     const addMapping = <Kind extends MappingSource>(kind: Kind, values: readonly string[] | undefined, make: (value: string) => SourceEntries[Kind]) => {

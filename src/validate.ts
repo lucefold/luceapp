@@ -178,7 +178,16 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
 
   // windows-app
   const appOwner = new Map<string, string>();
-  for (const entry of dataset.sources["windows-app"] ?? []) {
+  const apps = dataset.sources["windows-app"] ?? [];
+  const familyProducts = new Map<string, Set<string>>();
+  for (const { aumid, id } of apps) {
+    const family = aumid && packageFamilyOfAumid(identifierKey(aumid));
+    if (!family) continue;
+    const products = familyProducts.get(family) ?? new Set<string>();
+    products.add(appIdKey(id));
+    familyProducts.set(family, products);
+  }
+  for (const entry of apps) {
     const value = entry.aumid ?? entry.msix ?? "";
     const where = `windows-app "${value}" → "${entry.id}"`;
     reference(where, entry.id);
@@ -186,10 +195,14 @@ export function validateDataset(dataset: AppIdentityDataset, options: ValidateOp
     if ((entry.aumid === undefined) === (entry.msix === undefined)) problems.push(`${where}: needs exactly one of aumid and msix`);
     if (entry.aumid !== undefined) {
       if (entry.aumid.trim().length === 0 || /[\\/:;\s]/.test(entry.aumid)) problems.push(`${where}: aumid must be an id without paths, separators, or spaces`);
-      if (packageFamilyOfAumid(entry.aumid) !== null) problems.push(`${where}: a packaged aumid belongs in msix as its package family name`);
+      const family = packageFamilyOfAumid(identifierKey(entry.aumid));
+      if (family && familyProducts.get(family)?.size === 1) problems.push(`${where}: a packaged aumid belongs in msix as its package family name`);
       if (GENERIC_AUMIDS.has(identifierKey(entry.aumid))) problems.push(`${where}: generic aumid is ambiguous`);
     }
-    if (entry.msix !== undefined && !PACKAGE_FAMILY_NAME_PATTERN.test(entry.msix)) problems.push(`${where}: invalid package family name`);
+    if (entry.msix !== undefined) {
+      if (!PACKAGE_FAMILY_NAME_PATTERN.test(entry.msix)) problems.push(`${where}: invalid package family name`);
+      if (familyProducts.has(identifierKey(entry.msix))) problems.push(`${where}: a shared package needs exact aumids for its separate products`);
+    }
     claim(appOwner, `${entry.aumid !== undefined ? "aumid" : "msix"}:${identifierKey(value)}`, entry.id, where);
   }
 

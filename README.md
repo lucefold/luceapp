@@ -65,7 +65,7 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 | Source | Entry | Use |
 | --- | --- | --- |
 | `windows-exe` | `exe` file name or `path` pattern, optional `company`, `product`, `args` conditions | recognize a Windows program |
-| `windows-app` | `aumid` (Win32-declared) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
+| `windows-app` | `aumid` (exact entry) or `msix` (package family name) | recognize a packaged or AUMID-declaring app |
 | `steam` | `appId` (Steam app id) | recognize a Steam game or app from its `steam://rungameid/<appId>` launch URL |
 | `url` | `url` pattern | recognize a product from a launcher URI (`com.epicgames.launcher://…`, `uplay://…`) or web address a shortcut opens |
 | `android` | `package` | map to Android |
@@ -76,6 +76,12 @@ and carrying its own `origin` (how it was made) and `reviewed` date:
 Mapping entries may be `"relation": "counterpart"`: another vendor's
 equivalent (a phone's own calculator for Windows Calculator), left out of
 `mapped()` unless asked for.
+
+Use `msix` for a packaged application's family. If two products share the
+same family, use the exact `aumid` of each entry. For example, Mail and
+Calendar each have their own identity in `microsoft.windowscommunicationsapps`.
+An unregistered helper in that package falls back to `Shell.Program` in the
+Windows resolver. The catalog checks exact IDs before matching families.
 
 ### `windows-exe` entries
 

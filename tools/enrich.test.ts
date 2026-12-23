@@ -214,6 +214,17 @@ void test("msix fill proposes unclaimed package families of an identity's own wi
   );
 });
 
+void test("neither a new fill nor a stale proposal claims a shared app family", () => {
+  const family = "Publisher.Suite_abcdefghijklm";
+  const lookup = { families: () => [family] };
+  const pending = proposeMsixFill(dataset, lookup);
+  assert.equal(pending.length, 1);
+  const apps = dataset.ids.map(({ id }, i) => ({ ...p, id, aumid: `${family.toLowerCase()}!Tool${i}` }));
+  const updated = { ...dataset, sources: { ...dataset.sources, "windows-app": apps } };
+  assert.deepEqual(proposeMsixFill(updated, lookup), []);
+  assert.deepEqual(acceptProposals(updated, pending, p.reviewed).dataset.sources["windows-app"], apps);
+});
+
 void test("accept writes identities and source entries, with conditions where an executable is shared", () => {
   const proposal = (id: string, fields: Proposal["fields"], extra: Partial<Proposal> = {}): Proposal => ({
     kind: "new",

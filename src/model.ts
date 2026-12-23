@@ -59,7 +59,7 @@ export interface WindowsExeEntry extends Provenance {
 /** A packaged or AUMID-declaring Windows app: exactly one of the keys. */
 export interface WindowsAppEntry extends Provenance {
   readonly id: AppId;
-  /** AppUserModelID a Win32 program declares (`Chrome`); packaged apps use `msix`. */
+  /** Exact AppUserModelID of a Win32 program or a distinct product in a shared package. */
   readonly aumid?: string;
   /** Package family name (`Publisher.Name_<13-char hash>`); every app of the package. */
   readonly msix?: string;

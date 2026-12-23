@@ -739,6 +739,25 @@
     "reviewed": "2026-11-28"
   },
   {
+    "id": "Microsoft.Notepad",
+    "path": "%SystemRoot%\\System32\\notepad.exe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Notepad",
+    "path": "%SystemRoot%\\SysWOW64\\notepad.exe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Notepad",
+    "exe": "notepad.exe",
+    "company": "Microsoft Corporation",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
     "id": "Microsoft.FileExplorer",
     "exe": "explorer.exe",
     "origin": "curated",

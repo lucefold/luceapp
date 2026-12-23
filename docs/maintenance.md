@@ -156,12 +156,16 @@ tools/luceapp.ts check` (and the package test) enforces the invariants:
   Arc itself is recognized by its package family; `cemu.exe`: the TI
   emulator CEmu's qmake build carries ProductName `CEmu`, which a `Cemu`
   condition also matches, and no install folder could be verified).
-- **`windows-app`**: exactly one of `aumid` and `msix`. A packaged AUMID goes
-  in as its package family name. `aumid` holds only stable Win32 AUMIDs: no
-  installed version (`Zotero.Zotero.6.0.36`, `Mathworks.MATLAB.MATLAB.R2025b`),
-  no install hash (`Blend.f01f3b9e`, Firefox's `1B531FC1C5ABAC3F;…`), no path,
-  never a framework default (`GENERIC_AUMIDS`: `com.electron.app`); a fixed
-  product-generation suffix such as Office's `….EXE.15` is stable.
+- **`windows-app`** uses `msix` for a single product's package family. When
+  separate products share a package, register their full `aumid` values instead.
+  For example, the Windows Mail and Calendar entries share one package with an
+  account-management helper. A family-wide match would incorrectly assign the
+  same product to all three. The validator requires different products in such
+  a group and rejects a simultaneous `msix` rule. For Win32, `aumid` holds
+  only stable IDs. Avoid installed versions (`Zotero.Zotero.6.0.36`,
+  `Mathworks.MATLAB.MATLAB.R2025b`), install hashes (`Blend.f01f3b9e`, Firefox's
+  `1B531FC1C5ABAC3F;…`), paths and framework defaults such as `com.electron.app`.
+  An Office product-generation suffix like `….EXE.15` is stable.
 - **`steam`**: one product per Steam app id (decimal, 32-bit). Only apps a
   user launches (store type `game` or `application`), never DLC, demos,
   soundtracks, or dedicated servers; an edition that replaced the original
@@ -381,6 +385,25 @@ rejections in the file (`failed`), so `accept` keeps them out.
   partial-wildcard path rose from weak to medium.
 
 ## Real-machine coverage
+
+On 2026-12-23, Windows 11 build 26300 exposed 30 Microsoft launch entries in
+`Get-StartApps` with the Store publisher suffix `_8wekyb3d8bbwe`. The previous
+public data matched 8. Adding Notepad matched 9. After checking the other
+entries against AppsFolder and the package manifests, all 30 matched. The
+separate `Microsoft.Windows.Photos` entry also resolved alongside OneDrive
+Photos. Six Shell-generated shortcuts for each of the 31 targets covered a
+direct PIDL and five Explorer argument forms, with neutral filenames. Correct
+product matches rose from 54 to 186 of 186. This set was used to curate the
+mappings. The Windows account-management helper shares Mail and Calendar's
+family and stays unassigned.
+
+A benchmark on Node 24.15 used the same dataset as `3983eac` for both builds.
+For three program path forms with version and argument evidence, median catalog
+lookup fell from 32.86 to 6.35 microseconds. A strong application declaration
+with program evidence took 11.00 then 0.87 microseconds. These measurements
+exclude file I/O. On Windows, enumerating all values of `process.env` for
+each placeholder cost more than the matching itself. Direct variable reads
+and a per-call fallback for key casing avoid retaining stale environment data.
 
 `node tools/luceapp.ts scan` counts desktop entries by `identity.id`. The
 product coverage denominator includes product matches, `Shell.Program` and

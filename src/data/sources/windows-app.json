@@ -424,5 +424,131 @@
     "aumid": "Microsoft.Windows.Shell.RunDialog",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.Microsoft365",
+    "msix": "Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.GameBar",
+    "msix": "Microsoft.XboxGamingOverlay_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.OneDrive",
+    "msix": "microsoft.microsoftskydrive_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SolitaireCollection",
+    "msix": "Microsoft.MicrosoftSolitaireCollection_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.WindowsSecurity",
+    "msix": "Microsoft.SecHealthUI_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.StickyNotes",
+    "msix": "Microsoft.MicrosoftStickyNotes_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Maps",
+    "msix": "Microsoft.WindowsMaps_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.MoviesAndTV",
+    "msix": "Microsoft.ZuneVideo_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.FeedbackHub",
+    "msix": "Microsoft.WindowsFeedbackHub_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Paint",
+    "msix": "Microsoft.Paint_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.GetHelp",
+    "msix": "Microsoft.GetHelp_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SnippingTool",
+    "msix": "Microsoft.ScreenSketch_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SoundRecorder",
+    "msix": "Microsoft.WindowsSoundRecorder_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.MediaPlayer",
+    "msix": "Microsoft.ZuneMusic_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Journal",
+    "msix": "Microsoft.MicrosoftJournal_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.PhoneLink",
+    "msix": "Microsoft.YourPhone_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Weather",
+    "msix": "Microsoft.BingWeather_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.OneDrivePhotos",
+    "msix": "Microsoft.OneDrive.Photos_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.News",
+    "msix": "Microsoft.BingNews_8wekyb3d8bbwe",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Mail",
+    "aumid": "microsoft.windowscommunicationsapps_8wekyb3d8bbwe!microsoft.windowslive.mail",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Calendar",
+    "aumid": "microsoft.windowscommunicationsapps_8wekyb3d8bbwe!microsoft.windowslive.calendar",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
   }
 ]

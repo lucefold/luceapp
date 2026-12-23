@@ -43,6 +43,27 @@ describe("Provider.Name", () => {
     }
   });
 
+  it("keeps distinct products in a shared package separate from unknown helpers", () => {
+    const family = "microsoft.windowscommunicationsapps_8wekyb3d8bbwe";
+    for (const name of ["Mail", "Calendar"]) {
+      expect(catalog.resolve({ aumids: [`${family}!microsoft.windowslive.${name}`] })).toMatchObject({ id: `Microsoft.${name}`, rule: "aumid" });
+    }
+    expect(catalog.resolve({ aumids: [`${family}!microsoft.windowslive.manageaccounts`] })).toBeNull();
+    const claim = { id: "Microsoft.Mail", msix: "Microsoft.WindowsCommunicationsApps_8wekyb3d8bbwe", origin: "curated", reviewed: "2026-12-23" };
+    const sources = { "windows-app": [...APP_IDENTITY_DATASET.sources["windows-app"]!, claim] };
+    expect(validateDataset({ ids: APP_IDENTITY_DATASET.ids, sources }, { today: "2099-12-31" })).toEqual([expect.stringContaining("shared package")]);
+  });
+
+  it("recognizes packaged and Windows-provided Notepad while keeping unrelated tools separate", () => {
+    expect(catalog.resolve({ aumids: ["Microsoft.WindowsNotepad_8wekyb3d8bbwe!App"] })?.id).toBe("Microsoft.Notepad");
+    for (const dir of ["System32", "SysWOW64"]) {
+      expect(catalog.resolve({ paths: [`%SystemRoot%/${dir}/notepad.exe`] })?.id).toBe("Microsoft.Notepad");
+    }
+    expect(catalog.resolve({ fileName: "notepad.exe", version: { companyName: "Microsoft Corporation" } })?.id).toBe("Microsoft.Notepad");
+    expect(catalog.resolve({ fileName: "D:/Other/notepad.exe" })?.id).toBe("Shell.Program");
+    expect(catalog.resolve({ fileName: "xmlnotepad.exe" })?.id).toBe("Microsoft.XMLNotepad");
+  });
+
   it("assigns each extension and Windows identifier to a unique identity", () => {
     const seen = new Set<string>();
     for (const { id, extensions, windows } of BUILTIN_IDS) {

@@ -12032,5 +12032,119 @@
     "name": "Claude Code",
     "origin": "curated",
     "reviewed": "2026-11-28"
+  },
+  {
+    "id": "Microsoft.GameBar",
+    "name": "Game Bar",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SolitaireCollection",
+    "name": "Solitaire & Casual Games",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.WindowsSecurity",
+    "name": "Windows Security",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.StickyNotes",
+    "name": "Sticky Notes",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Maps",
+    "name": "Windows Maps",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.MoviesAndTV",
+    "name": "Movies & TV",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.FeedbackHub",
+    "name": "Feedback Hub",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Paint",
+    "name": "Paint",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.GetHelp",
+    "name": "Get Help",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SnippingTool",
+    "name": "Snipping Tool",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.SoundRecorder",
+    "name": "Sound Recorder",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.MediaPlayer",
+    "name": "Media Player",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Journal",
+    "name": "Microsoft Journal",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.PhoneLink",
+    "name": "Phone Link",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Weather",
+    "name": "MSN Weather",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.OneDrivePhotos",
+    "name": "OneDrive Photos",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.News",
+    "name": "Microsoft News",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Mail",
+    "name": "Windows Mail",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
+  },
+  {
+    "id": "Microsoft.Calendar",
+    "name": "Windows Calendar",
+    "origin": "curated",
+    "reviewed": "2026-12-23"
   }
 ]
