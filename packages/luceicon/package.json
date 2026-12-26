@@ -1,6 +1,6 @@
 {
   "name": "@lucefold/luceicon",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Static icon packs keyed by LuceApp Provider.Name IDs.",
   "license": "MIT",
   "author": "Lucefold",
@@ -11,6 +11,7 @@
   },
   "type": "module",
   "main": "./dist/index.js",
+  "bin": { "luceicon-pack": "./dist/pack.js" },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -33,10 +34,11 @@
     "test": "vitest run",
     "dev": "vite serve preview",
     "build:preview": "vite build preview",
+    "pack:icons": "node --conditions=source src/pack.ts",
     "icons:win11": "pwsh -NoProfile -File tools/windows-11-icons.ps1"
   },
   "peerDependencies": {
-    "luceapp": "^0.2.0"
+    "luceapp": "^0.2.0 || ^0.3.0"
   },
   "devDependencies": {
     "luceapp": "workspace:*",

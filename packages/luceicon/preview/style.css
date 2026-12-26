@@ -58,7 +58,12 @@ input::placeholder { color: var(--muted); opacity: 1; }
 #grid button { flex-direction: column; gap: 16px; min-width: 0; padding: 26px 6px 20px; border-radius: 18px; font-weight: 500; }
 #grid span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 img { object-fit: contain; }
-#grid img { filter: drop-shadow(0 4px 4px rgb(16 27 60 / 10%)); }
+.icon { display: block; }
+#grid .icon { filter: drop-shadow(0 4px 4px rgb(16 27 60 / 10%)); }
+#unmatched { display: flex; gap: 16px; align-items: center; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
+#unmatched[hidden] { display: none; }
+.layers { display: grid; place-items: center; }
+.layers > * { grid-area: 1 / 1; }
 #grid [aria-pressed=true] { border-color: var(--accent); color: var(--accent); background: var(--selected); }
 aside { align-self: start; position: sticky; top: 16px; border-radius: 22px; border: 1px solid var(--line); background: var(--panel); overflow: hidden; }
 .stage { display: grid; place-items: center; position: relative; padding: 68px 0 44px; background: radial-gradient(var(--dots) 1px, transparent 1.1px) center / 14px 14px var(--field); }
@@ -71,7 +76,7 @@ h2 { font-size: 21px; margin-bottom: 4px; }
 code, #path { font: 13px/1.5 ui-monospace, Consolas, monospace; color: var(--muted); }
 #sizes { justify-content: space-between; align-items: flex-end; gap: 4px; border-block: 1px solid var(--line); margin: 20px 0 16px; padding: 18px 0 12px; }
 figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted); }
-figure img { display: block; margin: 0 auto 10px; }
+figure .icon { margin: 0 auto 10px; }
 footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; justify-content: space-between; }
 #error { background: var(--selected); padding: 12px 16px; border-radius: 10px; overflow-wrap: anywhere; }
 @media (hover: hover) {

@@ -17,9 +17,22 @@ Run `pnpm --filter @lucefold/luceicon dev --open` from the repository root after
    ```
 
 2. Choose **Open folder** and select the whole pack folder. The preview reads files locally and builds a manifest from the folder name and filenames.
-3. Choose **Export manifest** and save `manifest.json` at the root of the pack. Distribute it with the artwork, keeping the paths intact.
+3. Choose **Export manifest** and save `manifest.json` at the root of the pack. Add any optional appearance settings, then open the folder again. The light and dark buttons switch artwork and tint across the grid, selected icon and size previews. When the pack defines `unmatched`, the preview applies its layers to a sample clock.
 
 When the folder contains `manifest.json`, the preview follows its mappings. To rebuild the list from filenames, move the old manifest out of the folder before opening it again.
+
+## Distribute a pack
+
+A `.luceicon` file is a ZIP with `manifest.json` at its root. Keep artwork at the exact relative SVG or PNG paths in the manifest. Include any credits as `LICENSE.txt`, `NOTICE.txt` or `AUTHORS.txt` at the root. Zip the contents of the folder without a wrapping directory. To preview a received archive, extract it and choose **Open folder**.
+
+With `luceapp` and `@lucefold/luceicon` installed, use the `luceicon-pack` command in a package script or run it through your package manager. From this repository use the second command instead. Both take an existing folder containing the manifest and a new output path.
+
+```sh
+pnpm exec luceicon-pack "My Icons" "My Icons.luceicon"
+pnpm --filter @lucefold/luceicon pack:icons example Aurora.luceicon
+```
+
+The command checks IDs against the LuceApp registry and validates paths. It collects each referenced image once, includes the three optional text files when present and leaves out unrelated files. Use regular files with exact casing and a fresh destination. The command creates a ZIP32 archive in memory using Node.js 22.18 or later. It checks file references and extensions. Check the actual images in the preview before distribution.
 
 ## Static format v2
 
@@ -39,6 +52,31 @@ When the folder contains `manifest.json`, the preview follows its mappings. To r
 The [JSON Schema](manifest.schema.json) requires a non-empty name and at least one mapping. Each key must pass `isAppId`. IDs compare case-insensitively. Duplicate IDs, including aliases recognized by the supplied catalog, cause an error.
 
 An explicit manifest can map several IDs to the same file and use custom paths such as `art/Documents/PDF.png`. Paths are relative to the manifest, use `/` and preserve case. Each segment starts with a letter, number, `_` or `-` and may also contain spaces, combining marks and dots. The image must end in `.svg` or `.png`.
+
+### Optional appearance settings
+
+Existing v2 packs need no migration. Keep every `icons` value a string so older hosts can still show the base artwork. Top-level metadata such as `author` is preserved. Add these settings to a manifest as needed.
+
+```json
+{
+  "format": "luceicon/2",
+  "name": "Ink",
+  "tint": "foreground",
+  "icons": {
+    "Microsoft.Clock": "icons/clock.svg",
+    "File.Default": "icons/file.png"
+  },
+  "variants": {
+    "Microsoft.Clock": { "light": "day.svg", "dark": "night.png", "tint": "none" },
+    "File.Default": { "tint": "accent" }
+  },
+  "unmatched": { "back": "base.png", "mask": "shape.png", "upon": "gloss.png", "scale": 0.8 }
+}
+```
+
+- `variants` IDs must match an `icons` ID directly. `createIconPack` checks this across case differences and catalog aliases, rejects duplicate variants and writes the original `icons` spelling to `pack.manifest`. A fallback to a parent or provider default does not establish membership. Either mode can be omitted. A missing mode uses the base path.
+- `tint` selects the color applied through the image's alpha channel. `accent` and `foreground` use the host's colors. A six-digit `#rrggbb` sets a fixed color. `none` keeps the original colors. Per-ID tint takes precedence over pack tint, including on the base image. The default is `none`. Use transparent cutouts for details that should survive tinting. An opaque background becomes a solid silhouette.
+- `unmatched` describes how to present the host's own icon after a miss. Draw `back`, center the host image scaled by `scale` (greater than 0 and at most 1, default 1), clip that image by the alpha of the full-size `mask`, then draw `upon`. All layers are optional PNGs. Leave the original colors intact. A match through a provider default still counts as a match.
 
 ## Use a pack
 
@@ -63,6 +101,8 @@ pack.resolve(fileIdOfExtension(".pdf"));
 pack.resolve(fileIdOfName("setup.exe"));
 // → { key: "Shell.Program", path: "icons/Shell.Program.svg" }
 ```
+
+`pack.resolveAppearance(id, mode)` uses the same lookup as `pack.resolve(id)`. Pass `"light"` or `"dark"` for `mode`. It returns `{ key, path, tint }` for the matched ID or `null` on a miss. For example, the Ink pack above returns `{ key: "Microsoft.Clock", path: "night.png", tint: "none" }` in dark mode. `pack.resolve("Microsoft.Clock")` still returns `{ key: "Microsoft.Clock", path: "icons/clock.svg" }`. Read `pack.manifest.unmatched` on a miss. `pack.files` lists every distinct referenced artwork path, including both modes and unmatched layers.
 
 `createIconPack(manifest, catalog?)` builds the index once. `iconPackFromFiles(name, relativePaths, catalog?)` builds the same pack using the filename convention above. It accepts `/` and `\` in input paths and ignores unrelated files. Serialize `pack.manifest` to save the index.
 

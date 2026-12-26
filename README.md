@@ -339,7 +339,10 @@ access, limits, timeouts, and caching.
 
 [LuceIcon](packages/luceicon/README.md) (`@lucefold/luceicon`) matches static
 SVG and PNG artwork to a single LuceApp ID. In the Aurora example
-`pack.resolve("File.PDF")` returns `icons/File.PDF.svg`.
+`pack.resolve("File.PDF").path` is `icons/File.PDF.svg`. Use
+`pack.resolveAppearance(id, "dark")` for mode-specific artwork and tint.
+The [packaging command](packages/luceicon/README.md#distribute-a-pack) creates
+one `.luceicon` ZIP with the manifest, artwork and credits.
 Run `pnpm install` and `pnpm --filter @lucefold/luceicon dev --open` from this repository to
 preview Aurora or local Windows 11 icons, open your own artwork folder and
 export a `manifest.json`.

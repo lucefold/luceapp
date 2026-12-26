@@ -64,6 +64,68 @@ describe("static icon packs", () => {
     expect(() => createIconPack(manifest({ [current]: "a.svg", [alias]: "b.svg" }), catalog)).toThrow(/Conflicting/);
   });
 
+  it("uses the matched key for appearance while keeping base lookups and extra metadata intact", () => {
+    const input = {
+      ...manifest({ "File.Default": "file.svg", "X.App": "shared.png", "Y.App": "shared.png" }),
+      author: "Test", tint: "accent",
+      variants: {
+        "File.Default": { dark: "绘图/深 色.PNG", tint: "none" },
+        "X.App": { light: "light.svg", tint: "#aa12FE" }
+      },
+      unmatched: { back: "base.png", mask: "mask.PNG", upon: "shine.png", scale: 0.8 }
+    };
+    const local = createIconPack(input);
+    expect(local.manifest).toEqual(input);
+    expect(local.files).toEqual(["file.svg", "shared.png", "绘图/深 色.PNG", "light.svg", "base.png", "mask.PNG", "shine.png"]);
+    expect(local.resolveAppearance("File.PDF", "dark")).toEqual({ key: "File.Default", path: "绘图/深 色.PNG", tint: "none" });
+    expect(local.resolveAppearance("File.PDF", "light")).toEqual({ key: "File.Default", path: "file.svg", tint: "none" });
+    expect(local.resolve("File.PDF")).toEqual({ key: "File.Default", path: "file.svg" });
+    expect(local.resolveAppearance("x.app", "light")).toEqual({ key: "X.App", path: "light.svg", tint: "#aa12FE" });
+    expect(local.resolveAppearance("X.App", "dark")).toEqual({ key: "X.App", path: "shared.png", tint: "#aa12FE" });
+    expect(local.resolveAppearance("Y.App", "dark")?.tint).toBe("accent");
+    expect(pack.resolveAppearance("File.PDF", "dark")).toEqual({ ...pack.resolve("File.PDF"), tint: "none" });
+    for (const id of [null, undefined, "Other.App"]) expect(local.resolveAppearance(id, "dark")).toBeNull();
+  });
+
+  it("matches variants by alias or case but forbids conflicts and fallback-only IDs", () => {
+    const aliasCatalog = createAppCatalog({ ids: [{ id: "X.App", aliases: ["X.Old"], name: "App", origin: "test", reviewed: "2026-01-01" }], sources: {} });
+    const base = manifest({ "X.App": "app.svg", "File.Default": "file.svg" });
+    const local = createIconPack({ ...base, variants: { "x.old": { tint: "foreground" } } }, aliasCatalog);
+    expect(local.resolveAppearance("X.Old", "dark")).toEqual({ key: "X.App", path: "app.svg", tint: "foreground" });
+    expect(local.manifest.variants).toEqual({ "X.App": { tint: "foreground" } });
+    for (const id of ["X.Old", "x.app"]) {
+      expect(() => createIconPack({ ...base, variants: { "X.App": {}, [id]: {} } }, aliasCatalog)).toThrow(/Conflicting variants/);
+    }
+    for (const id of ["X.Unknown", "File.PDF", " X.App "]) {
+      expect(() => createIconPack({ ...base, variants: { [id]: {} } }, aliasCatalog)).toThrow(/same ID/);
+    }
+  });
+
+  it("validates tints, image paths and unmatched layers", () => {
+    const base = manifest({ "X.App": "app.svg" });
+    const variant = (value: unknown) => createIconPack({ ...base, variants: { "X.App": value } });
+    const unmatched = (value: unknown) => createIconPack({ ...base, unmatched: value });
+    for (const tint of [null, false, "currentColor", "#abc", "#12GG12", "#11223344", "accent "]) {
+      expect(() => createIconPack({ ...base, tint })).toThrow(/tint/);
+      expect(() => variant({ tint })).toThrow(/tint/);
+      expect(String(tint)).not.toMatch(new RegExp(schema.$defs.tint.pattern));
+    }
+    for (const value of [null, [], "file.png"]) {
+      expect(() => createIconPack({ ...base, variants: value })).toThrow(/variants/);
+      expect(() => variant(value)).toThrow(/variants/);
+      expect(() => unmatched(value)).toThrow(/unmatched/);
+    }
+    for (const path of ["../bad.svg", "https://site/x.png", "icons\\x.png", "icon.ico", 7]) {
+      for (const key of ["light", "dark"]) expect(() => variant({ [key]: path })).toThrow(/Invalid icon path/);
+      expect(() => unmatched({ back: path })).toThrow(/Invalid icon path/);
+    }
+    for (const key of ["mask", "back", "upon"]) expect(() => unmatched({ [key]: "foo.svg" })).toThrow(/PNG/);
+    for (const scale of [0, -1, 1.01, NaN, Infinity, "1", null]) expect(() => unmatched({ scale })).toThrow(/scale/);
+    expect(unmatched({ scale: 1 }).manifest.unmatched?.scale).toBe(1);
+    expect(() => unmatched({ overlay: "foo.png" })).toThrow(/overlay/);
+    expect(() => variant({ night: "foo.png" })).toThrow(/night/);
+  });
+
   it("prefers exact file and folder IDs before provider defaults", () => {
     expect(pack.resolve(fileIdOfExtension(".PDF"))).toEqual({ key: "File.PDF", path: "icons/File.PDF.svg" });
     expect(pack.resolve(fileIdOfName("report.pdf"))?.key).toBe("File.PDF");
@@ -100,7 +162,7 @@ describe("static icon packs", () => {
     expect(generated.manifest).toEqual(example);
     expect(createIconPack(JSON.parse(JSON.stringify(generated.manifest)), catalog).manifest).toEqual(example);
     expect(schema.properties.format.const).toBe(example.format);
-    const pattern = new RegExp(schema.properties.icons.propertyNames.pattern);
+    const pattern = new RegExp(schema.$defs.id.pattern);
     expect(Object.keys(example.icons)).toHaveLength(12);
     for (const id of Object.keys(example.icons)) {
       expect(id).toMatch(pattern);

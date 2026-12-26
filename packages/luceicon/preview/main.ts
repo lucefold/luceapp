@@ -1,6 +1,7 @@
 import { createAppCatalog, fileIdOfExtension, fileIdOfName, isAppId } from "luceapp";
 import { APP_IDS } from "luceapp/data/ids";
-import { createIconPack, iconPackFromFiles, type IconMatch, type IconPack } from "@lucefold/luceicon";
+import { createIconPack, iconPackFromFiles, type IconAppearance, type IconPack, type UnmatchedIcon } from "@lucefold/luceicon";
+import sample from "../example/icons/Microsoft.Clock.svg?url";
 
 const catalog = createAppCatalog({ ids: APP_IDS, sources: {} });
 const manifests = import.meta.glob("../{example,windows-11,windows-11-providers}/manifest.json", { eager: true, import: "default" });
@@ -12,58 +13,89 @@ const files = document.querySelector<HTMLInputElement>("#files")!;
 const download = document.querySelector<HTMLAnchorElement>("#export")!;
 const error = document.querySelector("#error")!;
 const status = document.querySelector("#status")!;
-const artwork = document.querySelector<HTMLImageElement>("#artwork")!;
+const artwork = document.querySelector("#artwork")!;
+const unmatched = document.querySelector<HTMLDivElement>("#unmatched")!;
 const sizes = document.querySelector("#sizes")!;
-const light = document.querySelector("#light")!;
-const dark = document.querySelector("#dark")!;
+const light = document.querySelector<HTMLButtonElement>("#light")!;
+const dark = document.querySelector<HTMLButtonElement>("#dark")!;
 
 function label(key: string): string {
   return catalog.get(key)?.name ?? key;
 }
 
-function select(match: IconMatch, url: string, button: HTMLButtonElement): void {
+function image(url: string, size: number): HTMLImageElement {
+  const element = new Image(size, size);
+  element.alt = "";
+  element.src = url;
+  element.className = "icon";
+  return element;
+}
+
+function icon({ path, tint }: IconAppearance, size: number): HTMLElement {
+  const url = currentUrls.get(path)!;
+  if (tint === "none") return image(url, size);
+  const element = document.createElement("span");
+  element.className = "icon";
+  element.style.width = element.style.height = `${size}px`;
+  element.style.mask = `url("${url}") center / contain no-repeat`;
+  element.style.backgroundColor = tint === "accent" ? "var(--accent)" : tint === "foreground" ? "var(--ink)" : tint;
+  return element;
+}
+
+function showUnmatched(style?: UnmatchedIcon): void {
+  unmatched.replaceChildren();
+  unmatched.hidden = !style;
+  if (!style) return;
+  const layers = document.createElement("div");
+  layers.className = "layers";
+  if (style.back) layers.append(image(currentUrls.get(style.back)!, 64));
+  const subject = document.createElement("div");
+  if (style.mask) subject.style.mask = `url("${currentUrls.get(style.mask)!}") center / contain no-repeat`;
+  const clock = image(sample, 64);
+  clock.style.scale = String(style.scale ?? 1);
+  subject.append(clock);
+  layers.append(subject);
+  if (style.upon) layers.append(image(currentUrls.get(style.upon)!, 64));
+  unmatched.append(layers, "Unmatched icon sample");
+}
+
+function select(match: IconAppearance, button: HTMLButtonElement): void {
   grid.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
   button.setAttribute("aria-pressed", "true");
-  artwork.src = url;
+  artwork.replaceChildren(icon(match, 160));
   document.querySelector("#label")!.textContent = label(match.key);
   document.querySelector("#key")!.textContent = match.key;
-  document.querySelector("#path")!.textContent = match.path;
+  document.querySelector("#path")!.textContent = match.tint === "none" ? match.path : `${match.path} · ${match.tint}`;
   sizes.replaceChildren();
   for (const size of [16, 24, 32, 48, 64]) {
     const figure = document.createElement("figure");
-    const image = new Image(size, size);
-    image.alt = "";
-    image.src = url;
-    figure.append(image, `${size}`);
+    figure.append(icon(match, size), `${size}`);
     sizes.append(figure);
   }
 }
 
-function render(pack: IconPack, urls: Map<string, string>): void {
+function render(pack: IconPack, selected?: string): void {
+  const mode = document.body.classList.contains("dark") ? "dark" : "light";
   const query = search.value.trim();
   const needle = query.toLowerCase();
-  let matches = Object.entries(pack.manifest.icons).filter(([key]) => `${label(key)} ${key}`.toLowerCase().includes(needle));
+  let matches = Object.keys(pack.manifest.icons).filter((key) => `${label(key)} ${key}`.toLowerCase().includes(needle));
   let exact = isAppId(query) ? pack.resolve(query) : null;
   if (/^\.[^.\s]+$/.test(query)) exact = pack.resolve(fileIdOfExtension(query));
   else if (!exact && !matches.length && /\.[^.\s]+$/.test(query) && !catalog.get(query)) exact = pack.resolve(fileIdOfName(query));
-  if (exact) matches = [[exact.key, exact.path]];
+  if (exact) matches = [exact.key];
   grid.replaceChildren();
   status.textContent = exact && exact.key.toLowerCase() !== needle ? `${query} uses ${exact.key}` : "";
-  for (const [key, path] of matches) {
-    const name = label(key);
-    const url = urls.get(path)!;
+  for (const key of matches) {
+    const match = pack.resolveAppearance(key, mode)!;
     const button = document.createElement("button");
     button.setAttribute("aria-pressed", "false");
     button.title = key;
-    const image = new Image(64, 64);
-    image.alt = "";
-    image.src = url;
     const caption = document.createElement("span");
-    caption.textContent = name;
-    button.append(image, caption);
-    button.onclick = () => select({ key, path }, url, button);
+    caption.textContent = label(key);
+    button.append(icon(match, 64), caption);
+    button.onclick = () => select(match, button);
     grid.append(button);
-    if (grid.childElementCount === 1) select({ key, path }, url, button);
+    if (key === (selected ?? matches[0])) select(match, button);
   }
   document.querySelector("aside")!.hidden = grid.childElementCount === 0;
   if (!grid.childElementCount) status.textContent = "No matching icons. Try a name, ID, extension or filename.";
@@ -82,8 +114,16 @@ function show(pack: IconPack, urls: Map<string, string>, example = ""): void {
   examples.value = example;
   error.textContent = "";
   search.value = "";
-  search.oninput = () => render(pack, urls);
-  render(pack, urls);
+  search.oninput = () => render(pack);
+  for (const choice of [light, dark]) {
+    choice.onclick = () => {
+      document.body.classList.toggle("dark", choice === dark);
+      for (const item of [light, dark]) item.setAttribute("aria-pressed", String(item === choice));
+      render(pack, grid.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.title);
+    };
+  }
+  showUnmatched(manifest.unmatched);
+  render(pack);
 }
 
 async function openFolder(selection: File[]): Promise<void> {
@@ -93,9 +133,8 @@ async function openFolder(selection: File[]): Promise<void> {
   const byPath = new Map(selection.map((file) => [file.webkitRelativePath.slice(name.length + 1), file]));
   const json = byPath.get("manifest.json");
   const pack = json ? createIconPack(JSON.parse(await json.text()), catalog) : iconPackFromFiles(name, byPath.keys(), catalog);
-  const paths = new Set(Object.values(pack.manifest.icons));
-  for (const path of paths) if (!byPath.has(path)) throw new Error(`Missing artwork: ${path}`);
-  show(pack, new Map([...paths].map((path) => [path, URL.createObjectURL(byPath.get(path)!)])));
+  for (const path of pack.files) if (!byPath.has(path)) throw new Error(`Missing artwork: ${path}`);
+  show(pack, new Map(pack.files.map((path) => [path, URL.createObjectURL(byPath.get(path)!)])));
 }
 
 document.querySelector("#open")!.addEventListener("click", () => files.click());
@@ -106,12 +145,6 @@ files.onchange = () => {
     error.textContent = cause instanceof Error ? cause.message : String(cause);
   });
 };
-for (const choice of [light, dark]) {
-  choice.addEventListener("click", () => {
-    document.body.classList.toggle("dark", choice === dark);
-    for (const item of [light, dark]) item.setAttribute("aria-pressed", String(item === choice));
-  });
-}
 
 const packs = new Map<string, IconPack>();
 const failures: string[] = [];
@@ -130,7 +163,7 @@ function loadExample(): void {
   const pack = packs.get(path)!;
   const base = path.slice(0, path.lastIndexOf("/") + 1);
   const urls = new Map<string, string>();
-  for (const file of Object.values(pack.manifest.icons)) {
+  for (const file of pack.files) {
     const url = assets[base + file];
     if (!url) throw new Error(`Missing artwork: ${base}${file}`);
     urls.set(file, url);

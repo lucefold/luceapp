@@ -1,6 +1,6 @@
 {
   "name": "luceapp",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "LuceApp, a Provider.Name identity protocol for software, file formats, folders, drives and shell locations.",
   "license": "MIT",
   "author": "Lucefold",
