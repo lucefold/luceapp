@@ -29,11 +29,14 @@
       }
     },
     "unmatched": {
-      "description": "Layers for a host icon when lookup misses. The mask keeps pixels according to its alpha.",
+      "description": "After a miss, composite the scaled and masked host icon over back, then draw upon.",
       "type": "object",
       "properties": {
         "back": { "$ref": "#/$defs/png" },
-        "mask": { "$ref": "#/$defs/png" },
+        "mask": {
+          "$ref": "#/$defs/png",
+          "description": "Android-style eraser for the host icon only. Alpha 0 keeps the pixel, alpha 255 erases it (destination-out)."
+        },
         "upon": { "$ref": "#/$defs/png" },
         "scale": { "type": "number", "exclusiveMinimum": 0, "maximum": 1, "default": 1 }
       },

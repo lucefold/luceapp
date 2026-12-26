@@ -4,11 +4,26 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
+function pack(folder: string, output: string) {
+  return spawnSync(process.execPath, ["--conditions=source", fileURLToPath(new URL("../src/pack.ts", import.meta.url)), folder, output], { encoding: "utf8" });
+}
+
+it("ships the Aurora example with the package MIT license at the archive root", ({ onTestFinished }) => {
+  const folder = mkdtempSync(fileURLToPath(new URL("../tmp-pack-", import.meta.url)));
+  onTestFinished(() => rmSync(folder, { force: true, recursive: true }));
+  const example = fileURLToPath(new URL("../example/", import.meta.url));
+  const output = join(folder, "Aurora.luceicon");
+  expect(readFileSync(join(example, "LICENSE.txt"), "utf8")).toBe(readFileSync(new URL("../LICENSE", import.meta.url), "utf8"));
+  const result = pack(example, output);
+  expect(result.status, result.stderr).toBe(0);
+  expect(readFileSync(output).includes("LICENSE.txt")).toBe(true);
+});
+
 it("packs just the manifest, referenced artwork and credits, and refuses incomplete or overwritten archives", ({ onTestFinished }) => {
   const folder = mkdtempSync(fileURLToPath(new URL("../tmp-pack-", import.meta.url)));
   onTestFinished(() => rmSync(folder, { force: true, recursive: true }));
   const output = join(folder, "test.luceicon");
-  const run = () => spawnSync(process.execPath, ["--conditions=source", fileURLToPath(new URL("../src/pack.ts", import.meta.url)), folder, output], { encoding: "utf8" });
+  const run = () => pack(folder, output);
   mkdirSync(join(folder, "art"));
   const manifest = {
     format: "luceicon/2", name: "Test", icons: { "X.One": "art/base.svg", "X.Two": "art/base.svg" },

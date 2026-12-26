@@ -32,6 +32,8 @@ pnpm exec luceicon-pack "My Icons" "My Icons.luceicon"
 pnpm --filter @lucefold/luceicon pack:icons example Aurora.luceicon
 ```
 
+The Aurora example includes Lucefold's [MIT license](example/LICENSE.txt) at the archive root. Keep that notice with copies of the artwork.
+
 The command checks IDs against the LuceApp registry and validates paths. It collects each referenced image once, includes the three optional text files when present and leaves out unrelated files. Use regular files with exact casing and a fresh destination. The command creates a ZIP32 archive in memory using Node.js 22.18 or later. It checks file references and extensions. Check the actual images in the preview before distribution.
 
 ## Static format v2
@@ -76,7 +78,7 @@ Existing v2 packs need no migration. Keep every `icons` value a string so older 
 
 - `variants` IDs must match an `icons` ID directly. `createIconPack` checks this across case differences and catalog aliases, rejects duplicate variants and writes the original `icons` spelling to `pack.manifest`. A fallback to a parent or provider default does not establish membership. Either mode can be omitted. A missing mode uses the base path.
 - `tint` selects the color applied through the image's alpha channel. `accent` and `foreground` use the host's colors. A six-digit `#rrggbb` sets a fixed color. `none` keeps the original colors. Per-ID tint takes precedence over pack tint, including on the base image. The default is `none`. Use transparent cutouts for details that should survive tinting. An opaque background becomes a solid silhouette.
-- `unmatched` describes how to present the host's own icon after a miss. Draw `back`, center the host image scaled by `scale` (greater than 0 and at most 1, default 1), clip that image by the alpha of the full-size `mask`, then draw `upon`. All layers are optional PNGs. Leave the original colors intact. A match through a provider default still counts as a match.
+- `unmatched` describes how to present the host's own icon after a miss. Center the host image scaled by `scale` (greater than 0 and at most 1, default 1). Apply the full-size `mask` to this image using Android icon pack conventions (`destination-out`). Mask alpha 0 keeps the original pixel, 255 erases it, and intermediate values multiply its opacity by `(255 - alpha) / 255`. Composite the result over `back`, then draw `upon` on top. Both layers stay outside the mask. All layers are optional PNGs. Leave the original colors intact. A match through a provider default still counts as a match.
 
 ## Use a pack
 

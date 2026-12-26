@@ -50,7 +50,10 @@ function showUnmatched(style?: UnmatchedIcon): void {
   layers.className = "layers";
   if (style.back) layers.append(image(currentUrls.get(style.back)!, 64));
   const subject = document.createElement("div");
-  if (style.mask) subject.style.mask = `url("${currentUrls.get(style.mask)!}") center / contain no-repeat`;
+  if (style.mask) {
+    subject.style.mask = `linear-gradient(black, black), url("${currentUrls.get(style.mask)!}") center / contain no-repeat`;
+    subject.style.maskComposite = "subtract";
+  }
   const clock = image(sample, 64);
   clock.style.scale = String(style.scale ?? 1);
   subject.append(clock);
